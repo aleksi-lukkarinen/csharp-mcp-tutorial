@@ -1,0 +1,15 @@
+# Assembly Inspector tutorial pilot
+
+Use the repository's `$create-programming-tutorials` skill for this pilot. Its entry point is `.agents/skills/create-programming-tutorials/SKILL.md`. The course plan defines what to teach. Use the skill to design and inspect how a reader learns it. Invoke it explicitly in the author and reviewer briefs. Open the references needed for the assigned work.
+
+The implementation author supplies reconstructable code checkpoints, fixtures and evidence for the reader's first debugging exercise. The tutorial author uses the progression, prerequisites and editorial references to write and replay the lesson and applies the reader-controls guidance when producing HTML. The reviewer independently checks the entry state, what the reader must predict or explain, missing edits and the transition to the following chapter. Keep review evidence in the pilot report. Reader-facing prose should teach MCP.
+
+Read `course/assembly-inspector-course-plan.html` for the teaching sequence, contracts, product surfaces, version table, and official sources. Start with Chapters 2–5. Read `pilot/acceptance.md` before editing. The pilot opens with one genuine tool, `search_api(path, nameContains)`. The reader first builds and calls the server, then writes a request by hand, then writes the first C# client.
+
+Use .NET 10, C# 14 and ModelContextProtocol.Core 2.4.1 as the sole directly referenced MCP SDK package in each peer. Construct dependencies explicitly. Use MSTest 4 with Microsoft.Testing.Platform. Global.json pins the SDK and runner. Put diagnostic output on stderr. Use the official stable MCP 2026-07-28 specification and versioned SDK references for wire and API claims. Record the protocol revision actually used for each exercise.
+
+Work from source-controlled checkpoints. For the reader's starter, supply a locally buildable fixture with two public ReadAsync overloads, the metadata adapter and the access policy from the course plan. Keep assembly inspection mechanics in the supplied adapter. Scope reads to the configured roots and read the authorized open handle. Keep domain tests hermetic. Identify real child-process, native file-policy and GUI checks separately.
+
+Write a continuous chapter with an introduction, worked and commented code, exact UI actions, observed outputs, interpretation, a summary and a transition. Keep prerequisites explicit. Credit official sources next to the claims they support. Explain conventional terminology and preserve the course plan's chapter order. Keep troubleshooting in standalone entries with small links from the main text. Cite only UI actions observed in the named host as executed.
+
+Record commit IDs, runtime versions, command lines, exit statuses and assertions. Use relative repository paths in evidence where possible. Give each author a disjoint set of files and integrate dependent work in order. Never insert an approval token, an authenticated Inspector URL, or credentials into the repository or evidence. The pilot deliverable is a reviewable branch or patch and a verdict. Production site publication is a separate task.

@@ -1,0 +1,14 @@
+interface:
+  display_name: Programming Tutorials and Learning Progressions
+  short_description: Create and revise tutorials or assess learning progressions
+  default_prompt: Use $create-programming-tutorials to create or revise a programming
+    tutorial or analyze its learning progression.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
