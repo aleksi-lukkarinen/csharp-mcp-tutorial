@@ -1,0 +1,59 @@
++ dotnet build Inspector.slnx -m:1
+  Determining projects to restore...
+  Restored src/Client/Client.csproj (in 316 ms).
+  6 of 7 projects are up-to-date for restore.
+  Atlas -> fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Client -> src/Client/bin/Debug/net10.0/Client.dll
+  Inspection -> src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Server -> src/Server/bin/Debug/net10.0/Server.dll
+  Inspection.NativeTests -> tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+  Inspection.Tests -> tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+  Protocol.IntegrationTests -> tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.68
+exit=0
++ dotnet test --solution Inspector.slnx --no-build --minimum-expected-tests 1 --output Detailed
+Running tests from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+Running tests from tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64)
+passed ReadsAllowedFilesUnderBothRoots (80ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesSiblingPrefixAndOtherOutsideRoots (53ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesLinkToOutsideDirectory (10ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed ReadsBytesFromTheAdmittedHandle (1ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 472ms)
+passed DiscoversCallsAndExitsOverModernStdio (1s 141ms)
+  from tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64)
+tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64) passed (2s 022ms)
+Running tests from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed ReadAsyncReturnsTwoDeclaredOverloads (55ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed UnmatchedFragmentReturnsSuccessfulEmptyList (1ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed MalformedBytesAreRejected (4ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed FindsSameNamedAssembliesInConfiguredRootOrder (19ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed InspectsOnlyTheSelectedAssemblyAndKeepsTheHandleForBothReads (4ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed DirectoryLimitReturnsIncompleteRatherThanAbsence (0ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (875ms)
+
+Test run summary: Passed!
+  tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 472ms)
+  tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (875ms)
+  tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64) passed (2s 022ms)
+
+  total: 11
+  failed: 0
+  succeeded: 11
+  skipped: 0
+  duration: 3s 969ms
+exit=0

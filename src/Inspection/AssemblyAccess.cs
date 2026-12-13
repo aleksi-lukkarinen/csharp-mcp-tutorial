@@ -1,9 +1,10 @@
+using System.IO.Enumeration;
 using Microsoft.Win32.SafeHandles;
 
 namespace Inspection;
 
 // An application policy shared by all assembly reads. Paths are relative to the process cwd.
-public sealed class AssemblyAccess
+public sealed class AssemblyAccess : IAssemblyTree
 {
     private readonly Root[] _roots;
     private static StringComparison LexicalComparison => OperatingSystem.IsWindows()
@@ -25,6 +26,10 @@ public sealed class AssemblyAccess
             throw new ArgumentException("Configure at least one assembly root.", nameof(roots));
         }
     }
+
+    public IReadOnlyList<string> Roots => Array.AsReadOnly(_roots.Select(root => root.Requested).ToArray());
+
+    Stream IAssemblyTree.OpenRead(string path) => OpenRead(path);
 
     public FileStream OpenRead(string path)
     {
@@ -55,9 +60,9 @@ public sealed class AssemblyAccess
         }
     }
 
-    public IReadOnlyList<string> ListChildren(string path, int maxEntries)
+    public DirectorySnapshot ListChildren(string path, int maxEntries)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEntries);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)(maxEntries - 1), 9_999u);
         string requested = Normalize(path);
         if (!_roots.Any(root => IsAtOrUnder(root.Requested, requested, LexicalComparison)))
         {
@@ -78,10 +83,14 @@ public sealed class AssemblyAccess
             AttributesToSkip = FileAttributes.ReparsePoint,
             IgnoreInaccessible = false
         };
-        return Directory.EnumerateFileSystemEntries(enumerationPath, "*", options)
-            .Take(maxEntries)
-            .Select(child => Path.Combine(requested, Path.GetFileName(child)))
-            .ToArray();
+        var entries = new FileSystemEnumerable<AssemblyTreeEntry>(enumerationPath,
+            (ref FileSystemEntry entry) => new(Path.Combine(requested, entry.FileName.ToString()), entry.IsDirectory),
+            options).Take(maxEntries + 1).ToArray();
+
+        // A partial directory listing would depend on the filesystem's enumeration order.
+        return entries.Length > maxEntries
+            ? new DirectorySnapshot([], Complete: false)
+            : new DirectorySnapshot(entries.OrderBy(entry => entry.Path, StringComparer.Ordinal).ToArray(), Complete: true);
     }
 
     private static bool IsAtOrUnder(string root, string path, StringComparison comparison) =>

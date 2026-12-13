@@ -12,16 +12,17 @@ using var log = new LoggerConfiguration()
     .WriteTo.Console(standardErrorFromLevel: LogEventLevel.Verbose)
     .CreateLogger();
 
-if (args is not ["--root", var root])
+if (args.Length == 0 || args.Length % 2 != 0 ||
+    args.Where((_, index) => index % 2 == 0).Any(option => option != "--root"))
 {
-    log.Error("Usage: Server --root <assembly-directory>");
+    log.Error("Usage: Server --root <assembly-directory> [--root <assembly-directory> ...]");
     return 2;
 }
 
 AssemblyAccess access;
 try
 {
-    access = new AssemblyAccess([root]);
+    access = new AssemblyAccess(args.Where((_, index) => index % 2 != 0));
 }
 catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException or PlatformNotSupportedException)
 {
@@ -44,6 +45,8 @@ var options = new McpServerOptions
     ToolCollection = [search]
 };
 
+new ScanTools(new AssemblyScanner(access)).Register(options);
+
 await using McpServer server = McpServer.Create(new StdioServerTransport(options), options);
 log.Information("Assembly Inspector is listening on stdio.");
 await server.RunAsync();
@@ -57,6 +60,7 @@ SearchResult SearchApi(
 {
     try
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(nameContains);
         using FileStream assembly = access.OpenRead(path);
         IReadOnlyList<ApiDeclaration> declarations = AssemblyMetadata.Search(assembly, nameContains);
         return new SearchResult(declarations);

@@ -26,9 +26,12 @@ public sealed class StdioServerTests
         try
         {
             string root = temp.CreateSubdirectory("allowed").FullName;
+            string secondRoot = temp.CreateSubdirectory("also allowed").FullName;
             string allowed = Path.Combine(root, "Atlas.dll");
+            string alsoAllowed = Path.Combine(secondRoot, "Atlas.dll");
             string outside = Path.Combine(temp.FullName, "Atlas.dll");
             File.Copy(atlas, allowed);
+            File.Copy(atlas, alsoAllowed);
             File.Copy(atlas, outside);
 
             var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
@@ -45,6 +48,8 @@ public sealed class StdioServerTests
             start.ArgumentList.Add(server);
             start.ArgumentList.Add("--root");
             start.ArgumentList.Add(root);
+            start.ArgumentList.Add("--root");
+            start.ArgumentList.Add(secondRoot);
 
             using Process child = Process.Start(start) ?? throw new InvalidOperationException("Failed to start server.");
             try
@@ -52,9 +57,10 @@ public sealed class StdioServerTests
                 Task<string> stderr = child.StandardError.ReadToEndAsync(cancellation);
                 JsonElement list = await Exchange(child, 1, "tools/list", cancellation);
                 JsonElement tools = list.GetProperty("tools");
-                Assert.AreEqual(1, tools.GetArrayLength());
-                Assert.AreEqual("search_api", tools[0].GetProperty("name").GetString());
-                JsonElement schema = tools[0].GetProperty("inputSchema");
+                CollectionAssert.AreEquivalent(new[] { "search_api", "find_assemblies", "inspect_assembly" },
+                    tools.EnumerateArray().Select(tool => tool.GetProperty("name").GetString()).ToArray());
+                JsonElement searchTool = tools.EnumerateArray().Single(tool => tool.GetProperty("name").GetString() == "search_api");
+                JsonElement schema = searchTool.GetProperty("inputSchema");
                 foreach (string field in new[] { "path", "nameContains" })
                 {
                     Assert.AreEqual("string", schema.GetProperty("properties").GetProperty(field).GetProperty("type").GetString());
@@ -87,6 +93,21 @@ public sealed class StdioServerTests
                 StringAssert.Contains(refused.GetProperty("content")[0].GetProperty("text").GetString(),
                     "Assembly access was refused.");
 
+                JsonElement discovery = await Exchange(child, 5, "tools/call", cancellation,
+                    fragment: "Atlas", tool: "find_assemblies");
+                JsonElement candidates = discovery.GetProperty("structuredContent").GetProperty("assemblies");
+                Assert.AreEqual(2, candidates.GetArrayLength());
+                Assert.AreEqual(allowed, candidates[0].GetProperty("path").GetString());
+                Assert.AreEqual(alsoAllowed, candidates[1].GetProperty("path").GetString());
+                Assert.AreEqual(".NETCoreApp,Version=v10.0", candidates[1].GetProperty("targetFramework").GetString());
+
+                JsonElement inspection = await Exchange(child, 6, "tools/call", cancellation,
+                    path: alsoAllowed, tool: "inspect_assembly");
+                JsonElement report = inspection.GetProperty("structuredContent");
+                Assert.AreEqual("Atlas", report.GetProperty("assembly").GetProperty("name").GetString());
+                Assert.AreEqual(2, report.GetProperty("declarations").EnumerateArray()
+                    .Count(item => item.GetProperty("name").GetString() == "ReadAsync"));
+
                 child.StandardInput.Close();
                 Assert.AreEqual("", await child.StandardOutput.ReadToEndAsync(cancellation));
                 await child.WaitForExitAsync(cancellation);
@@ -109,7 +130,7 @@ public sealed class StdioServerTests
     }
 
     private static async Task<JsonElement> Exchange(Process child, int id, string method,
-        CancellationToken cancellation, string? path = null, string? fragment = null)
+        CancellationToken cancellation, string? path = null, string? fragment = null, string tool = "search_api")
     {
         var parameters = new Dictionary<string, object>
         {
@@ -120,10 +141,19 @@ public sealed class StdioServerTests
                 ["io.modelcontextprotocol/clientCapabilities"] = new { }
             }
         };
-        if (path is not null)
+        if (method == "tools/call")
         {
-            parameters["name"] = "search_api";
-            parameters["arguments"] = new { path, nameContains = fragment };
+            var arguments = new Dictionary<string, string>();
+            if (path is not null)
+            {
+                arguments["path"] = path;
+            }
+            if (fragment is not null)
+            {
+                arguments["nameContains"] = fragment;
+            }
+            parameters["name"] = tool;
+            parameters["arguments"] = arguments;
         }
 
         string request = JsonSerializer.Serialize(new { jsonrpc = "2.0", id, method, @params = parameters });

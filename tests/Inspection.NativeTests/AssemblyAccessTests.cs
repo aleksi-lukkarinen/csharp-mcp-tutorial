@@ -66,7 +66,7 @@ public sealed class AssemblyAccessTests
         {
             Assert.ThrowsExactly<UnauthorizedAccessException>(() => access.OpenRead(Path.Combine(link, "Test.dll")));
             Assert.ThrowsExactly<UnauthorizedAccessException>(() => access.ListChildren(link, maxEntries: 10));
-            CollectionAssert.AreEqual(new[] { inside }, access.ListChildren(fixture.First, maxEntries: 10).ToArray());
+            CollectionAssert.AreEqual(new[] { inside }, access.ListChildren(fixture.First, maxEntries: 10).Entries.Select(entry => entry.Path).ToArray());
         }
         finally
         {
