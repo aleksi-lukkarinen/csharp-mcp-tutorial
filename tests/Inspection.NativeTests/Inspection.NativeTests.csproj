@@ -1,0 +1,5 @@
+<Project Sdk="MSTest.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Inspection/Inspection.csproj" />
+  </ItemGroup>
+</Project>

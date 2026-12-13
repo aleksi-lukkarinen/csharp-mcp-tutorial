@@ -1,0 +1,153 @@
+Sun Dec 13 16:34:44 UTC 2026
+agent
+/bin/bash
+Linux x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+overlay
++ command -v bash
+/usr/bin/bash
+exit=0
++ bash --version
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+This is free software; you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+exit=0
++ command -v git
+/usr/local/bin/git
+exit=0
++ git --version
+git version 2.56.1
+exit=0
++ command -v pwsh
+/home/agent/.local/bin/pwsh
+exit=0
++ pwsh --version
+PowerShell 7.7.1
+exit=0
++ command -v dotnet
+/home/agent/.local/bin/dotnet
+exit=0
++ dotnet --version
+10.0.405
+exit=0
++ command -v node
+/home/agent/.local/bin/node
+exit=0
++ node --version
+v26.15.0
+exit=0
++ command -v npm
+/home/agent/.local/bin/npm
+exit=0
++ npm --version
+11.21.3
+exit=0
++ command -v npx
+/home/agent/.local/bin/npx
+exit=0
++ npx --version
+11.21.3
+exit=0
++ command -v postman
+/home/agent/.local/bin/postman
+exit=0
++ postman --version
+1.97.2
+exit=0
++ command -v jq
+/usr/bin/jq
+exit=0
++ jq --version
+jq-1.7
+exit=0
++ dotnet --info
+.NET SDK:
+ Version:           10.0.405
+ Commit:            13555f31c6
+ Workload version:  10.0.400-manifests.66f4e42f
+ MSBuild version:   18.9.25+13555f31c
+
+Runtime Environment:
+ OS Name:     debian
+ OS Version:  13
+ OS Platform: Linux
+ RID:         linux-x64
+ Base Path:   /workspace/.pilot/sdk/sdk/10.0.405/
+
+.NET workloads installed:
+There are no installed workloads to display.
+Configured to use workload sets when installing new manifests.
+No workload sets are installed. Run "dotnet workload restore" to install a workload set.
+
+Host:
+  Version:      11.0.1
+  Architecture: x64
+  Commit:       d203efbcc9
+
+.NET SDKs installed:
+  10.0.405 [/workspace/.pilot/sdk/sdk]
+  11.0.101 [/workspace/.pilot/sdk/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.16 [/workspace/.pilot/sdk/shared/Microsoft.AspNetCore.App]
+  Microsoft.AspNetCore.App 11.0.1 [/workspace/.pilot/sdk/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.16 [/workspace/.pilot/sdk/shared/Microsoft.NETCore.App]
+  Microsoft.NETCore.App 11.0.1 [/workspace/.pilot/sdk/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  None
+
+Environment variables:
+  Not set
+
+global.json file:
+  /workspace/csharp-mcp-tutorial/global.json
+
+Learn more:
+  https://aka.ms/dotnet/info
+
+Download .NET:
+  https://aka.ms/dotnet/download
+exit=0
++ dotnet nuget locals global-packages --list
+global-packages: /home/agent/.nuget/packages/
+exit=0
++ node .agents/skills/create-programming-tutorials/scripts/check_reader_controls.mjs
+PASS: 15 reader behavior checks. Controlled DOM/touch logic only; physical-device testing is separate.
+exit=0
++ bash -l /tmp/probe.sh
+/home/agent/.local/bin/pwsh
+PowerShell 7.7.1
+2
+exit=0
++ npx --yes @modelcontextprotocol/inspector@2.19.0 --version
+npm error code EPERM
+npm error syscall connect
+npm error errno EPERM
+npm error FetchError: request to https://registry.npmjs.org/@modelcontextprotocol%2finspector failed, reason: connect EPERM proxy - Local (undefined:undefined)
+npm error   code: 'EPERM',
+npm error   errno: 'EPERM',
+npm error   syscall: 'connect',
+npm error   port: 8080,
+npm error   type: 'system'
+npm error }
+npm error
+npm error The operation was rejected by your operating system.
+npm error It is likely you do not have the permissions to access this file as the current user
+npm error
+npm error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+npm error Log files were not written due to an error writing to the directory: /home/agent/.npm/_logs
+npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
+exit=1

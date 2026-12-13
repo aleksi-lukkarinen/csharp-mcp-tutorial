@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/fixtures/">
+    <Project Path="fixtures/Atlas/Atlas.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Inspection/Inspection.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Inspection.Tests/Inspection.Tests.csproj" />
+    <Project Path="tests/Inspection.NativeTests/Inspection.NativeTests.csproj" />
+  </Folder>
+</Solution>

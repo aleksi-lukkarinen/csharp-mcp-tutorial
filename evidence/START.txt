@@ -1,0 +1,47 @@
+dotnet build Inspector.slnx
+  Determining projects to restore...
+  Restored tests/Inspection.Tests/Inspection.Tests.csproj (in 960 ms).
+  Restored tests/Inspection.NativeTests/Inspection.NativeTests.csproj (in 958 ms).
+  Restored fixtures/Atlas/Atlas.csproj (in 4 ms).
+  Restored src/Inspection/Inspection.csproj (in 4 ms).
+  Atlas -> fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Inspection -> src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Inspection.Tests -> tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+  Inspection.NativeTests -> tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.59
+exit=0
+dotnet test --solution Inspector.slnx --no-build --output Detailed
+Running tests from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed ReadAsyncReturnsTwoDeclaredOverloads (32ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed UnmatchedFragmentReturnsSuccessfulEmptyList (1ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed MalformedBytesAreRejected (2ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+Running tests from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (914ms)
+passed ReadsAllowedFilesUnderBothRoots (23ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesSiblingPrefixAndOtherOutsideRoots (4ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesLinkToOutsideDirectory (10ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed ReadsBytesFromTheAdmittedHandle (2ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (811ms)
+
+Test run summary: Passed!
+  tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (914ms)
+  tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (811ms)
+
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 2s 050ms
+exit=0

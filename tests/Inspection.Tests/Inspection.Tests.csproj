@@ -1,0 +1,8 @@
+<Project Sdk="MSTest.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../fixtures/Atlas/Atlas.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/Inspection/Inspection.csproj" />
+    <EmbeddedResource Include="../../fixtures/Atlas/bin/$(Configuration)/$(TargetFramework)/Atlas.dll"
+                      LogicalName="Atlas.dll" />
+  </ItemGroup>
+</Project>

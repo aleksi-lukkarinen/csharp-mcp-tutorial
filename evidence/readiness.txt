@@ -1,0 +1,204 @@
+<Project Sdk="MSTest.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><LangVersion>14</LangVersion></PropertyGroup><ItemGroup><PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" /></ItemGroup></Project>
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+[TestClass] public class Readiness {
+ [TestMethod] public void OpenGenericName() => Assert.AreEqual("List", nameof(List<>));
+}
+cd /tmp/readiness
+export NUGET_PACKAGES=/tmp/readiness-packages
+run() { echo "+ $*"; "$@"; r=$?; echo "exit=$r"; return "$r"; }
+run dotnet --version && run dotnet restore Probe.csproj && run dotnet build Probe.csproj --no-restore && run dotnet test --project Probe.csproj --no-build --output Detailed && run dotnet list package --include-transitive
++ dotnet --version
+10.0.405
+exit=0
++ dotnet restore Probe.csproj
+/tmp/readiness/Probe.csproj : error : Could not resolve SDK "MSTest.Sdk". Exactly one of the probing messages below indicates why we could not resolve the SDK. Investigate and resolve that message to correctly specify the SDK.
+/tmp/readiness/Probe.csproj : error :   SDK resolver "Microsoft.DotNet.MSBuildWorkloadSdkResolver" returned null.
+/tmp/readiness/Probe.csproj : error :   Unable to find package MSTest.Sdk. No packages exist with this id in source(s): nuget.org
+/tmp/readiness/Probe.csproj : warning : Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/tmp/readiness/Probe.csproj : warning : Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/tmp/readiness/Probe.csproj : error MSB4236: The SDK 'MSTest.Sdk' specified could not be found.
+exit=1
++ dotnet --version
+10.0.405
+exit=0
++ dotnet restore Probe.csproj
+  Determining projects to restore...
+  Restored /tmp/readiness/Probe.csproj (in 13.95 sec).
+exit=0
++ dotnet build Probe.csproj --no-restore
+/tmp/readiness/Check.cs(4,48): warning MSTEST0032: Review or remove the assertion as its condition is known to be always true (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0032) [/tmp/readiness/Probe.csproj]
+  Probe -> /tmp/readiness/bin/Debug/net10.0/Probe.dll
+
+Build succeeded.
+
+/tmp/readiness/Check.cs(4,48): warning MSTEST0032: Review or remove the assertion as its condition is known to be always true (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0032) [/tmp/readiness/Probe.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.08
+exit=0
++ dotnet test --project Probe.csproj --no-build --output Detailed
+Running tests from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+passed OpenGenericName (10ms)
+  from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+/tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64) passed (370ms)
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 688ms
+exit=0
++ dotnet list package --include-transitive
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Probe' has the following package references
+   [net10.0]:
+   Top-level Package                                Requested   Resolved
+   > Microsoft.Testing.Extensions.CodeCoverage      18.12.0     18.12.0
+   > Microsoft.Testing.Extensions.TrxReport         2.5.3       2.5.3
+   > ModelContextProtocol.Core                      2.4.1       2.4.1
+   > MSTest.TestAdapter                             4.5.3       4.5.3
+   > MSTest.TestFramework                           4.5.3       4.5.3
+
+   Transitive Package                                           Resolved
+   > Microsoft.ApplicationInsights                              2.23.0
+   > Microsoft.DiaSymReader                                     2.2.10
+   > Microsoft.Extensions.AI.Abstractions                       10.11.0
+   > Microsoft.Extensions.DependencyInjection.Abstractions      10.0.14
+   > Microsoft.Extensions.DependencyModel                       10.0.10
+   > Microsoft.Extensions.Logging.Abstractions                  10.0.14
+   > Microsoft.Testing.Extensions.Telemetry                     2.5.3
+   > Microsoft.Testing.Extensions.TrxReport.Abstractions        2.5.3
+   > Microsoft.Testing.Platform                                 2.5.3
+   > Microsoft.Testing.Platform.MSBuild                         2.5.3
+   > Microsoft.TestPlatform.ObjectModel                         18.10.2
+   > Mono.Cecil                                                 0.11.6
+   > MSTest.Analyzers                                           4.5.3
+
+exit=0
++ dotnet --version
+10.0.405
+exit=0
++ dotnet restore Probe.csproj
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+exit=0
++ dotnet build Probe.csproj --no-restore
+  Probe -> /tmp/readiness/bin/Debug/net10.0/Probe.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.96
+exit=0
++ dotnet test --project Probe.csproj --no-build --output Detailed
+Running tests from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+passed OpenGenericName (10ms)
+  from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+/tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64) passed (370ms)
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 730ms
+exit=0
++ dotnet list package --include-transitive
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Probe' has the following package references
+   [net10.0]:
+   Top-level Package                                Requested   Resolved
+   > Microsoft.Testing.Extensions.CodeCoverage      18.12.0     18.12.0
+   > Microsoft.Testing.Extensions.TrxReport         2.5.3       2.5.3
+   > ModelContextProtocol.Core                      2.4.1       2.4.1
+   > MSTest.TestAdapter                             4.5.3       4.5.3
+   > MSTest.TestFramework                           4.5.3       4.5.3
+
+   Transitive Package                                           Resolved
+   > Microsoft.ApplicationInsights                              2.23.0
+   > Microsoft.DiaSymReader                                     2.2.10
+   > Microsoft.Extensions.AI.Abstractions                       10.11.0
+   > Microsoft.Extensions.DependencyInjection.Abstractions      10.0.14
+   > Microsoft.Extensions.DependencyModel                       10.0.10
+   > Microsoft.Extensions.Logging.Abstractions                  10.0.14
+   > Microsoft.Testing.Extensions.Telemetry                     2.5.3
+   > Microsoft.Testing.Extensions.TrxReport.Abstractions        2.5.3
+   > Microsoft.Testing.Platform                                 2.5.3
+   > Microsoft.Testing.Platform.MSBuild                         2.5.3
+   > Microsoft.TestPlatform.ObjectModel                         18.10.2
+   > Mono.Cecil                                                 0.11.6
+   > MSTest.Analyzers                                           4.5.3
+
+exit=0
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Collections.Generic;
+[TestClass] public class Readiness {
+ [TestMethod] public void OpenGenericName() => Assert.AreEqual(typeof(List<>).Name.Split('`')[0], nameof(List<>));
+}
+/tmp/readiness/Check.cs(4,48): warning MSTEST0017: Assertion arguments should be passed in the correct order. 'actual' and 'expected'/'notExpected' arguments have been swapped. (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0017) [/tmp/readiness/Probe.csproj]
+  Probe -> /tmp/readiness/bin/Debug/net10.0/Probe.dll
+
+Build succeeded.
+
+/tmp/readiness/Check.cs(4,48): warning MSTEST0017: Assertion arguments should be passed in the correct order. 'actual' and 'expected'/'notExpected' arguments have been swapped. (https://learn.microsoft.com/dotnet/core/testing/mstest-analyzers/mstest0017) [/tmp/readiness/Probe.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.98
+build exit=0
+Process terminated.
+System.Net.Sockets.SocketException (13): Permission denied
+   at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+   at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+   at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+   at System.IO.Pipes.NamedPipeServerStream.SharedServer..ctor(String path, Int32 maxCount, Boolean isFirstPipeInstance)
+   at System.IO.Pipes.NamedPipeServerStream.SharedServer.Get(String path, Int32 maxCount, PipeOptions pipeOptions)
+   at System.IO.Pipes.NamedPipeServerStream.Create(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances, PipeTransmissionMode transmissionMode, PipeOptions options, Int32 inBufferSize, Int32 outBufferSize, HandleInheritability inheritability)
+   at System.IO.Pipes.NamedPipeServerStream..ctor(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances, PipeTransmissionMode transmissionMode, PipeOptions options, Int32 inBufferSize, Int32 outBufferSize)
+   at Microsoft.DotNet.Cli.Commands.Test.IPC.NamedPipeServer..ctor(String pipeName, Func`3 callback, Int32 maxNumberOfServerInstances, CancellationToken cancellationToken, Boolean skipUnknownMessages)
+   at Microsoft.DotNet.Cli.Commands.Test.TestApplication.WaitConnectionAsync(CancellationToken token)
+   at System.Environment.FailFast(System.Runtime.CompilerServices.StackCrawlMarkHandle, System.String, System.Runtime.CompilerServices.ObjectHandleOnStack, System.String)
+   at System.Environment.FailFast(System.Threading.StackCrawlMark ByRef, System.String, System.Exception, System.String)
+   at System.Environment.FailFast(System.String)
+   at Microsoft.DotNet.Cli.Commands.Test.TestApplication+<WaitConnectionAsync>d__22.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[[Microsoft.DotNet.Cli.Commands.Test.TestApplication+<WaitConnectionAsync>d__22, dotnet, Version=10.0.405.0, Culture=neutral, PublicKeyToken=adb9793829ddae60]](<WaitConnectionAsync>d__22 ByRef)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Start[[Microsoft.DotNet.Cli.Commands.Test.TestApplication+<WaitConnectionAsync>d__22, dotnet, Version=10.0.405.0, Culture=neutral, PublicKeyToken=adb9793829ddae60]](<WaitConnectionAsync>d__22 ByRef)
+   at Microsoft.DotNet.Cli.Commands.Test.TestApplication.WaitConnectionAsync(System.Threading.CancellationToken)
+   at Microsoft.DotNet.Cli.Commands.Test.TestApplication+<>c__DisplayClass19_0+<<RunAsync>b__0>d.MoveNext()
+   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[[Microsoft.DotNet.Cli.Commands.Test.TestApplication+<>c__DisplayClass19_0+<<RunAsync>b__0>d, dotnet, Version=10.0.405.0, Culture=neutral, PublicKeyToken=adb9793829ddae60]](<<RunAsync>b__0>d ByRef)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder.Start[[Microsoft.DotNet.Cli.Commands.Test.TestApplication+<>c__DisplayClass19_0+<<RunAsync>b__0>d, dotnet, Version=10.0.405.0, Culture=neutral, PublicKeyToken=adb9793829ddae60]](<<RunAsync>b__0>d ByRef)
+   at Microsoft.DotNet.Cli.Commands.Test.TestApplication+<>c__DisplayClass19_0.<RunAsync>b__0()
+   at System.Threading.Tasks.Task`1[[System.__Canon, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]].InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(System.Threading.Thread, System.Threading.ExecutionContext, System.Threading.ContextCallback, System.Object)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(System.Threading.Tasks.Task ByRef, System.Threading.Thread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback()
+/bin/bash: line 46:  3002 Aborted                 dotnet test --project Probe.csproj --no-build --output Detailed
+test exit=134
+  Probe -> /tmp/readiness/bin/Debug/net10.0/Probe.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.79
+build exit=0
+Running tests from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+passed OpenGenericName (9ms)
+  from /tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64)
+/tmp/readiness/bin/Debug/net10.0/Probe.dll (net10.0|x64) passed (338ms)
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 646ms
+test exit=0
