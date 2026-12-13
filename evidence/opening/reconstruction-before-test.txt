@@ -1,0 +1,149 @@
+extracted /tmp/MCP study kha6wgom
++ dotnet --version
+10.0.405
+exit=0
++ dotnet build Inspector.slnx
+  Determining projects to restore...
+  Restored /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/Inspection.NativeTests.csproj (in 442 ms).
+  Restored /tmp/MCP study kha6wgom/tests/Inspection.Tests/Inspection.Tests.csproj (in 441 ms).
+  Restored /tmp/MCP study kha6wgom/fixtures/Atlas/Atlas.csproj (in 3 ms).
+  Restored /tmp/MCP study kha6wgom/src/Inspection/Inspection.csproj (in 3 ms).
+  Atlas -> /tmp/MCP study kha6wgom/fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Inspection -> /tmp/MCP study kha6wgom/src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Inspection.NativeTests -> /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+  Inspection.Tests -> /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.89
+exit=0
++ dotnet test --solution Inspector.slnx --no-build --minimum-expected-tests 1
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+/tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (763ms)
+/tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 053ms)
+
+Test run summary: Passed!
+  /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 053ms)
+  /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (763ms)
+
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 1s 841ms
+exit=0
+write src/Server/Server.csproj
++ dotnet sln Inspector.slnx add src/Server/Server.csproj
+Project `src/Server/Server.csproj` added to the solution.
+exit=0
+write src/Server/Program.cs
++ dotnet build Inspector.slnx -m:1
+  Determining projects to restore...
+  Restored /tmp/MCP study kha6wgom/src/Server/Server.csproj (in 324 ms).
+  4 of 5 projects are up-to-date for restore.
+  Atlas -> /tmp/MCP study kha6wgom/fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Inspection -> /tmp/MCP study kha6wgom/src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Server -> /tmp/MCP study kha6wgom/src/Server/bin/Debug/net10.0/Server.dll
+  Inspection.NativeTests -> /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+  Inspection.Tests -> /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.87
+exit=0
++ python /workspace/csharp-mcp-tutorial/verification/first.py /tmp/MCP study kha6wgom/evidence
+raw ['dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0']
+raw exit=0, 9 replies
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/list'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=fixtures/Atlas/bin/Debug/net10.0/Atlas.dll', 'nameContains=ReadAsync'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=fixtures/Atlas/bin/Debug/net10.0/Atlas.dll', 'nameContains=NoSuchMember'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=src/Server/bin/Debug/net10.0/Server.dll', 'nameContains=ReadAsync'] exit 5
+PASS discovery, two exact source signatures, absence, refusal, protocol rejection and recovery
+exit=0
++ dotnet test --solution Inspector.slnx --no-build --minimum-expected-tests 1
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+/tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (750ms)
+/tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (755ms)
+
+Test run summary: Passed!
+  /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (755ms)
+  /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (750ms)
+
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 1s 075ms
+exit=0
+write src/Client/Client.csproj
++ dotnet sln Inspector.slnx add src/Client/Client.csproj
+Project `src/Client/Client.csproj` added to the solution.
+exit=0
+write src/Client/Program.cs
++ dotnet build Inspector.slnx -m:1
+  Determining projects to restore...
+  Restored /tmp/MCP study kha6wgom/src/Client/Client.csproj (in 306 ms).
+  5 of 6 projects are up-to-date for restore.
+  Atlas -> /tmp/MCP study kha6wgom/fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Client -> /tmp/MCP study kha6wgom/src/Client/bin/Debug/net10.0/Client.dll
+  Inspection -> /tmp/MCP study kha6wgom/src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Server -> /tmp/MCP study kha6wgom/src/Server/bin/Debug/net10.0/Server.dll
+  Inspection.NativeTests -> /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+  Inspection.Tests -> /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.32
+exit=0
++ bash /workspace/csharp-mcp-tutorial/verification/client.sh /tmp/MCP study kha6wgom/peer
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll ReadAsync
+client exit=0
+Tools: search_api
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+Server stderr | [19:08:14 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll NoSuchMember
+client exit=0
+Tools: search_api
+No declarations.
+Server stderr | [19:08:16 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 src/Server/bin/Debug/net10.0/Server.dll ReadAsync
+client exit=1
+Tools: search_api
+Server stderr | [19:08:19 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.
+Server exit code: 0
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+No declarations.
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.
+exit=0
++ dotnet test --solution Inspector.slnx --no-build --minimum-expected-tests 1
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+Running tests from /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+/tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (1s 688ms)
+/tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 572ms)
+
+Test run summary: Passed!
+  /tmp/MCP study kha6wgom/tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (1s 688ms)
+  /tmp/MCP study kha6wgom/tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (1s 572ms)
+
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 2s 731ms
+exit=0
