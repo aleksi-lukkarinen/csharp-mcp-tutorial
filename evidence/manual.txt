@@ -1,0 +1,60 @@
+  Client -> /workspace/csharp-mcp-tutorial/src/Client/bin/Debug/net10.0/Client.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.79
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll ReadAsync
+client exit=0
+Tools: search_api
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+Server stderr | [19:08:53 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll NoSuchMember
+client exit=0
+Tools: search_api
+No declarations.
+Server stderr | [19:08:54 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 src/Server/bin/Debug/net10.0/Server.dll ReadAsync
+client exit=1
+Tools: search_api
+Server stderr | [19:08:55 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.
+Server exit code: 0
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+No declarations.
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.
+request: {"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":1,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"tools": {}}, "supportedVersions": ["2026-07-28"], "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "manual-peer", "version": "1.0"}}, "resultType": "complete"}}
+request: {"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":2,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "search_api", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "nameContains": {"type": "string"}}, "required": ["path", "nameContains"]}}], "resultType": "complete"}}
+request: {"method":"tools/call","params":{"name":"search_api","arguments":{"path":"fixtures/Atlas/bin/Debug/net10.0/Atlas.dll","nameContains":"ReadAsync"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":3,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"type": "text", "text": "Synthetic declaration"}], "structuredContent": {"declarations": [{"declaringType": "Atlas.Reader", "name": "ReadAsync", "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.Int32 count)"}]}, "resultType": "complete"}}
+success elapsed: 5.35 exit: 0 stderr: Protocol: 2026-07-28
+Tools: search_api
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.Int32 count)
+request: {"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":1,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"tools": {}}, "supportedVersions": ["2026-07-28"], "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "manual-peer", "version": "1.0"}}, "resultType": "complete"}}
+request: {"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":2,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "search_api", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "nameContains": {"type": "string"}}, "required": ["path", "nameContains"]}}], "resultType": "complete"}}
+request: {"method":"tools/call","params":{"name":"search_api","arguments":{"path":"fixtures/Atlas/bin/Debug/net10.0/Atlas.dll","nameContains":"ReadAsync"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":3,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Synthetic parameter error"}}
+error elapsed: 5.57 exit: 1 stderr: Protocol: 2026-07-28
+Tools: search_api
+Request failed (remote): Synthetic parameter error
+request: {"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":1,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"tools": {}}, "supportedVersions": ["2026-07-28"], "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "manual-peer", "version": "1.0"}}, "resultType": "complete"}}
+request: {"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":2,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "search_api", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}, "nameContains": {"type": "string"}}, "required": ["path", "nameContains"]}}], "resultType": "complete"}}
+request: {"method":"tools/call","params":{"name":"search_api","arguments":{"path":"fixtures/Atlas/bin/Debug/net10.0/Atlas.dll","nameContains":"ReadAsync"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"assembly-inspector-client","version":"0.1.0"},"io.modelcontextprotocol/clientCapabilities":{}}},"id":3,"jsonrpc":"2.0"}
+reply:   {"jsonrpc": "2.0", "id": 9999, "result": {"content": [{"type": "text", "text": "Synthetic declaration"}], "structuredContent": {"declarations": [{"declaringType": "Atlas.Reader", "name": "ReadAsync", "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.Int32 count)"}]}, "resultType": "complete"}}
+mismatch elapsed: 65.24 exit: 1 stderr: Protocol: 2026-07-28
+Tools: search_api
+The MCP operation timed out.

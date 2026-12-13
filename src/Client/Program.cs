@@ -3,24 +3,48 @@ using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
-if (args is not [var serverDll, var root, var path, var nameContains])
+bool manual;
+string path;
+string nameContains;
+IClientTransport transport;
+
+if (args is ["--manual", var manualPath, var manualFragment])
+{
+    manual = true;
+    path = manualPath;
+    nameContains = manualFragment;
+    // The human reads requests on the terminal and types replies back into it.
+    transport = new StreamClientTransport(
+        serverInput: Console.OpenStandardOutput(),
+        serverOutput: Console.OpenStandardInput());
+}
+else if (args is [var serverDll, var root, var assemblyPath, var fragment])
+{
+    manual = false;
+    path = assemblyPath;
+    nameContains = fragment;
+    transport = new StdioClientTransport(new StdioClientTransportOptions
+    {
+        Command = "dotnet",
+        Arguments = [serverDll, "--root", root],
+        WorkingDirectory = Environment.CurrentDirectory,
+        InheritEnvironmentVariables = false,
+        EnvironmentVariables = StdioClientTransportOptions.GetDefaultEnvironmentVariables(),
+        StandardErrorLines = line => Console.Error.WriteLine($"Server stderr | {line}")
+    });
+}
+else
 {
     Console.Error.WriteLine("Usage: Client <server-dll> <root> <assembly-path> <nameContains>");
+    Console.Error.WriteLine("       Client --manual <assembly-path> <nameContains>");
     return 2;
 }
 
-using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+// In manual mode stdout displays outgoing frames only; keep interpretation on stderr.
+TextWriter display = manual ? Console.Error : Console.Out;
+TimeSpan operationTimeout = TimeSpan.FromSeconds(manual ? 60 : 30);
+using var timeout = new CancellationTokenSource(operationTimeout);
 CancellationToken cancellation = timeout.Token;
-
-var transport = new StdioClientTransport(new StdioClientTransportOptions
-{
-    Command = "dotnet",
-    Arguments = [serverDll, "--root", root],
-    WorkingDirectory = Environment.CurrentDirectory,
-    InheritEnvironmentVariables = false,
-    EnvironmentVariables = StdioClientTransportOptions.GetDefaultEnvironmentVariables(),
-    StandardErrorLines = line => Console.Error.WriteLine($"Server stderr | {line}")
-});
 
 try
 {
@@ -29,13 +53,19 @@ try
         ClientInfo = new Implementation { Name = "assembly-inspector-client", Version = "0.1.0" },
         ProtocolVersion = "2026-07-28"
     };
+    if (manual)
+    {
+        // Allow time to paste the discovery reply before the default five-second probe deadline.
+        options.DiscoverProbeTimeout = operationTimeout;
+    }
+
     McpClient client = await McpClient.CreateAsync(transport, options, cancellationToken: cancellation);
     int status;
     await using (client)
     {
         Console.Error.WriteLine($"Protocol: {client.NegotiatedProtocolVersion}");
         var tools = await client.ListToolsAsync(cancellationToken: cancellation);
-        Console.WriteLine($"Tools: {string.Join(", ", tools.Select(tool => tool.Name))}");
+        display.WriteLine($"Tools: {string.Join(", ", tools.Select(tool => tool.Name))}");
         McpClientTool tool = tools.SingleOrDefault(tool => tool.Name == "search_api")
             ?? throw new McpException("The server did not advertise search_api.");
 
@@ -46,7 +76,13 @@ try
             ["nameContains"] = nameContains
         };
         CallToolResult result = await client.CallToolAsync(tool.Name, arguments, cancellationToken: cancellation);
-        status = PrintResult(result);
+        status = PrintResult(result, display);
+    }
+
+    if (manual)
+    {
+        // There is no child process exit to inspect in the manual exercise.
+        return status;
     }
 
     // Disposing the client closes the child's stdin. Completion records the actual process exit.
@@ -70,7 +106,7 @@ catch (Exception error) when (error is McpException or IOException or JsonExcept
     return 1;
 }
 
-static int PrintResult(CallToolResult result)
+static int PrintResult(CallToolResult result, TextWriter display)
 {
     if (result.IsError == true)
     {
@@ -86,12 +122,12 @@ static int PrintResult(CallToolResult result)
         ?? throw new JsonException("The tool did not return a structured search result.");
     if (data.Declarations.Length == 0)
     {
-        Console.WriteLine("No declarations.");
+        display.WriteLine("No declarations.");
     }
 
     foreach (ApiDeclaration declaration in data.Declarations)
     {
-        Console.WriteLine($"{declaration.DeclaringType}: {declaration.Signature}");
+        display.WriteLine($"{declaration.DeclaringType}: {declaration.Signature}");
     }
 
     return 0;
