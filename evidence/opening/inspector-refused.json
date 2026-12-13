@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root."
+    }
+  ],
+  "isError": true
+}

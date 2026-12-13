@@ -1,0 +1,2 @@
+[19:04:20 INF] Assembly Inspector is listening on stdio.
+{"error":{"code":"tool_is_error","message":"Tool 'search_api' returned isError:true."}}

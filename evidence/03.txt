@@ -1,0 +1,56 @@
+dotnet build Inspector.slnx -m:1
+  Determining projects to restore...
+  Restored src/Inspection/Inspection.csproj (in 129 ms).
+  Restored fixtures/Atlas/Atlas.csproj (in 2 ms).
+  Restored src/Server/Server.csproj (in 319 ms).
+  Restored tests/Protocol.IntegrationTests/Protocol.IntegrationTests.csproj (in 174 ms).
+  Restored tests/Inspection.Tests/Inspection.Tests.csproj (in 7 ms).
+  Restored tests/Inspection.NativeTests/Inspection.NativeTests.csproj (in 5 ms).
+  Atlas -> fixtures/Atlas/bin/Debug/net10.0/Atlas.dll
+  Inspection -> src/Inspection/bin/Debug/net10.0/Inspection.dll
+  Server -> src/Server/bin/Debug/net10.0/Server.dll
+  Inspection.NativeTests -> tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll
+  Inspection.Tests -> tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll
+  Protocol.IntegrationTests -> tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.97
+exit=0
+dotnet test --solution Inspector.slnx --no-build --minimum-expected-tests 1 --output Detailed
+Running tests from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+Running tests from tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64)
+passed ReadsAllowedFilesUnderBothRoots (38ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesSiblingPrefixAndOtherOutsideRoots (3ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed RefusesLinkToOutsideDirectory (4ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+passed ReadsBytesFromTheAdmittedHandle (23ms)
+  from tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64)
+tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (547ms)
+passed DiscoversCallsAndExitsOverModernStdio (548ms)
+  from tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64)
+Running tests from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64) passed (1s 056ms)
+passed ReadAsyncReturnsTwoDeclaredOverloads (22ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed UnmatchedFragmentReturnsSuccessfulEmptyList (0ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+passed MalformedBytesAreRejected (2ms)
+  from tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64)
+tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (378ms)
+
+Test run summary: Passed!
+  tests/Inspection.NativeTests/bin/Debug/net10.0/Inspection.NativeTests.dll (net10.0|x64) passed (547ms)
+  tests/Protocol.IntegrationTests/bin/Debug/net10.0/Protocol.IntegrationTests.dll (net10.0|x64) passed (1s 056ms)
+  tests/Inspection.Tests/bin/Debug/net10.0/Inspection.Tests.dll (net10.0|x64) passed (378ms)
+
+  total: 8
+  failed: 0
+  succeeded: 8
+  skipped: 0
+  duration: 1s 614ms
+exit=0

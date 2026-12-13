@@ -1,0 +1,22 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+    }
+  ],
+  "structuredContent": {
+    "declarations": [
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+      },
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      }
+    ]
+  }
+}

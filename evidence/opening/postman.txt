@@ -1,0 +1,152 @@
+Postman CLI 1.97.2 / initial abs, rel and call all exited 1.
+{
+  "outcome": "error",
+  "error": "Could not connect to dotnet /workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0: the server process exited before the MCP handshake finished. Anything it wrote is above.",
+  "category": "connect",
+  "retryable": false
+}
+Warning: the words after /workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll are read as part of that path, so the server will not start. Use a path relative to the current directory.
+Could not execute because the specified command or file was not found.
+Unhandled exception. System.InvalidOperationException: JsonSerializerOptions instance must specify a TypeInfoResolver setting before being marked as read-only.
+Retry after setting JsonSerializerOptions.Web
++ postman mcp tools list --protocol-version 2026-07-28 --json --allow-stdio --command dotnet /workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0
+exit=1
+{
+  "outcome": "error",
+  "error": "Could not connect to dotnet /workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0: Version negotiation failed: the connection closed during the server/discover probe before the server offered pinned protocol version 2026-07-28 (no fallback in pin mode)",
+  "category": "connect",
+  "retryable": true
+}
+Warning: the words after /workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll are read as part of that path, so the server will not start. Use a path relative to the current directory.
+
++ postman mcp tools list --protocol-version 2026-07-28 --json --allow-stdio --command dotnet src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0
+exit=0
+{
+  "tools": [
+    {
+      "name": "search_api",
+      "description": "Find public declarations by name in a DLL inside the configured root.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "description": "Path to a .NET DLL inside the configured root. Relative paths use the server working directory.",
+            "type": "string"
+          },
+          "nameContains": {
+            "description": "Case-insensitive fragment of a public type or method name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "nameContains"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "declarations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "declaringType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "declaringType",
+                "name",
+                "signature"
+              ]
+            }
+          }
+        },
+        "required": [
+          "declarations"
+        ]
+      }
+    }
+  ]
+}
+[19:03:30 INF] Assembly Inspector is listening on stdio.
+
++ postman mcp tools call search_api --protocol-version 2026-07-28 --arg path=/workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0/Atlas.dll --arg nameContains=ReadAsync --json --allow-stdio --command dotnet src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0
+exit=0
+{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "assembly-inspector",
+      "version": "0.1.0"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+    }
+  ],
+  "structuredContent": {
+    "declarations": [
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+      },
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      }
+    ]
+  }
+}
+[19:03:33 INF] Assembly Inspector is listening on stdio.
+
++ postman mcp tools call search_api --protocol-version 2026-07-28 --arg path=/workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0/Atlas.dll --arg nameContains=NoSuchMember --json --allow-stdio --command dotnet src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0
+exit=0
+{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "assembly-inspector",
+      "version": "0.1.0"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"declarations\":[]}"
+    }
+  ],
+  "structuredContent": {
+    "declarations": []
+  }
+}
+[19:03:35 INF] Assembly Inspector is listening on stdio.
+
++ postman mcp tools call search_api --protocol-version 2026-07-28 --arg path=/workspace/csharp-mcp-tutorial/src/Server/bin/Debug/net10.0/Server.dll --arg nameContains=ReadAsync --json --allow-stdio --command dotnet src/Server/bin/Debug/net10.0/Server.dll --root /workspace/csharp-mcp-tutorial/fixtures/Atlas/bin/Debug/net10.0
+exit=1
+{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "assembly-inspector",
+      "version": "0.1.0"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root."
+    }
+  ],
+  "isError": true
+}
+[19:03:37 INF] Assembly Inspector is listening on stdio.
+

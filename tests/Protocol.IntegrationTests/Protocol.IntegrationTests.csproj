@@ -1,0 +1,6 @@
+<Project Sdk="MSTest.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../fixtures/Atlas/Atlas.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/Server/Server.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

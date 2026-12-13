@@ -1,0 +1,7 @@
+raw ['dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0']
+raw exit=0, 9 replies
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/list'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=fixtures/Atlas/bin/Debug/net10.0/Atlas.dll', 'nameContains=ReadAsync'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=fixtures/Atlas/bin/Debug/net10.0/Atlas.dll', 'nameContains=NoSuchMember'] exit 0
+['npx', '--yes', '@modelcontextprotocol/inspector@2.19.0', '--cli', 'dotnet', 'src/Server/bin/Debug/net10.0/Server.dll', '--root', 'fixtures/Atlas/bin/Debug/net10.0', '--method', 'tools/call', '--tool-name', 'search_api', '--tool-arg', 'path=src/Server/bin/Debug/net10.0/Server.dll', 'nameContains=ReadAsync'] exit 5
+PASS discovery, two exact source signatures, absence, refusal, protocol rejection and recovery
