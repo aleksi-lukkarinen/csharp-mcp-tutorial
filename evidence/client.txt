@@ -1,0 +1,26 @@
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll ReadAsync
+client exit=0
+Tools: search_api
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+Server stderr | [19:06:32 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 fixtures/Atlas/bin/Debug/net10.0/Atlas.dll NoSuchMember
+client exit=0
+Tools: search_api
+No declarations.
+Server stderr | [19:06:34 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+Server exit code: 0
+dotnet src/Client/bin/Debug/net10.0/Client.dll src/Server/bin/Debug/net10.0/Server.dll fixtures/Atlas/bin/Debug/net10.0 src/Server/bin/Debug/net10.0/Server.dll ReadAsync
+client exit=1
+Tools: search_api
+Server stderr | [19:06:36 INF] Assembly Inspector is listening on stdio.
+Protocol: 2026-07-28
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.
+Server exit code: 0
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+Atlas.Reader: System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)
+No declarations.
+An error occurred invoking 'search_api': Assembly access was refused. Select a DLL under the configured root.

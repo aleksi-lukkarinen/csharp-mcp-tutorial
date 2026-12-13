@@ -3,6 +3,7 @@
     <Project Path="fixtures/Atlas/Atlas.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Client/Client.csproj" />
     <Project Path="src/Inspection/Inspection.csproj" />
     <Project Path="src/Server/Server.csproj" />
   </Folder>
