@@ -1,8 +1,8 @@
-# Producing the opening of the textbook
+# Producing the eight-chapter review copy
 
 ## What exists
 
-The five chapters in edition/pages grew from partial author drafts. The first excerpt stopped at an ordinary C# program. The review copy continues through the first SDK server, Inspector session, debugger exercises and focused test. Keep reviewing the rendered edition. The explicit work request in START.md is limited to five complete chapters for human review.
+START.md records the original five-chapter assignment. The owner reviewed that sample and requested an unpublished continuation through Chapter 8. Keep review/opening-01 intact. The next reading copy includes the revised managed workstation route, the first server, a hand-written exchange, the first client and hand-entered replies. Keep Chapter 9 and all later work planned.
 
 The older pilot paths, commit IDs, captures and test projects remain intact. They are references for authors. The public plan in PLAN.md governs this edition. The original book and original test project cannot act as the reader’s workspace. This edition uses one ordered manifest, single-page sources and an independent output directory. It does not publish to any site.
 
@@ -77,7 +77,11 @@ Every execution step is in the printed page. The author adds an action attribute
 | before, after | Two consecutive excerpts with the same file. Replace the exact, unique old excerpt with the new one. |
 | run | Launch the local example and check count and signatures. |
 | stdout, stderr | Show and verify the exact expected text for the preceding command. |
-| serve | Last execution step. Launch the reader-built SDK server and exercise the real protocol. |
+| serve | End of Chapter 5. Launch the reader-built SDK server and exercise the real protocol. |
+| raw, send | Chapter 6. Keep the server running for the eight one-line inputs. Compare each reply with its expanded listing. |
+| client | Launch the new client and check its stdout, stderr and exit code at the printed stage. |
+| postman | Match the exact local operation and arguments. Only --postman runs the optional CLI. |
+| manual, answer | Start the Chapter 8 client anew for each case. Respond to each emitted request using the printed lines and verify the deadline and exit. |
 
 A read-only comparison listing can set join="open search print" to concatenate named excerpts. Use this only when the printed order matches the completed file. The assembled comparison is never replayed as a hidden solution.
 
@@ -90,7 +94,7 @@ Example for authoring only.
 
 The verifier supports simple relative paths using forward slashes and single-line commands. The temporary workspace itself contains spaces. Add explicit support with tests for more complex command syntax. Avoid hidden preparatory commands and avoid arbitrary shell evaluation. Explain a changed contract before updating a verifier. Use the existing author checkpoints only for comparison. Keep the authored SDK project and code progressive, isolated from the pilot.
 
-## When all five chapters are written
+## Rehearse the full review copy
 
 Work in small commits. Allow drafts to keep failing the review gate until all the requirements are satisfied. Integrate the server in the actual Chapter 5 instructions. For this preview, the tool uses the two arguments in Chapter 4. Give it a tiny, public-data-only implementation first. For example, admit only the sample’s logical path, read its trusted bytes at startup and open an independent memory stream per call. Never open an arbitrary caller-supplied path. Make this a teaching phase. The general --root policy comes in Chapter 9. An equivalent restricted implementation is acceptable. Keep the fixture’s logical path consistent across readers, probes and host launch directories.
 
@@ -104,38 +108,50 @@ The only test command in the replay grammar is `dotnet test --project Tests/Test
 
 For comparison at the end of Chapter 5, the review build packages a fixed allowlist from `edition/checkpoints/atlas-stdio-v1` with the newly generated helper, fixture and redistribution terms. This reference was captured after running the proof’s printed edits. Each new checkpoint needs a separate ID. Compare the reconstructed source after execution, normalizing UTF-8 BOM and line endings on project files. The helper is an exact UTF-8 byte comparison including its final LF. Never copy a reference file into a replay. As a separate check, extract the comparison ZIP to another empty directory, build its solution and run its test and stdio cases. The review ZIP and its comparison archive have stable file ordering and timestamps.
 
-Mark each finished opening unit and remedy ready in manifest.json. Keep later chapters planned. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
+The next three comparison projects inherit the preceding source files and add only the named changes from edition/checkpoints. The downloads are self-contained. The reconstruction compares the exact files only after executing the work for the corresponding chapter. A separate archive check extracts each download into a different folder and exercises it. The Chapter 6 test assumes the default Debug target layout. Use the printed test command from each root.
+
+Mark each finished unit through Chapter 8 and each remedy ready in manifest.json. Keep later chapters planned. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
 
 ~~~text
-python -m edition.build --mode review --name opening-01
-python -m edition.verify artifacts/opening-01
-python -m edition.mutations artifacts/opening-01
-python -m edition.replay artifacts/opening-01
-python -m edition.schema artifacts/opening-01 artifacts/schema.json
-python -m edition.check_archive artifacts/opening-01 artifacts/schema.json --evidence artifacts/opening-01/messages
-python -m edition.browser artifacts/opening-01
-python -m edition.review artifacts/opening-01 artifacts/opening-01/editorial.json --template
+python -m edition.build --mode review --name communication-01
+python -m edition.verify artifacts/communication-01
+python -m edition.mutations artifacts/communication-01
+python -m edition.replay artifacts/communication-01 --evidence artifacts/communication-01/direct
+python -m edition.schema artifacts/communication-01 artifacts/schema.json
+python -m edition.check_archive artifacts/communication-01 artifacts/schema.json --evidence artifacts/communication-01/messages
+python -m edition.browser artifacts/communication-01
+python -m edition.review artifacts/communication-01 artifacts/communication-01/editorial.json --template
 ~~~
+
+To check the downloaded bytes independently, extract reading-copy.zip to a fresh candidate directory under site/ with a copy of the exact ZIP beside site/. Run verify, schema, browser, replay and check_archive on this extracted candidate. Use fresh destinations for evidence. Direct replay checks both helper routes. The optional CLI check runs the installed Postman executable against the local server. It never uses an account or a saved request. For example, on a Unix author host with GNU Bash and PowerShell 7 installed, run the following from the repository root.
+
+~~~text
+python -m edition.replay artifacts/communication-01 --portable-shells --postman --evidence artifacts/communication-01/unix
+~~~
+
+These are supplemental Linux checks. They do not establish native Windows behavior. Keep the executable version and shell versions with the evidence. Check the actual Postman Web field and Desktop Agent separately. Matching the JSON options with a working absolute command only tests their argument values.
+
+For a Windows npm distribution, check that the author's PATH resolves postman to the approved postman.cmd shim before selecting --postman. Replay then uses that spelling in all three shells. An executable distribution uses the ordinary postman command. Confirm the actual resolution in each tab too.
 
 The optional check_archive command verifies the comparison download separately. It builds and tests the project, checks the missing-root error and validates live stdio traffic against the tagged schema and the tool’s own schemas. Its optional evidence directory must be new. Inspect the protocol pairs and package list before retaining them.
 
 Follow REVIEW.md for the independent review. An empty template must fail. After review, run the following command. It checks decisions and supporting quotations and repeats both execution routes.
 
 ~~~text
-python -m edition.review artifacts/opening-01 artifacts/opening-01/editorial.json
+python -m edition.review artifacts/communication-01 artifacts/communication-01/editorial.json
 ~~~
 
 Use a new name after each repair. A changed inventory invalidates the editorial record. The inventory is a consistency check, not a signature, a security control or an automatic judgment of the writing. Do not assign success to a native host solely on the basis of a different client. Report every remaining limitation.
 
 ## Save a durable, reviewable result
 
-The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP and a sanitized review record into review/opening-01 with a short report of verification results, exits, environments and remaining limitations. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
+The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP and a sanitized review record into review/communication-01 with a short report of verification results, exits, environments and remaining limitations. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
 
 On the authorized review branch commit the changed chapter sources, scripts, manifest, evidence and ZIP. Before each push verify the expected repository and compare the latest remote branch with the local history. Use a normal push to that branch only. Stop on divergence or denied access. Give the user a patch and exact recovery instructions if a push is blocked. Confirm the remote SHA and link directly to the pinned commit and review ZIP. GitHub may show raw HTML as source. Ask the owner to download the ZIP, extract it, and open index.html. Wait for human evaluation before further work.
 
 ## Limits of this infrastructure
 
-Both modes deliberately handle the opening five chapters and independent remedies only. There is no full-course release command, merge, CI-triggered publication, secret transfer or site replacement. Extending to the remaining chapters, final solution ZIP, additional input media and a topic-complete alias inventory belongs to later work after editorial approval. Content generation and offline reconstruction are separate from checking that the reader understands the material.
+Both modes deliberately handle the first eight chapters and independent remedies only. There is no full-course release command, merge, CI-triggered publication, secret transfer or site replacement. Extending to the remaining chapters, final solution ZIP, additional input media and a topic-complete alias inventory belongs to later work after editorial approval. Content generation and offline reconstruction are separate from checking that the reader understands the material.
 
 ## Checking the Windows command-line exercises
 
@@ -146,4 +162,4 @@ From a Windows checkout run the following command after building the reading cop
     python -m edition.replay artifacts/sample --windows-shells
     python -m edition.replay artifacts/sample --windows-shells --git-bash "D:\Tools\Git\bin\bash.exe"
 
-This mode builds one new workspace for every combination of helper route and native shell. It runs each printed construction command and both local searches through cmd.exe, pwsh.exe or the Git for Windows Bash launcher. It compares stdout, stderr and process exit with the chapter. File edits still come from the rendered listings. The final protocol probe starts the reconstructed DLL directly as a client would. The reader's interactive Windows Terminal tabs, the installation UI, typing protocol messages and later scripts need their own checks. The ordinary replay without this option is a portable application check.
+This mode builds one new workspace for every combination of helper route and native shell. It runs each printed construction command and both local searches through cmd.exe, pwsh.exe or the Git for Windows Bash launcher. It compares stdout, stderr and process exit with the chapter. File edits still come from the rendered listings. The Chapter 5 protocol probe starts the reconstructed DLL directly as a client would. The later requests and replies use a fresh process in the selected shell with separate pipes. The optional --postman switch adds the five CLI cases when that host is installed and approved. The reader's interactive Windows Terminal tabs, the installation UI, typing protocol messages and later scripts need their own checks. The ordinary replay without this option is a portable application check.

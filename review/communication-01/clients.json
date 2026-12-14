@@ -1,0 +1,212 @@
+{
+  "inventory_sha256": "b08ac73d1f7ec23c41d941790dfa1c1244bc25228f0f40be90e688372fe567dd",
+  "client": [
+    {
+      "case": "list-client",
+      "exit": 0,
+      "stdout": []
+    },
+    {
+      "case": "run-found",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    },
+    {
+      "case": "run-miss",
+      "exit": 0,
+      "stdout": [
+        "Matches: 0"
+      ]
+    },
+    {
+      "case": "run-refusal",
+      "exit": 1,
+      "stdout": []
+    },
+    {
+      "case": "run-again",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    },
+    {
+      "case": "restore-real",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    }
+  ],
+  "postman": [
+    {
+      "case": "postman-0",
+      "exit": 0,
+      "result": {
+        "tools": [
+          {
+            "name": "search_api",
+            "description": "Find public declarations by name in a permitted assembly.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "nameContains": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "nameContains"
+              ]
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "declarations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "declaringType": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "signature": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "declaringType",
+                      "name",
+                      "signature"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "declarations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "postman-1",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "postman-2",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": []
+        }
+      }
+    },
+    {
+      "case": "postman-3",
+      "exit": 1,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "case": "postman-4",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -12,6 +12,12 @@ PROJECT_FILES = (
     "global.json", "Inspector.slnx", "Server/Server.csproj", "Server/Program.cs",
     "Server/SampleAccess.cs", "Server/SearchTools.cs", "Tests/Tests.csproj", "Tests/AccessTests.cs",
 )
+# Each stage keeps only the files added or changed since its predecessor.
+STAGES = {
+    6: ("atlas-wire-v1", ("Tests/WireTests.cs",)),
+    7: ("atlas-client-v1", ("Inspector.slnx", "Client/Client.csproj", "Client/Program.cs")),
+    8: ("atlas-replies-v1", ("Client/Program.cs", "Client/HandTransport.cs")),
+}
 SUPPLIED = {"Server/AssemblyMetadata.cs": "AssemblyMetadata.cs",
             "fixtures/Atlas.dll": "Atlas.dll", "fixtures/Atlas-NOTICE.txt": "Atlas-NOTICE.txt"}
 
@@ -28,21 +34,31 @@ def zip_bytes(files):
     return buffer.getvalue()
 
 
-def bundle(site):
-    files = {name: read(SOURCE/name).encode() for name in PROJECT_FILES}
+def sources(number):
+    files = {name: SOURCE/name for name in PROJECT_FILES}
+    for stage in range(6, number + 1):
+        key, changed = STAGES[stage]
+        files.update({name: SOURCE.parent/key/name for name in changed})
+    return files
+
+
+def bundle(site, number=5):
+    files = {name: read(path).encode() for name, path in sources(number).items()}
     files.update({name: (site/asset).read_bytes() for name, asset in SUPPLIED.items()})
     return zip_bytes(files)
 
 
-def compare(workspace: Path, site: Path):
+def compare(workspace: Path, site: Path, number=5):
     # No checkpoint file enters the reconstruction. Compare only after execution.
-    with ZipFile(site/ARCHIVE) as archive:
-        require(sorted(archive.namelist()) == sorted((*PROJECT_FILES, *SUPPLIED)),
+    checkpoint = ID if number == 5 else STAGES[number][0]
+    project = sources(number)
+    with ZipFile(site/(checkpoint + ".zip")) as archive:
+        require(sorted(archive.namelist()) == sorted((*project, *SUPPLIED)),
                 "Unexpected checkpoint file")
-        for name in PROJECT_FILES:
+        for name in project:
             require(read(workspace/name) == archive.read(name).decode(), "Checkpoint drift: " + name)
         for name, asset in SUPPLIED.items():
             require(archive.read(name) == (site/asset).read_bytes(), "Asset drift: " + asset)
             if asset != "Atlas-NOTICE.txt":
                 require((workspace/name).read_bytes() == archive.read(name), "Input drift: " + name)
-    print("PASS · reconstructed project and supplied inputs agree with", ID)
+    print("PASS · reconstructed project and supplied inputs agree with", checkpoint)

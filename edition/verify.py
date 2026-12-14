@@ -7,8 +7,8 @@ import zipfile
 from lxml import html
 
 from .assets import ED, FILES, data, digest, read, require, consolidate
-from .checkpoint import ARCHIVE, bundle
-from .build import LABELS, anchor_names, page, select, shared
+from .checkpoint import ARCHIVE, STAGES, bundle
+from .build import ACTIVE, LABELS, anchor_names, page, select, shared
 
 
 def verify(out, archive=None):
@@ -22,6 +22,11 @@ def verify(out, archive=None):
         expected.add(ARCHIVE)
         require((out/ARCHIVE).is_file() and not (out/ARCHIVE).is_symlink()
                 and (out/ARCHIVE).read_bytes() == bundle(out), "Checkpoint drift")
+        for number, (name, _) in STAGES.items():
+            path = out/(name + ".zip")
+            expected.add(path.name)
+            require(path.is_file() and not path.is_symlink() and path.read_bytes() == bundle(out, number),
+                    "Checkpoint drift in " + name)
     actual = {f.name for f in out.iterdir()}
     require(actual == expected|{"inventory.json"}, "Missing or unexpected file in site")
     require(set(inventory["files"])==expected, "Incomplete inventory")
@@ -54,7 +59,7 @@ def verify(out, archive=None):
                     "Broken local link "+f+" "+url)
         require(not doc.xpath("//listing | //course-map"), "Unexpanded template "+f)
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
-        if f!="first-server.html":
+        if f not in {key+".html" for key in ACTIVE[4:]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
     toc=docs["index.html"].xpath('//*[@id="contents"]//li')
     require(len(toc)==len(units),"TOC omissions")
@@ -69,7 +74,7 @@ def verify(out, archive=None):
                 ["#"+x for x in chapter.xpath('//h2/@id')], "Local contents mismatch")
         if "number" in u:
             i=units.index(u)
-            targets=([page(units[i-1])] if i else [])+["index.html#contents"]+([page(units[i+1])] if i<4 else [])
+            targets=([page(units[i-1])] if i else [])+["index.html#contents"]+([page(units[i+1])] if i+1<len(ACTIVE) else [])
         else:
             targets=["index.html#contents",*u["return_to"]]
             labels = [a.text_content() for a in chapter.xpath("//footer/a")]
@@ -80,7 +85,7 @@ def verify(out, archive=None):
     map_items=docs["introduction.html"].xpath('//ol[@class="map"]/li')
     require(len(map_items)==26 and not any(li.xpath('.//dd//a') for li in map_items), "Invalid course map")
     for i,li in enumerate(map_items):
-        require(li.xpath(".//a/@href")==([page(units[i])] if i<5 else []),"Wrong course map link")
+        require(li.xpath(".//a/@href")==([page(units[i])] if i<len(ACTIVE) else []),"Wrong course map link")
     doc=docs["first-server.html"]
     helper=doc.xpath('//figure[@data-action="helper"]//code')
     require(len(helper)==1 and helper[0].text_content()==read(out/"AssemblyMetadata.cs"),

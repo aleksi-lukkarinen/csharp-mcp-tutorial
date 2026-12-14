@@ -1,0 +1,448 @@
+{
+  "inventory_sha256": "b08ac73d1f7ec23c41d941790dfa1c1244bc25228f0f40be90e688372fe567dd",
+  "author": "GPT-6.3 Astra (xhigh), primary textbook author and continuity editor",
+  "reviewer": "Independent Codex agent, instructional reviewer and reader reconstruction",
+  "decision": "recommend review",
+  "limits": [
+    "This assessment supports human editorial review only. I have no evidence of human learning or approval. A supported procedure can still need a native rehearsal.",
+    "I read the rendered chapters in order, attempted the work before consulting answers and used no comparison project, author sources or replay instructions to supply edits. I then checked the assembled extraction against those pages, including the revised setup, remedies and Postman diagnostics. I read the review goals after these attempts.",
+    "I traced existing, missing, old, Store-blocked and denied-installation cases from the Windows desktop instructions. I had no Windows machine. Windows Terminal, Command Prompt, Windows PowerShell 7, Git for Windows, App Installer, BeyondTrust, sign-in and both IDEs remain unwitnessed here. This includes Windows end-of-input keys, test discovery, changed cases in the debuggers and multi-process attachment.",
+    "I used separate BashLab and PwshLab workspaces on Linux x64 with GNU Bash 5.2.37, PowerShell 7.7.1, SDK 10.0.405, runtime 10.0.16 and a prepared package cache. I drove each command and interactive exchange from a local harness using the visible text. Linux paths, pipes and pseudo-terminals served as test equipment. No first-time package download or native Windows shell behavior follows from this.",
+    "I used real .NET processes and Postman CLI 1.97.2 locally with no account. I did not operate Inspector Web, Postman Web or Desktop Agent. Their setup, labels, accepted formats, connections and Windows launches require separate evidence.",
+    "I used Chromium 156 on loopback. I followed Next across all eight chapters at 355 CSS pixels with 300% text, then with scripts disabled at default size. The document stayed within the viewport and the files downloaded identically. This does not verify local file URL navigation, native phone gestures, print, or access in a particular reader’s browser.",
+    "My first local build omitted part of Listing 5.10 because my extraction routine stopped at a blank line. The compiler reported CS0103. Reading the entire visible block corrected this. No extra learner edit was needed."
+  ],
+  "unresolved_blockers": [],
+  "observations": [
+    {
+      "page": "prerequisites",
+      "goal": "find-active-tool",
+      "section": "paths",
+      "passage": "The first match normally wins.",
+      "question_or_action": "PowerShell lists the required SDK but Git Bash cannot find dotnet. Should I install a second copy?",
+      "answer_and_evidence": "Compare where.exe, Get-Command -All and type -a in the three profiles after reopening Terminal. A missing Bash match alongside a working PowerShell copy directs me to the Bash launch environment and PATH. The installed-app list alone cannot identify the active command.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "update-or-install",
+      "section": "editors",
+      "passage": "If Visual Studio is installed but its Installer is missing, ask support to repair it.",
+      "question_or_action": "Start with a clean computer, an existing 18.12.0 copy, then a current installation with no C# console template.",
+      "answer_and_evidence": "The revised procedure gives the clean machine a catalog or approved signed setup route. An older copy uses Update on its own card. The missing template calls for clearing filters and checking the .NET desktop development workload. Reopen the intended build, find Console App and Test Explorer, and repeat SDK checks after servicing. I traced each decision on the page.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "corporate-sign-in",
+      "section": "accounts",
+      "passage": "Check the actual feature selector.",
+      "question_or_action": "What can I conclude if the company browser flow completes but the agent option stays locked?",
+      "answer_and_evidence": "Check the expected identity provider before entering information. After the approved callback, verify the account and organization in the initiating app. A locked feature still needs a seat or policy check. A local session also needs local execution permission. I followed the written branches without signing in.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "readiness",
+      "section": "recap",
+      "passage": "A first package restore and a real browser connection still lie ahead.",
+      "question_or_action": "Can I finish preparation without writing code, registering a server or buying access?",
+      "answer_and_evidence": "Yes. I could identify independent checks for three shell profiles, the pinned SDK, an approved enabled feed, editor components, a loopback-capable browser and Inspector 2.19.0. The updated recap now includes browser and feed. Listing a feed does not exercise restore and the launcher version does not prove a connection.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "terminal-and-three-verified-profiles",
+      "section": "terminal",
+      "passage": "The command line determines which program starts.",
+      "question_or_action": "A profile labeled PowerShell reports Desktop and 5.1. Which checks distinguish the three tabs?",
+      "answer_and_evidence": "Check About for Terminal itself. Reopen the profile that runs pwsh.exe and check version 7 with Core. Check COMSPEC and ver in Command Prompt, then Bash version, Windows Git and uname in Git Bash. A renamed tab cannot repair a wrong command. Each row also checks the opening folder.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "managed-deployment",
+      "section": "inventory",
+      "passage": "The Store message tells you where you cannot obtain an update.",
+      "question_or_action": "The Store is blocked. Terminal works but an approved bundle on a different computer has a missing dependency. What can proceed?",
+      "answer_and_evidence": "Keep the copy that passes its checks. For the other machine compare the approved catalog version, then request the complete package for the Windows build and processor if components are missing. Section 1.2 names the bundle and its dependency. A restricted installer requires its own approval. Other inventory and reading can continue.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "managed-install",
+      "goal": "denial-and-resume",
+      "section": "decision",
+      "passage": "Leave further action to IT while a decision is pending.",
+      "question_or_action": "BeyondTrust denies the signed SDK installer on a machine where only the runtime is present. What do I request and how do I resume?",
+      "answer_and_evidence": "Cancel at denial or an unavailable credential prompt. Supply the build, architecture, approved source, stage and sanitized message through support. Ask for SDK 10.0.405 and command access for the usual account. After deployment reopen all profiles and check the SDK lists, then inspect partial changes before retrying. An installer approval would still leave feed access separate.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "purpose-and-roles",
+      "section": "participants",
+      "passage": "A proposal is data until another component acts on it.",
+      "question_or_action": "Trace a model suggestion through an approved call. What survives if the developer declines?",
+      "answer_and_evidence": "The host checks policy and its client sends the approved request. SearchApi obtains permitted data and calls AssemblyMetadata.Search. The host can show the reply and the model can interpret it. On refusal the model may still form a sentence, but this proposal supplies no executed search. Atlas is the inspected file.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "limits-of-evidence",
+      "section": "evidence",
+      "passage": "Scanning declarations in one library does not reproduce that decision.",
+      "question_or_action": "Two rows still appear, but the token overload belongs to Atlas.ArchiveReader. Can I recommend the call on Atlas.Reader?",
+      "answer_and_evidence": "No. I must check the declaring type, exact method name and parameters together. Even the original two rows concern the selected file. Binding depends on the actual build reference, receiver and argument types. Cancellation behavior needs a separate experiment.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "route-through-book",
+      "section": "map",
+      "passage": "First you can inspect one operation.",
+      "question_or_action": "Follow the course map from the first working search to the invented answer. Does each step use what the prior one supplied?",
+      "answer_and_evidence": "The first server gives an observed result. Handwritten requests expose IDs and arguments. The new client takes over that work and becomes the subject of the reverse exchange. I followed the linked chapters and used that progression to compare a fabricated result with the original fixture.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "correlate-replies",
+      "section": "matching",
+      "passage": "The string \"2\" and the number 2 are different IDs.",
+      "question_or_action": "In the width and height exercise, what does the first error settle? What would a duplicate width reply leave open if the error never arrived?",
+      "answer_and_evidence": "String ID 8 identifies height and its text operand. Numeric ID 8 assigns 9 to width. A duplicate width reply cannot settle height. Keeping typed IDs with outstanding requests works even when responses arrive in reverse order.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "result-or-error",
+      "section": "failure",
+      "passage": "The error object takes the place of result.",
+      "question_or_action": "Contrast the typo in request C, the equal operands in D and a string supplied to a numeric method.",
+      "answer_and_evidence": "C parses but method lookup fails with -32601. D has a present numeric result of zero. Quoted digits parse as a string and can fail the operation’s input check with -32602. The worksheet defines its operations and expected types beyond the general envelope.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "notification",
+      "section": "notification",
+      "passage": "The receiver must not reply, even if it cannot carry out the operation.",
+      "question_or_action": "Does displayUnitsChanged leave another response outstanding?",
+      "answer_and_evidence": "No. Its missing id makes this a notification. A present null value would be a different form. Silence gives no evidence that the units changed. Another operation with a request ID would be needed to obtain confirmation.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "schema-and-call",
+      "section": "invocation",
+      "passage": "Only the object under params.arguments is the instance we are checking against inputSchema.",
+      "question_or_action": "Move the catalog fields into a call and vary the fragment from numeric 7 to an empty string.",
+      "answer_and_evidence": "Use tools/call with search_api under params.name and two required strings under arguments. Numeric 7 fails the schema. An empty string fits the printed type but can fail the handler check. An otherwise well-shaped outside path can likewise fail the access rule.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "capabilities",
+      "section": "discovery",
+      "passage": "The server must implement discovery. The client may use it.",
+      "question_or_action": "Can I infer one callable search from tools: {} or skip discovery when the revision is known?",
+      "answer_and_evidence": "The empty tools object advertises the family. A listing supplies individual definitions. A client can start with an ordinary request carrying its own revision and capabilities. The later integration test obtained a result directly with tools/call.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "stdio-and-lifetime",
+      "section": "streams",
+      "passage": "This continuity does not create an MCP protocol session.",
+      "question_or_action": "What persists when the child stays alive but a second request drops an optional client capability?",
+      "answer_and_evidence": "The child can retain sample bytes. Each request still supplies its own capabilities. The child reads one-line messages from stdin, writes replies to stdout and sends diagnostics to stderr. A PID identifies the running child while a request ID identifies work. A Ready line on stdout would interfere with framing.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "other-primitives",
+      "section": "purpose",
+      "passage": "Obtaining the message leaves the host with a decision about whether to submit it to a model.",
+      "question_or_action": "Which operation suits a fresh search, a saved report and wording for a discussion?",
+      "answer_and_evidence": "A tool can run a search, a resource URI identifies stored content and a prompt supplies reusable messages. A retained report may be stale and obtaining a prompt supplies no model execution or DLL evidence. The first server offers just the tool.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "project-creation",
+      "section": "project",
+      "passage": "A solution groups related projects so you can work on them together.",
+      "question_or_action": "Can I start with two empty workspaces and tell a generated project from a solution entry?",
+      "answer_and_evidence": "I wrote global.json from Listing 5.1 and got 10.0.405 in each folder. The solution command created Inspector.slnx. The console template generated Program.cs and the net10.0 project with implicit imports and nullable checks enabled. The sln add command produced the Server/Server.csproj entry. No starter or MCP files were required.",
+      "outside_knowledge": "I used a script to copy rendered text and invoke the printed commands in the two Linux folders.",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "metadata-call",
+      "section": "call",
+      "passage": "Search is a static method, so you call it on the type without constructing an object.",
+      "question_or_action": "Which using closes the input? What did the local run actually observe?",
+      "answer_and_evidence": "The import shortens Inspection.AssemblyMetadata. The using declaration owns the open stream through the scope. I placed the supplied C# file beside Program.cs and the DLL in fixtures. Each direct run printed two fully qualified signatures on stderr. This loop omits DeclaringType, which the structured replies later confirmed. No call to ReadAsync is present. The final helper Copy control and download gave identical 9,124 bytes.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "allowed-data",
+      "section": "access",
+      "passage": "There is no reason to translate the request into an operating-system path.",
+      "question_or_action": "Would a copy of the same bytes elsewhere, or a differently capitalized spelling, be admitted?",
+      "answer_and_evidence": "I placed a verified copy under outside and tried outside/Atlas.dll. I also tried fixtures/atlas.dll. Both produced a tool failure with no count. Restoring fixtures/Atlas.dll in the same process returned the two records. Only the operator’s startup folder selects the bytes. This exercise cannot establish operating-system isolation.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "registration",
+      "section": "registration",
+      "passage": "Notice the absence of parentheses after tools.SearchApi.",
+      "question_or_action": "What can a list operation do while the handler remains idle?",
+      "answer_and_evidence": "The SDK receives the method reference, public name and result options. The server’s catalog exposes a schema for path and nameContains. A live tools/list yielded that definition without the search diagnostic. A subsequent tools/call selected the registered handler and produced the count. The method bodies in Atlas play no role in the registration.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "inspector-call",
+      "section": "inspector",
+      "passage": "The protocol view identifies the request. The console records points our C# code reached.",
+      "question_or_action": "How would I distinguish the Inspector connection, an available tool and an executed search?",
+      "answer_and_evidence": "Trace the dotnet connection and PID, inspect TOOLS/LIST and then submit the two strings with Execute Tool. Match the new TOOLS/CALL with its reply and check the count against structured output. I observed those messages through a separate process probe. The revised explanation of angle-bracket escapes matches the text after decoding. I did not witness the Inspector controls.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "visual-studio-debugger",
+      "section": "attach",
+      "passage": "Find dotnet.exe and match its ID column to Server Console.",
+      "question_or_action": "Which process would I attach to, and where should a refusal stop?",
+      "answer_and_evidence": "For CmdLab follow Attach to Process using the current server PID. Check symbols for the matching Server.dll. Replaying a list should skip both stops. A nonblank request for outside/Atlas.dll should reach the first stop and miss return result. A successful retry should reach both. These are predictions from the code and editor instructions. I did not run Visual Studio.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "vs-code-debugger",
+      "section": "local-debug",
+      "passage": "The profile does not rebuild automatically.",
+      "question_or_action": "How would I distinguish a stale build or wrong working directory from a zero-match search?",
+      "answer_and_evidence": "Open PwshLab in the Editor, check the exact Debug DLL and cwd, then inspect the fragment at Search. After F10 expect two records, then zero with NoSuchMember and two again on restoring the empty argument list. A failed open occurs earlier. Section 5.13 switches to attachment for the live child in PwshLab and BashLab. I traced these actions without running VS Code.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "changed-case",
+      "section": "variations",
+      "passage": "The tool has recovered in the same child.",
+      "question_or_action": "Compare a valid miss and a disallowed path. Can a later successful launch prove recovery in that process?",
+      "answer_and_evidence": "My same-child probes returned a successful empty array and Matches: 0 for NoSuchMember. The outside copy produced isError and no count. A subsequent valid call in that child returned both records. A successful call after reconnecting would only show a working replacement. The focused access test passed once per workspace and does not check the transport.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "command-prompt-runs",
+      "section": "workspace",
+      "passage": "Check it before typing another command.",
+      "question_or_action": "What should the Command Prompt row record after each local run?",
+      "answer_and_evidence": "From the CmdLab root reached with cd /d, run the Debug Server.dll and read echo %ERRORLEVEL% immediately. Expect two signatures by default, zero matches with NoSuchMember and status 0 for both. The table gives a separate working folder. I have no Command Prompt result.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "powershell-7-runs",
+      "section": "run",
+      "passage": "The count tells you whether a declaration matched.",
+      "question_or_action": "Use the PowerShell workspace and compare the two searches and the repaired hash display.",
+      "answer_and_evidence": "In Linux PowerShell 7.7.1, PwshLab produced the two signatures and then no signatures with Matches: 0. Both returned 0 via $LASTEXITCODE. The original hash table shortened the digest. The revised .Hash expressions returned all 64 matching digits for both files. This tests PowerShell and the sample on Linux.",
+      "outside_knowledge": "I substituted the local workspace path and captured each process status from PowerShell.",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "git-bash-runs",
+      "section": "run",
+      "passage": "The default yields two signatures, the changed input yields zero, and both runs exit with code 0.",
+      "question_or_action": "What do the local searches, plus a changed capitalization, show in the Bash workspace?",
+      "answer_and_evidence": "In BashLab, GNU Bash 5.2.37 on Linux returned status 0 with counts 2 for the default and 0 for NoSuchMember. readASYNC also produced both signatures with status 0. This supports the stated case-insensitive search. The Windows Git Bash profile and drive spelling still need a native run.",
+      "outside_knowledge": "I used a local path and captured GNU Bash’s exit status outside the shell.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "foreground-and-framing",
+      "section": "foreground",
+      "passage": "While this program runs in the foreground, the server receives the text you enter.",
+      "question_or_action": "Can I send another line after the PID? How do I avoid counting the echo as an answer?",
+      "answer_and_evidence": "I kept stdin open in a separate pseudo-terminal per shell, sent one complete line per prompt-free server turn and waited for the matching result or error. The echoed method was distinguishable from the reply. Both runs gave eight replies, five starts, four counts and exit 0 on EOF. A merged window by itself does not label the output streams.",
+      "outside_knowledge": "I used Linux pseudo-terminals and Unix EOF. Windows Ctrl+Z followed by Enter remains a native check.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "compose-from-list",
+      "section": "list",
+      "passage": "Both entries in required must be present in the arguments object.",
+      "question_or_action": "Which names from the definition go into the data sent to the tool?",
+      "answer_and_evidence": "I built the argument object from path and nameContains, using fixtures/Atlas.dll and ReadAsync. The name search_api belongs beside arguments, --root belongs to startup and signature describes output. The live listing alone supplied no allowed path. The earlier access rule supplied that information.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "typed-id",
+      "section": "call",
+      "passage": "Quotation marks distinguish these IDs in JSON.",
+      "question_or_action": "What changed when I repeated integer request 3 with string ID 3?",
+      "answer_and_evidence": "Each server echoed the ID type of the corresponding request in the reply. The second call caused another start and another count of two. Both records stayed the same. Treating every ID as text would erase the distinction.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "revision-and-recovery",
+      "section": "changes",
+      "passage": "The earlier discovery did not fix the version for the life of this process.",
+      "question_or_action": "Compare requests 5, 6 and 7 in the same server.",
+      "answer_and_evidence": "The path refusal reached the start diagnostic and returned a tool error. Revision 2099-01-01 yielded outer error -32022 with no start or count. Restoring 2026-07-28 for ID 7 returned both signatures in the same child. I saw this sequence in both Linux sessions.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "process-test-limits",
+      "section": "wire-test",
+      "passage": "The test leaves the signature text unchecked.",
+      "question_or_action": "Would the new test fail if two copies of the first signature were returned?",
+      "answer_and_evidence": "I added WireTests.cs using the seven visible edits and ran both tests in each workspace. Each suite passed 2 of 2 with exit 0. The process test checks a numeric ID, two rows, shutdown and a count on the diagnostic stream. Duplicate signatures could satisfy it. Reading the second parameter in the earlier exchange would expose that defect.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "launch-and-ownership",
+      "section": "launch",
+      "passage": "Our client will own the other ends of those two pipes.",
+      "question_or_action": "What belongs on the unprefixed output stream after a successful C# search?",
+      "answer_and_evidence": "Client launches dotnet with the server DLL, --root and fixtures as distinct arguments. The transport handles the child’s protocol streams and forwards child diagnostics with Server | on client stderr. I captured the count there and the independently calculated count with signatures on stdout. Asynchronous client disposal handles connection cleanup on return.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "catalog-and-call",
+      "section": "listing",
+      "passage": "Single tests the expression after the arrow for each candidate and expects exactly one match.",
+      "question_or_action": "Run the listing-only client, then add the call. What if only the public name changed?",
+      "answer_and_evidence": "Both listing-only runs exited 0 with a child PID, revision and tool name on stderr, no search diagnostic and empty stdout. A rename to find_api would fail selection before invocation. With the call appended I observed two matches, zero, refusal and two again with statuses 0, 0, 1 and 0. Each run started a fresh server.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "debug-both-peers",
+      "section": "debug",
+      "passage": "The handler lives in a different process.",
+      "question_or_action": "Where can I compare the same second signature before and after serialization?",
+      "answer_and_evidence": "Pause Client at the call. Match the server PID and attach through Visual Studio’s process dialog or VS Code’s .NET attach command. Continue the client and inspect the server record before its return. Back in the client inspect the structured value and second signature, skipping the index on a miss. I followed both sets of instructions on paper. The live process output does not certify either debugger.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "postman-cli",
+      "section": "postman-cli",
+      "passage": "The output examples show only the JSON from standard output.",
+      "question_or_action": "Compare the CLI catalog and four calls with the raw envelope and client status.",
+      "answer_and_evidence": "Postman CLI 1.97.2 listed search_api and returned the two, empty, refused and two outcomes in each workspace. Statuses were 0 for listing and 0, 0, 1, 0 for calls. The JSON starts inside the result. Unprefixed PID and search lines appeared on stderr as the revision explains. readASYNC preserved both signatures in C# and the CLI.",
+      "outside_knowledge": "I isolated the CLI home directory and captured both output streams on Linux without signing in.",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "postman-web-and-agent",
+      "section": "postman-web",
+      "passage": "A Web page has no reason to share the working directory of your Terminal tab.",
+      "question_or_action": "How do I check the launch values independently of the Web field and the tool path?",
+      "answer_and_evidence": "The absolute command and conditional command/args object reduced to the same executable and argument list. I launched both forms from outside each workspace. Both reproduced the positive, empty, refused and recovered results. Only the live Web build with connected Desktop Agent can establish accepted field syntax, revision and visible outputs. The instructions flag those open checks.",
+      "outside_knowledge": "I replaced the sample Windows prefix with absolute Linux paths and used a local process harness to test the argument values. This did not exercise a browser agent.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "transport-and-streams",
+      "section": "hand-transport",
+      "passage": "Writing the prompt through Console.Error keeps it out of the outgoing JSON stream.",
+      "question_or_action": "Where can I intervene without replacing the SDK’s message matching?",
+      "answer_and_evidence": "I built HandTransport first, then replaced the client entry point through Listing 8.18. Both builds passed in both workspaces. In manual mode I captured outgoing requests on stdout and prompts, revision, tool name and displayed answers on stderr. The channel delivers a reply even with an unrelated ID. There was no server PID.",
+      "outside_knowledge": "I used separate pipes in supplemental runs to check stream assignment independently of the merged terminal echo.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "follow-emitted-ids",
+      "section": "exchange",
+      "passage": "For each question, read the actual method and id first.",
+      "question_or_action": "Which methods and IDs did the real client emit? Which value became the search term?",
+      "answer_and_evidence": "I waited for each request before answering. Each of four fresh processes per Linux shell sent server/discover, tools/list and tools/call with numeric IDs 1, 2 and 3. The last request named search_api with fixtures/Atlas.dll and ReadAsync. The manual flag selected the connection. The client never sent it as the fragment.",
+      "outside_knowledge": "A pseudo-terminal driver pasted the visible one-line replies at the observed prompts.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "fabricated-evidence",
+      "section": "fabrication",
+      "passage": "The client displayed the structured value it received.",
+      "question_or_action": "Which claim survives the fabricated second signature? Would conflicting text change the display?",
+      "answer_and_evidence": "Both the original and the fabricated replies printed two matches and exited 0. The fabricated run ended in System.Int32 retries. I then changed only the structured data while keeping the original text. Both clients again printed retries. The display follows the structured property. No manual result can establish that Atlas declares that overload.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "error-or-timeout",
+      "section": "failures",
+      "passage": "The requestId inside params names the outstanding request being cancelled.",
+      "question_or_action": "How does a matching -32602 differ from valid data for ID 9999 or string ID 3?",
+      "answer_and_evidence": "The error for integer ID 3 gave a protocol diagnostic and status 2. With stdin open, ID 9999 produced a cancellation notification naming 3, no count and status 3 after about four seconds. String ID 3 also timed out in each workspace. The notification neither requires a reply nor establishes that any remote work stopped.",
+      "outside_knowledge": "I used a monotonic timer to measure the wait from the final input through process exit.",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "restore-real-peer",
+      "section": "restore",
+      "passage": "There should be no prompts for replies.",
+      "question_or_action": "What changes if I remove the manual flag after the false result?",
+      "answer_and_evidence": "In both workspaces a fresh server PID reappeared with the revision, tool name, start and count diagnostics. Standard output returned two original signatures including System.Threading.CancellationToken cancellationToken. There were no manual prompts and the exit was 0. This supports a statement about the inspected sample. A colleague’s build still requires its own reference check.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    }
+  ]
+}

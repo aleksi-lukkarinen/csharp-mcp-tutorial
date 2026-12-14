@@ -1,0 +1,521 @@
+<div>
+<p>When you selected <strong>Execute Tool</strong>, MCP Inspector had to tell the server which operation to run. The two boxes you filled in could hardly have been the entire message. Where did the tool name go? How did the client recognize the reply? And what would happen if the two programs disagreed about the protocol?</p>
+<p>To find out, we will take Inspector’s place. You will give one running copy of your server eight messages. Some differ by just a pair of quotation marks. In each case you can predict what the server should search for, if anything, and check the whole reply against that prediction. Once you understand one complete exchange you will write a test that conducts it for you.</p>
+
+<h2 id="foreground">6.1 Find out who is reading the keyboard</h2>
+<p>Start with the three working copies from <a href="first-server.html#recap">the end of Chapter 5</a>. Leave the server code unchanged. Disconnect Inspector and stop its launcher. If you closed Terminal, reopen the three <a href="prerequisites.html#profiles">profiles</a> and use the <a href="first-server.html#workspace">workspace table</a> to return to the correct directories. Each contains <code>Inspector.slnx</code>, <code>Server</code>, <code>Tests</code> and <code>fixtures/Atlas.dll</code>. Confirm the current folder with <code>cd</code> in Command Prompt, <code>Get-Location</code> in PowerShell 7 and <code>pwd</code> in Git Bash.</p>
+<p>Do sections 6.1–6.6 in full from Command Prompt in <code>CmdLab</code>. Repeat them from PowerShell 7 in <code>PwshLab</code> and then Git Bash in <code>BashLab</code>. Each tab gets a fresh server. Within one tab keep the same server running until you have all eight replies. Record the shell, folder, process ID, request IDs with their types, results, diagnostics and final exit status. The message examples below come from the .NET 10 server with C# SDK 2.4.1 on Linux. They give us values to check. The interactive Windows keystrokes still need a native rehearsal.</p>
+<p>At the shell prompt enter this single command. The first argument gives <code>dotnet</code> the program to run. The server sees the remaining two arguments and takes its trusted sample from the directory you chose.</p>
+<listing id="raw-server" action="raw" caption="At each shell prompt · start the server once for these eight requests"><![CDATA[dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<p>Expect a line such as <code>Assembly Inspector PID 4720</code>. Record the number you actually see. This diagnostic comes from <a href="first-server.html#transport">the log statement before RunAsync</a>. Wait a moment. Has the shell printed another prompt? While this program runs in the <em>foreground</em>, the server receives the text you enter. The shell is waiting for the program to finish. If the prompt has already returned, do not paste JSON. Read the preceding message, check the program path, <code>--root fixtures</code> and the <a href="missing-fixture.html">sample location</a>, then start again.</p>
+<p>There are now three kinds of text on the screen. Windows can display a copy of what you type, called an <em>echo</em>. The server writes its diagnostic lines on standard error. The SDK writes each response as one line of JSON on standard output. The same window can display both streams without labeling either. A familiar message is a clue to its origin. We will separate the streams in the test to check our interpretation.</p>
+<p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio">stdio transport</a> uses a newline to end a message. The expanded listings tell you how to read the fields. <strong>Type or copy only the single line labeled “Input to the running server”.</strong> Click inside the correct tab, paste with Ctrl+Shift+V if using Terminal’s default keys, and press Enter once at the end of the line. A long line can wrap on screen. Do not insert line breaks, a shell command or extra quotes. The server should answer before you send the next line. Keep its input open while waiting.</p>
+<p>If a line was cut short or pasted as several lines, a parsing error or silence tells you little about the search. Check that you sent one complete input and pressed Enter. To abandon a spoiled run, follow the <a href="#finish">stop procedure</a>, then repeat from the launch in a fresh process. Keep that attempt separate from a planned failure below.</p>
+
+<h2 id="discover">6.2 Read the server’s own description</h2>
+<p>Could this program answer a tool request using our revision? Ask before committing to a call. Read down the first example. The <code>2.0</code> string identifies JSON-RPC. The integer <code>1</code> labels this particular question. <code>server/discover</code> names the operation. In <code>params._meta</code> the date selects the MCP revision. The empty object for client capabilities promises no optional client services. The slash in each long key is part of the key.</p>
+<listing id="read-1" lang="json" caption="For reading · discover supported versions and capabilities"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}]]></listing>
+<listing id="send-1" action="send" lang="json" caption="Input to the running server · discover supported versions and capabilities"><![CDATA[{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}]]></listing>
+<p>Find the object containing <code>result</code> and check its ID. A line containing <code>method</code> and exactly what you entered could be the echo. Now locate the version list and the capabilities associated with it.</p>
+<listing id="reply-1" lang="json" caption="Server output · discovery · expanded for reading"><![CDATA[{
+  "result": {
+    "supportedVersions": [
+      "2026-07-28"
+    ],
+    "capabilities": {
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 1,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>The reply has integer ID 1 even though that property comes near the end. The <code>supportedVersions</code> array includes <code>2026-07-28</code>. The <code>tools</code> object offers tool operations. Here the SDK also advertises <code>listChanged</code>, support for reporting changes to the list. We have seen no change and no tool name yet. The zero <code>ttlMs</code> gives no time to reuse this result as fresh cached information. <code>cacheScope</code> limits sharing. <code>resultType</code> says this answer is complete. Inside <code>_meta</code> you can recognize the application name and version you set in <a href="first-server.html#register">the server options</a>.</p>
+<p>Suppose we skipped this question. Would the next request be missing its version? Look at the next listing before answering. Under the <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">versioning rules</a> a server implements discovery and a client can choose whether to ask. Every request carries its own metadata.</p>
+
+<h2 id="list">6.3 Turn a description into an argument list</h2>
+<p>Ask for <code>tools/list</code>. Give the question its own ID, 2. Keep the revision and the empty set of client capabilities. Notice that you have supplied neither a file nor a name fragment. Predict whether the line <code>Starting search_api</code> should appear.</p>
+<listing id="read-2" lang="json" caption="For reading · list tools"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}]]></listing>
+<listing id="send-2" action="send" lang="json" caption="Input to the running server · list tools"><![CDATA[{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}]]></listing>
+<p>Locate the tool by reading the first element inside <code>result.tools</code>. In its <code>inputSchema</code> find <code>properties</code> and <code>required</code>. Read these before looking at <code>outputSchema</code>. Only one of the two schemas tells us what to send.</p>
+<listing id="reply-2" lang="json" caption="Server output · one registered tool · expanded for reading"><![CDATA[{
+  "result": {
+    "tools": [
+      {
+        "name": "search_api",
+        "description": "Find public declarations by name in a permitted assembly.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "nameContains": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "nameContains"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "declarations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "declaringType": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "signature": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "declaringType",
+                  "name",
+                  "signature"
+                ]
+              }
+            }
+          },
+          "required": [
+            "declarations"
+          ]
+        }
+      }
+    ],
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 2,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>The first <code>name</code> is the public operation <code>search_api</code>. Both entries in <code>required</code> must be present in the arguments object. Each has type <code>string</code>. In the output, <code>declarations</code> is an array. Every item must supply three strings. Those property descriptions tell us what one record would look like. The list contains no actual declarations. The handler’s start diagnostic should be absent, just as listing in <a href="first-server.html#observe">the debugger exercise</a> left the breakpoint untouched.</p>
+<p>Before scrolling down, sketch just the arguments object for the original question. Which of <code>--root</code>, <code>path</code>, <code>name</code>, <code>nameContains</code> and <code>signature</code> belong there? Can you derive the permitted file name solely from the types?</p>
+<details><summary>Compare your argument choices</summary><p>Choose <code>path</code> and <code>nameContains</code>. The launch option <code>--root</code> belongs to the operator. The tool’s public name belongs outside the arguments. A signature is part of each returned declaration. The schema accepts a string for the path. Our <a href="first-server.html#access">application’s access rule</a> gives us the narrower choice of <code>fixtures/Atlas.dll</code>.</p></details>
+
+<h2 id="call">6.4 Write the call and read both forms of the answer</h2>
+<p>Return to the listing request in your mind. Give the next request integer ID 3. Replace its method with <code>tools/call</code>, leave <code>_meta</code> in place and add two properties beside it. Set <code>name</code> to the tool you just found. Put your object under <code>arguments</code>. Compare your construction with the expanded request. Keep the exact case of the property names.</p>
+<listing id="read-3" lang="json" caption="For reading · search Atlas for ReadAsync"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+<listing id="send-3" action="send" lang="json" caption="Input to the running server · search Atlas for ReadAsync"><![CDATA[{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"ReadAsync"}}}]]></listing>
+<p>Look for <code>Starting search_api</code> and <code>Matches: 2</code>. They tell us that a search began and returned a count to the handler. Now find the JSON reply. Check its ID and follow <code>result</code> to <code>structuredContent</code>, then <code>declarations</code>. Read the second signature all the way to its final parameter.</p>
+<listing id="reply-3" lang="json" caption="Server output · the original search · expanded for reading"><![CDATA[{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\u0022declarations\u0022:[{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\u0022},{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\u0022}]}"
+      }
+    ],
+    "structuredContent": {
+      "declarations": [
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path)"
+        },
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+        }
+      ]
+    },
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 3,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>In that array the first signature has one parameter. The second adds <code>System.Threading.CancellationToken cancellationToken</code>. A JSON escape such as <code>\u003C</code> represents one character, here <code>&lt;</code>. Its partner <code>\u003E</code> gives <code>&gt;</code>. After decoding, the return type is <code>System.Threading.Tasks.Task&lt;System.String&gt;</code>. Compare that with the <a href="first-server.html#run">original console search</a>.</p>
+<p>Why does <code>ReadAsync</code> appear so many times? Move back to <code>content</code>. Its first block contains text. That string itself represents JSON, so the outer string has to express the inner quotation marks and backslashes as data. For example, each <code>\u0022</code> stands for a quotation mark, and <code>\\u003C</code> becomes the text <code>\u003C</code> after one decoding step. An inner JSON reader can then recover the angle bracket. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">tool result</a> offers two representations of the same search. Count the two array elements in the structured object once. Counting text occurrences would count both representations and both the name and signature in each record.</p>
+<p>We can now change the envelope alone. Replace the numeric ID with the string <code>"3"</code>. Keep every search value unchanged. Predict which part of the reply must change and whether another start line will appear.</p>
+<details><summary>Read the expanded request</summary>
+<listing id="read-4" lang="json" caption="For reading · repeat the search with a string ID"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": "3",
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+</details>
+<listing id="send-4" action="send" lang="json" caption="Input to the running server · repeat the search with a string ID"><![CDATA[{"jsonrpc":"2.0","id":"3","method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"ReadAsync"}}}]]></listing>
+<p>For this build expect another start and count diagnostic. The new response carries <code>"id":"3"</code>. Compare the two declarations with those under integer ID 3. Quotation marks distinguish these IDs in JSON. A client that converted every ID to text could confuse two distinct questions.</p>
+<details><summary>Compare the complete reply</summary>
+<listing id="reply-4" lang="json" caption="Server output · the same search with string ID “3” · expanded for reading"><![CDATA[{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\u0022declarations\u0022:[{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\u0022},{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\u0022}]}"
+      }
+    ],
+    "structuredContent": {
+      "declarations": [
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path)"
+        },
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+        }
+      ]
+    },
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": "3",
+  "jsonrpc": "2.0"
+}]]></listing>
+</details>
+
+<h2 id="changes">6.5 Distinguish an empty search, a refusal and a protocol error</h2>
+<p>Give each remaining question a fresh numeric ID. Apart from that label, compare each variation with <a href="#read-3">the original call</a>. This way you can isolate one change even when consecutive lines differ in several places.</p>
+<h3>One changed argument</h3>
+<p>Change only the fragment to <code>NoSuchMember</code>. Should a zero count appear under <code>error</code>? Decide before sending.</p>
+<details><summary>Read the expanded request</summary>
+<listing id="read-5" lang="json" caption="For reading · look for NoSuchMember"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "NoSuchMember"
+    }
+  }
+}]]></listing>
+</details>
+<listing id="send-5" action="send" lang="json" caption="Input to the running server · look for NoSuchMember"><![CDATA[{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"NoSuchMember"}}}]]></listing>
+<listing id="reply-5" lang="json" caption="Server output · no declarations match · expanded for reading"><![CDATA[{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\u0022declarations\u0022:[]}"
+      }
+    ],
+    "structuredContent": {
+      "declarations": []
+    },
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 4,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>We still reached a search. Look for its start, the diagnostic <code>Matches: 0</code> and the empty array inside a complete result. You have evidence of a finished search for this fragment in this sample. That is a stronger statement than “nothing appeared on screen”.</p>
+<h3>A different path</h3>
+<p>Go back to <code>ReadAsync</code> and change the path to <code>outside/Atlas.dll</code>. Both arguments are strings, so which component has reason to object?</p>
+<details><summary>Read the expanded request</summary>
+<listing id="read-6" lang="json" caption="For reading · request the disallowed path"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "outside/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+</details>
+<listing id="send-6" action="send" lang="json" caption="Input to the running server · request the disallowed path"><![CDATA[{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"outside/Atlas.dll","nameContains":"ReadAsync"}}}]]></listing>
+<listing id="reply-6" lang="json" caption="Server output · the tool refused the path · expanded for reading"><![CDATA[{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "An error occurred invoking \u0027search_api\u0027: Only fixtures/Atlas.dll is permitted."
+      }
+    ],
+    "isError": true,
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 5,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>The path passed the type check. The handler logged its start and asked the access object for a stream. That call threw before the count line. The SDK returned <code>result.isError</code> set to true. The text explains the rule, with <code>\u0027</code> standing for an apostrophe. There is no declarations array to count. The response cannot tell us whether any file exists outside the sample.</p>
+<h3>A different protocol revision</h3>
+<p>Restore both original arguments. This time ask for <code>2099-01-01</code>, a deliberately unsupported value for this server. Keep <code>jsonrpc</code> at <code>"2.0"</code>. If the server requires a known revision to interpret the call, which diagnostic should disappear?</p>
+<listing id="read-7" lang="json" caption="For reading · ask for an unsupported MCP revision"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2099-01-01",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+<listing id="send-7" action="send" lang="json" caption="Input to the running server · ask for an unsupported MCP revision"><![CDATA[{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2099-01-01","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"ReadAsync"}}}]]></listing>
+<listing id="reply-7" lang="json" caption="Server output · the request cannot be processed at that revision · expanded for reading"><![CDATA[{
+  "error": {
+    "code": -32022,
+    "message": "Unsupported protocol version \u00272099-01-01\u0027.",
+    "data": {
+      "supported": [
+        "2026-07-28"
+      ],
+      "requested": "2099-01-01"
+    }
+  },
+  "id": 6,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>The response has a top-level <code>error</code> with code <code>-32022</code>. Its data names the requested version and the supported list. The earlier discovery did not fix the version for the life of this process. This request failed before <code>SearchApi</code>. Expect neither a start nor a count diagnostic. The ID still tells you which request failed. Compare the location of the error with the previous tool result. Neither case warrants reporting zero matches.</p>
+<h3>Return to the supported version</h3>
+<p>Keep the process alive. For ID 7 choose the version both sides understand, leaving the tool and both arguments unchanged. Predict the number of declarations, then check it.</p>
+<details><summary>Read the expanded request</summary>
+<listing id="read-8" lang="json" caption="For reading · recover in the same process"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+</details>
+<listing id="send-8" action="send" lang="json" caption="Input to the running server · recover in the same process"><![CDATA[{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"ReadAsync"}}}]]></listing>
+<p>Expect a new start and a count of two. Find ID 7 and compare both signatures with ID 3. There was no intervening shell prompt or second startup line. This one server could still handle a valid request after both sorts of failure.</p>
+<details><summary>Compare the complete reply</summary>
+<listing id="reply-8" lang="json" caption="Server output · successful recovery · expanded for reading"><![CDATA[{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\u0022declarations\u0022:[{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\u0022},{\u0022declaringType\u0022:\u0022Atlas.Reader\u0022,\u0022name\u0022:\u0022ReadAsync\u0022,\u0022signature\u0022:\u0022System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\u0022}]}"
+      }
+    ],
+    "structuredContent": {
+      "declarations": [
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path)"
+        },
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task\u003CSystem.String\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+        }
+      ]
+    },
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "assembly-inspector",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "id": 7,
+  "jsonrpc": "2.0"
+}]]></listing>
+</details>
+
+<h2 id="finish">6.6 End the conversation and check the evidence</h2>
+<p>Count the handler starts before closing the input. There were eight requests. How many times did the handler start? How many times did it log a count?</p>
+<details><summary>Reconcile your transcript</summary><p>Expect five starts for the two IDs written with a 3, then 4, 5 and 7. Expect four counts in order, 2, 2, 0 and 2. ID 5 passed through the handler but never reached the count. Discovery, listing and ID 6 explain the other three replies. This inference depends on the exact positions of <a href="first-server.html#compare-handler">your logging statements</a>. A missing line by itself could also mean that a diagnostic was lost.</p></details>
+<p>Only after receiving the final reply, on a fresh line with no selection in Terminal, press Ctrl+Z and then Enter to signal end of input to a Windows console program. Look for the shell prompt. A terminal or launcher can handle the key differently. If the process is still waiting, press Ctrl+C to interrupt the foreground program and record an interruption separately. Never type a shell command until the prompt returns. If necessary close just the dedicated practice tab and reopen its profile. Record the status as unavailable if you had to close the tab.</p>
+<p>Immediately after the prompt returns, check the program’s exit status with <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 or <code>echo "$?"</code> in Git Bash. A normal shutdown on end of input should return 0. An interrupted launch can exit differently. The last exit status belongs to the process as a whole. It cannot identify which requests succeeded. Finish the same sequence in the remaining tabs before editing any files.</p>
+
+<h2 id="wire-test">6.7 Ask a test to act as the client</h2>
+<p>The <a href="first-server.html#test">first test</a> protected the choice of path. It would keep passing if we accidentally wrote the startup diagnostic on standard output. Would a program expecting JSON on that stream cope? Let us start a real child process, give it our original question and try to parse its first output line. An <em>integration test</em> checks several parts working together. Here those parts include the executable, stream handling, SDK, registration and actual file search.</p>
+<p>We know the tool, revision and required arguments. We can therefore start with the call itself, omitting discovery and listing. Keep the three workspaces independent. Use the <a href="first-server.html#workspace">file procedure</a> to create <code>Tests/WireTests.cs</code> beside <code>AccessTests.cs</code> in each one. The following edits build one method. Leave the file uncompiled until the closing braces are in place.</p>
+<listing id="test-head" action="write" file="Tests/WireTests.cs" lang="csharp" caption="Begin Tests/WireTests.cs with the asynchronous test"><![CDATA[using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Diagnostics;
+using System.Text.Json;
+
+[TestClass]
+public sealed class WireTests
+{
+    [TestMethod]
+    public async Task SearchReturnsTwoDeclarationsOverStdio()
+    {]]></listing>
+<p>The first import gives us MSTest’s attributes and assertions. <code>System.Diagnostics</code> supplies process controls. <code>System.Text.Json</code> lets us read properties by name, independently of how the server code produced the JSON. The method is <code>async</code> so we can wait for work with <code>await</code>. Returning a <code>Task</code> lets the runner observe completion or failure, even when the method has to wait for the other process.</p>
+<p>Append the description of the child. Ask yourself where the relative path to <code>Server.dll</code> has to start. A runner may start the test in a different directory from the tab that issued the command.</p>
+<listing id="test-start" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append the launch description and redirect all three streams"><![CDATA[        // From Tests/bin/Debug/net10.0, go back to the workspace.
+        var start = new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory = Path.GetFullPath("../../../..", AppContext.BaseDirectory),
+            ArgumentList = { "Server/bin/Debug/net10.0/Server.dll", "--root", "fixtures" },
+            UseShellExecute = false,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };]]></listing>
+<p>The compiled test in this Debug layout lives in <code>Tests/bin/Debug/net10.0</code>. Starting at <code>AppContext.BaseDirectory</code>, one <code>..</code> reaches Debug, the next bin, the third Tests and the fourth the workspace. <code>Path.GetFullPath</code> makes that an absolute working directory. We depend on this layout and the Debug build of the server. A different target or output layout would require revisiting both paths.</p>
+<p>Read <code>ArgumentList</code> as three entries added to a list. No shell has to split a command string. With <code>UseShellExecute</code> false, <a href="https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo?view=net-10.0">ProcessStartInfo</a> can redirect the three streams. The test writes to the child’s input and reads separately from its output and error streams. For the first time we can tell which stream carried a line even if two lines look identical.</p>
+<listing id="test-child" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append process startup, the timer and the start of the protected work"><![CDATA[        using var child = Process.Start(start) ?? throw new InvalidOperationException();
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var diagnostics = child.StandardError.ReadToEndAsync();
+        try
+        {]]></listing>
+<p><code>Process.Start</code> now launches the program described above. The operator <code>??</code> evaluates the expression to its right if the left side is null. In that case the test throws because it has no child to work with. The <code>using</code> declarations arrange cleanup of the process handle and the timer. Closing a handle alone would leave a running child alive. We will deal with that in the matching <code>finally</code> block.</p>
+<p>A <code>CancellationTokenSource</code> makes a signal available through its <code>Token</code> property. After fifteen seconds that signal can end waits which use the token. These waits share one budget. The duration is a test choice. The child can produce diagnostics while the test waits for a reply. If nobody reads them, the operating system’s buffer can fill and the child can stall. We begin <code>ReadToEndAsync</code> now and save the pending operation. Waiting for all the text here would be premature. The stream can stay open until the child exits, and we have yet to send anything.</p>
+<p>Append the request. The three quotation marks on each side delimit a C# <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/raw-string">raw string literal</a>. The JSON inside uses exactly the quotation marks you sent for integer ID 3. Keep the whole declaration on one source line.</p>
+<listing id="test-send" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append the original call and read one line before closing input"><![CDATA[            // Send one request. Keep the stream open until we have the reply.
+            const string request = """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"search_api","arguments":{"path":"fixtures/Atlas.dll","nameContains":"ReadAsync"}}}""";
+            await child.StandardInput.WriteLineAsync(request);
+            await child.StandardInput.FlushAsync();
+            var line = await child.StandardOutput.ReadLineAsync(limit.Token);
+            Assert.IsNotNull(line);]]></listing>
+<p>The constant holds the message without a line ending. <code>WriteLineAsync</code> adds that ending. <code>FlushAsync</code> pushes buffered input towards the reader. Now the test waits for a single reply line with the timer’s token. A null value would mean that the stream ended before a line arrived. Asking for all output up to end of stream here would make each side wait for the other to finish.</p>
+<listing id="test-read" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append the check for the matching integer ID"><![CDATA[            using var reply = JsonDocument.Parse(line);
+            var root = reply.RootElement;
+            Assert.AreEqual(3, root.GetProperty("id").GetInt32());]]></listing>
+<p><code>JsonDocument.Parse</code> reads one JSON value. The document owns the data behind <code>RootElement</code>, so use it within this scope. <code>GetProperty</code> follows the exact case of the names we saw. <code>GetInt32</code> requires a number that fits an integer. A string containing the digit 3 cannot pass this check. Next we follow the structured path and require an array with two elements. A top-level error, a tool refusal and an empty array would each fail somewhere along that path. The test leaves the signature text unchecked.</p>
+<listing id="test-count" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append the structured count and the checks after closing input"><![CDATA[            var rows = root.GetProperty("result").GetProperty("structuredContent")
+                .GetProperty("declarations");
+            Assert.AreEqual(2, rows.GetArrayLength());
+
+            child.StandardInput.Close();
+            await child.WaitForExitAsync(limit.Token);
+            Assert.AreEqual(0, child.ExitCode);
+            StringAssert.Contains(await diagnostics, "Matches: 2");]]></listing>
+<p>Closing the input now signals that no further request is coming. Wait for the process to exit before reading <code>ExitCode</code>. Only then collect the diagnostic text and check for the expected count. What if a check throws before the input closes?</p>
+<listing id="test-end" action="append" file="Tests/WireTests.cs" lang="csharp" caption="Append the cleanup and close the method and class"><![CDATA[        }
+        finally
+        {
+            if (!child.HasExited)
+            {
+                child.Kill();
+                await child.WaitForExitAsync();
+            }
+        }
+    }
+}]]></listing>
+<p>The <code>finally</code> block runs even if a check throws. If the child that this test started is still running, the block stops that child and waits for it to leave. This is cleanup after a failed exchange. It cannot turn an abnormal shutdown into a successful test.</p>
+<details><summary>Compare the completed integration test</summary>
+<listing id="compare-wire" lang="csharp" join="test-head test-start test-child test-send test-read test-count test-end" caption="Comparison only · Tests/WireTests.cs" />
+</details>
+
+<h2 id="test">6.8 Run the test and locate a failure</h2>
+<p>Save the new file in all three projects, keep the first test and run the next line from every workspace. Close any remaining manual server first. The Tests project already references Server, so the Debug test build also builds the server.</p>
+<listing id="test-wire" action="command" caption="Run both tests in each workspace"><![CDATA[dotnet test --project Tests/Tests.csproj]]></listing>
+<p>Check the exit status immediately using the commands in <a href="#finish">section 6.6</a>. Expect zero and two passing tests, including <code>SearchReturnsTwoDeclarationsOverStdio</code>. One passing test could mean the second file is outside the project. If the child exits before a reply, check the Debug output and sample relative to the calculated directory. A parsing failure on the first line warrants inspecting that line and checking where the server sends diagnostics.</p>
+<p>For a closer look, repeat the <a href="first-server.html#test">test debugging procedure</a> in Visual Studio with CmdLab and in VS Code Editor with PwshLab. Place a breakpoint on <code>var start =</code> in <code>WireTests.cs</code>. Select the new test by its full method name in Test Explorer or Testing and choose <strong>Debug</strong> or <strong>Debug Test</strong>. Step over the initializer with F10. In Watch inspect <code>start.WorkingDirectory</code> and expand <code>start.ArgumentList</code>. Expect your workspace and three arguments. The timer has yet to start. Continue with F5 to let the timed exchange finish uninterrupted. Verify the pass and clear the breakpoint in each editor.</p>
+<p>Imagine the test passes but someone has changed the handler to return two copies of the first signature. Which earlier observation would expose that change? Would an assertion on <code>Matches: 2</code> alone protect us?</p>
+<details><summary>Decide what the test covers</summary><p>The structured count and diagnostic would both agree. Compare the second record’s signature with the overload containing the cancellation token in <a href="#reply-3">the complete reply</a>. To automate that distinction we would have to check the actual returned values. The test as written checks one reply, one count, one diagnostic and shutdown. It cannot establish that every request works or that every byte in the output stream belongs there.</p></details>
+
+<h2 id="recap">6.9 Decide which work a client should do</h2>
+<p>You have now acted as the client in three separate processes. Changing an ID changed how you recognized a reply. Changing an argument changed the answer or led to a tool refusal. Changing the requested revision could prevent the handler from running at all. The new test can repeat one successful exchange and distinguish a diagnostic from a reply. Keep the three workspaces. You can compare them with the <a href="index.html#check-6">end-of-chapter project</a>.</p>
+<p>The test already knows the tool name, exact JSON spelling, reply ID and expected count. A useful client should find the advertised tool, accept different questions and show us what actually came back. In <a href="first-client.html">Chapter 7</a> we will give those jobs to a small C# program, then put the same question to two other clients.</p>
+</div>

@@ -31,3 +31,14 @@ Read the chapters aloud or as continuous prose. Check grammar, consistent termin
 ## Evidence for all three shells
 
 For each command-line exercise use one row per shell and case. Record the exercise and section, shell and version, working folder or fresh process, input, observed output and exit status. In the first practical chapter run the positive and empty searches in each workspace. In later chapters carry the same comparison into messages sent to the server and client and into scripts that branch on captured output. Inspect separate standard output and diagnostics when the exercise introduces redirection. Each reader follows all three routes. An untried Windows route stays open in the review record.
+
+## Review after the opening sample
+
+The owner requested the next review through Chapter 8. Use a fresh inventory and review form for the revised copy. Keep the opening evidence bound to its original bytes. Include the following questions in the independent reading.
+
+- Can a reader keep a working installation when Store access is blocked, choose an approved alternative, distinguish a missing dependency from a privilege restriction and return safely after IT action? Try a machine where the Store is inaccessible and a separate one where approval to run a signed program is denied.
+- In Chapter 6, can the reader decide whether the shell or the running process will consume the next line, distinguish an echo from the two output streams, change a typed ID and recognize an unsupported revision before the handler runs? What defect would the new process test miss?
+- In Chapter 7, can the reader locate both processes, predict the output of the listing-only program and compare equivalent calls from the C# client, Postman CLI and Postman Web with Desktop Agent? Record the actual Windows launch and Web UI separately from comparison of launch arguments.
+- In Chapter 8, did the reader follow the actual outgoing IDs, distinguish fabricated data from a genuine search, recognize a correlated error and wait a bounded time for a mismatched reply? Revisit the real server and verify the original signature. Check both editors and every shell independently where available.
+
+Use only reader-visible materials on the first attempt at each new unit. Recheck all repairs and the assembled navigation on the final extraction. An earlier review decision does not carry over to a different inventory.

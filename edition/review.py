@@ -8,13 +8,20 @@ from .replay import run
 
 GOALS = {
     "prerequisites": ("find-active-tool", "update-or-install", "corporate-sign-in", "readiness",
-                      "terminal-and-three-verified-profiles"),
+                      "terminal-and-three-verified-profiles", "managed-deployment"),
+    "managed-install": ("denial-and-resume",),
     "introduction": ("purpose-and-roles", "limits-of-evidence", "route-through-book"),
     "json-rpc": ("correlate-replies", "result-or-error", "notification"),
     "mcp": ("schema-and-call", "capabilities", "stdio-and-lifetime", "other-primitives"),
     "first-server": ("project-creation", "metadata-call", "allowed-data", "registration",
                      "inspector-call", "visual-studio-debugger", "vs-code-debugger", "changed-case",
                      "command-prompt-runs", "powershell-7-runs", "git-bash-runs"),
+    "handwritten-requests": ("foreground-and-framing", "compose-from-list", "typed-id",
+                             "revision-and-recovery", "process-test-limits"),
+    "first-client": ("launch-and-ownership", "catalog-and-call", "debug-both-peers",
+                     "postman-cli", "postman-web-and-agent"),
+    "handwritten-replies": ("transport-and-streams", "follow-emitted-ids", "fabricated-evidence",
+                            "error-or-timeout", "restore-real-peer"),
 }
 
 

@@ -6,6 +6,7 @@ from jsonschema import Draft202012Validator
 from .assets import data, digest, require
 from .verify import verify
 from .peer import EXPECTED
+from .conversation import inputs, listing, one_line, request_sequence, CASES
 
 SHA256 = "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203"
 PAIRS = {
@@ -107,12 +108,46 @@ def examples(doc, spec):
     return frames
 
 
+def conversations(docs, spec):
+    def validate(frame, shape):
+        Draft202012Validator({**spec, "$ref": "#/$defs/" + shape}).validate(frame)
+
+    doc = docs["handwritten-requests.html"]
+    lines = inputs(doc, "send", [f"send-{n}" for n in range(1, 9)])
+    requests = request_sequence(lines)
+    for i, request in enumerate(requests, 1):
+        display = json.loads(listing(doc, f"read-{i}"))
+        result = json.loads(listing(doc, f"reply-{i}"))
+        require(request == display and request["id"] == result["id"], "Display or correlation drift")
+        kind = {1: "Discover", 2: "ListTools"}.get(i, "CallTool")
+        validate(request, kind + "Request")
+        validate(result, "UnsupportedProtocolVersionError" if i == 7 else kind + "ResultResponse")
+    require(lines[2] in listing(doc, "test-send"), "Process test no longer repeats the original request")
+
+    hand = docs["handwritten-replies.html"]
+    keys = ["hand-discover", "hand-list"] + ["hand-" + case for case in CASES]
+    frames = [one_line(value) for value in inputs(hand, "answer", keys)]
+    shapes = ("DiscoverResultResponse", "ListToolsResultResponse", "CallToolResultResponse",
+              "CallToolResultResponse", "JSONRPCErrorResponse", "CallToolResultResponse")
+    for message, shape in zip(frames, shapes, strict=True):
+        validate(message, shape)
+    validate(frames[4]["error"], "InvalidParamsError")
+    require(frames[2]["id"] != frames[5]["id"] and frames[2]["result"] == frames[5]["result"],
+            "The mismatch case should change only the ID")
+    for i in (2, 3):
+        result = frames[i]["result"]
+        require(json.loads(result["content"][0]["text"]) == result["structuredContent"],
+                "The two presentations of the manual result disagree")
+    print("PASS · eight expanded and one-line pairs, test request and six hand replies")
+
+
 def main(candidate, schema):
     require(digest(schema) == SHA256, "The provided schema differs from the tagged file")
     docs = verify(candidate/"site", candidate/"reading-copy.zip")
     worksheet(docs["json-rpc.html"])
     frames = examples(docs["mcp.html"], data(schema))
     print(f"PASS · {len(frames)} MCP frames, paired IDs, schemas, outcomes and result equivalence")
+    conversations(docs, data(schema))
 
 
 if __name__=="__main__":

@@ -1,0 +1,313 @@
+<div>
+<p>Suppose your colleague runs the client and the second overload ends in <code>System.Int32 retries</code>. The program prints two matches and exits successfully. Would you advise the colleague to call that overload?</p>
+<p>The client can tell you what another program sent. We need an experiment that will tell us what the client checked for itself. In <a href="handwritten-requests.html">Chapter 6</a> you replaced a client by typing requests. This time you will replace the server by typing replies. We will keep the real SDK client, change how its messages travel and give the same request four different answers. Then we will restore the connection to the server that can actually read the sample.</p>
+
+<h2 id="boundary">8.1 Choose a place to intervene</h2>
+<p>Start with the three working copies from <a href="first-client.html#recap">the end of Chapter 7</a>. Stop any active debuggers and close the practice connections. Use <a href="first-server.html#workspace">the workspace table</a> to open Command Prompt in CmdLab, PowerShell 7 in PwshLab and Git Bash in BashLab, all in Windows Terminal. Make each edit in all three projects and complete every command-line exercise in all three tabs. Keep the inputs and expected results the same. The debugger exercises belong in both editors.</p>
+<p>Imagine we replaced <code>var rows = result.GetProperty("declarations")</code> with a list of our own. We could see how the display loop behaves, but the client would never have to match our reply to its request. We want the SDK to produce the questions, parse the answers and decide which operation an answer completes. We can do that by changing the <em>transport</em>, the part that moves messages between the two sides.</p>
+<p>In the ordinary run, <code>StdioClientTransport</code> starts Server. In our experiment a new <code>HandTransport</code> will display the outgoing request and read your answer. Both supply the SDK with messages. For the experiment we need just one connection and one outstanding request at a time. We will use the process’s standard output exclusively for outgoing JSON and standard input for your lines. Prompts, diagnostics and the human-readable answer will share standard error. All can appear in the same window.</p>
+<p>Read one complete sequence before you start the program in <a href="#exchange">section 8.4</a>. The manual client will have a timer. There is no timer while you write or study the code. We will use only the public training values. The test transport displays complete messages.</p>
+
+<h2 id="hand-transport">8.2 Build a transport that waits for your reply</h2>
+<p>The SDK asks two related questions. How do I open a connection? Once connected, how can I send and receive messages? In C# an <em>interface</em> declares the members an object must provide to be used in a particular role. Read the short contracts in the SDK if you want to compare names. <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/IClientTransport.cs">IClientTransport</a> describes the first role. <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Protocol/ITransport.cs">ITransport</a> describes the second. For our single connection one object can do both jobs.</p>
+<p>Create <code>Client/HandTransport.cs</code> beside <code>Client/Program.cs</code>. Use the <a href="first-server.html#workspace">file procedure</a> and begin with these lines. The class will be incomplete until we have supplied all the required members.</p>
+<listing id="class" action="write" file="Client/HandTransport.cs" lang="csharp" caption="Create Client/HandTransport.cs and open the class"><![CDATA[using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Client;
+using System.Text.Json;
+using System.Threading.Channels;
+
+// A single connection with a human peer. Only one request at a time.
+public sealed class HandTransport(CancellationTokenSource limit) : IClientTransport, ITransport
+{]]></listing>
+<p>The first two imports provide the SDK message and transport types. The third gives us the JSON converter. The last supplies a <em>channel</em>, an object with a writing end and a reading end. This one carries messages between two parts of the same program. In the class declaration the two names after the colon are the interfaces we promise to implement. The primary constructor accepts the same kind of cancellation source we used in <a href="handwritten-requests.html#test-child">the process test</a>. The program will supply one source to share across the exchange.</p>
+<p>Append a place for replies to wait until the SDK reads them.</p>
+<listing id="inbox" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Append the channel and a name for the transport"><![CDATA[    private readonly Channel<JsonRpcMessage> inbox = Channel.CreateUnbounded<JsonRpcMessage>();
+    public string Name => "Hand exchange";]]></listing>
+<p>The type between angle brackets tells us what travels through this <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/channels">channel</a>. Each item is a <code>JsonRpcMessage</code>. The <code>readonly</code> field keeps the same channel for the life of this transport. Its contents can change. <code>CreateUnbounded</code> sets no capacity limit. We control the pace by reading one answer for each question. We would need to reconsider that choice for unrestricted incoming traffic. The <code>=&gt;</code> on the property supplies the value returned whenever the SDK asks for this transport’s name.</p>
+<p>Append the rest of the connection description. Leave the send method open.</p>
+<listing id="interface" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Append the connection members and open SendMessageAsync"><![CDATA[    public string? SessionId => null;
+    public ChannelReader<JsonRpcMessage> MessageReader => inbox.Reader;
+
+    public Task<ITransport> ConnectAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<ITransport>(this);
+
+    public async Task SendMessageAsync(JsonRpcMessage message,
+        CancellationToken cancellationToken = default)
+    {]]></listing>
+<p>The question mark in <code>string?</code> allows a missing value. We have no transport session identifier to supply. <code>MessageReader</code> gives the SDK the reading end of our channel. The method <code>ConnectAsync</code> returns a task whose result must implement <code>ITransport</code>. The keyword <code>this</code> refers to our current object. Since that object already implements the connected role, <code>Task.FromResult</code> can return an already completed task. Nothing has to launch a process. The optional token parameter is part of the interface. In this small example connecting takes no waiting.</p>
+<p>When the client has a message to send, the SDK calls <code>SendMessageAsync</code>. The next edit shows the message and decides whether to wait for input. Which kind of outgoing message from Chapter 3 needed no reply?</p>
+<listing id="send" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Append the outgoing message and the decision to request input"><![CDATA[        Console.WriteLine(JsonSerializer.Serialize(message));
+        if (message is not JsonRpcRequest request)
+        {
+            return; // A notification needs no reply.
+        }
+
+        Console.Error.WriteLine("Enter one reply line.");]]></listing>
+<p><code>Serialize</code> turns the SDK message into JSON. <code>WriteLine</code> adds the boundary after one message. The expression <code>message is not JsonRpcRequest request</code> tests its type. For example, a notification takes the early return. When execution reaches the prompt the message must be a request, and the variable <code>request</code> lets us inspect its ID later. Writing the prompt through <code>Console.Error</code> keeps it out of the outgoing JSON stream.</p>
+<p>Append the line reader and a check on the reply’s shape.</p>
+<listing id="read" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Append the line reader and check the kind of reply"><![CDATA[        var line = await Task.Run(Console.ReadLine).WaitAsync(limit.Token);
+        var reply = JsonSerializer.Deserialize<JsonRpcMessage>(line ?? throw new EndOfStreamException());
+        if (reply is not (JsonRpcResponse or JsonRpcError))
+        {
+            throw new InvalidDataException("Expected a result or error.");
+        }
+
+        // Deliver even the mismatched reply. The SDK correlates it.]]></listing>
+<p><code>Console.ReadLine</code> waits for a complete line. We pass the method itself to <code>Task.Run</code>, which schedules it on a worker thread. <code>WaitAsync(limit.Token)</code> allows us to stop waiting for the task when the timer signals. It cannot interrupt a keyboard read already in progress. For this reason we end the practice process after a failed exchange and use a fresh one for the next case. This design is suitable for the short exercise with a single reader.</p>
+<p>If the input ends before a line arrives, the <code>??</code> expression throws. Otherwise <code>Deserialize</code> asks the SDK’s <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Protocol/JsonRpcMessage.cs">message converter</a> to turn JSON into an object. Accept either a response with a result or a response with an error. We have established only the kind of message. A well-formed answer could still be for a different question.</p>
+<listing id="mismatch" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Append delivery and the timer change for a different ID"><![CDATA[        await inbox.Writer.WriteAsync(reply, cancellationToken);
+        if (!request.Id.Equals(((JsonRpcMessageWithId)reply).Id))
+        {
+            limit.CancelAfter(TimeSpan.FromSeconds(4));
+        }]]></listing>
+<p>The order here is essential. <code>WriteAsync</code> puts the reply in the channel using the cancellation token supplied by the SDK. We deliver even a reply whose ID differs. The SDK can now do its own matching. Both accepted reply types have an ID. The cast to <code>JsonRpcMessageWithId</code> makes that common property available. The <code>!</code> negates the equality check. For a different ID we reset our shared timer to four seconds from now. That gives the experiment a predictable end if the SDK still needs an answer. We do not change the ID, supply a replacement or manufacture a protocol error.</p>
+<p>Close the send method and add the last member, the operation the SDK uses to release this connection.</p>
+<listing id="dispose" action="append" file="Client/HandTransport.cs" lang="csharp" caption="Close the send method, append cleanup and close the class"><![CDATA[    }
+
+    public ValueTask DisposeAsync()
+    {
+        inbox.Writer.TryComplete();
+        return ValueTask.CompletedTask;
+    }
+}]]></listing>
+<p><code>TryComplete</code> marks the channel as finished so the reader need not wait for new items. There is no child process to close. <code>ValueTask.CompletedTask</code> reports that cleanup is already complete.</p>
+<details><summary>Compare the completed transport</summary>
+<listing id="compare-hand" lang="csharp" join="class inbox interface send read mismatch dispose" caption="Comparison only · Client/HandTransport.cs" />
+</details>
+<p>Save <code>HandTransport.cs</code> in all three workspaces and build each solution. This is the first point where the compiler can check our implementation of both interfaces. The entry point still selects the ordinary server.</p>
+<listing id="build-transport" action="command" caption="Build with the new transport before selecting it">dotnet build Inspector.slnx --disable-build-servers -m:1</listing>
+<p>Expect a successful build and exit 0. Check the status immediately with <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 or <code>echo "$?"</code> in Git Bash. Use these checks after each build and run below. For a missing interface member compare the method names, parameter types, return types and access modifiers. Check that the file is under Client with the <a href="first-client.html#client-sdk">same Core package</a>.</p>
+
+<h2 id="program">8.3 Let one argument choose the other end</h2>
+<p>We want to keep the ordinary client available without editing the source between runs. Give the exact argument list <code>--manual</code> a special meaning. The old program would have treated this word as a name fragment. We will instead keep the search fixed in manual mode so that every difference is in the reply. We will also add two failure paths with distinct exit codes.</p>
+<p>Several existing lines move inside a block that handles failures. To keep their scope clear, rebuild <code>Client/Program.cs</code> in the following sequence. You can compare the old version in <a href="first-client.html#compare-client">Chapter 7</a>. Keep <code>HandTransport.cs</code> and the server unchanged. Replace the whole <strong>client</strong> entry point with this familiar beginning.</p>
+<listing id="start" action="replace" file="Client/Program.cs" lang="csharp" caption="Replace Client/Program.cs with the same diagnostic setup"><![CDATA[using ModelContextProtocol.Client;
+using Serilog;
+using Serilog.Events;
+
+using var log = new LoggerConfiguration()
+    .WriteTo.Console(standardErrorFromLevel: LogEventLevel.Verbose,
+        outputTemplate: "{Message:lj}{NewLine}")
+    .CreateLogger();
+
+// One executable and three separate arguments, all relative to this workspace.]]></listing>
+<p>Append the original launch settings. Constructing this description has no effect on the file system and starts no server. It will be used only for the ordinary route.</p>
+<listing id="child" action="append" file="Client/Program.cs" lang="csharp" caption="Append the ordinary launch description unchanged"><![CDATA[var start = new StdioClientTransportOptions
+{
+    Command = "dotnet",
+    Arguments = ["Server/bin/Debug/net10.0/Server.dll", "--root", "fixtures"],
+    WorkingDirectory = Environment.CurrentDirectory,
+    StandardErrorLines = line => log.Information("Server | {Line}", line)
+};]]></listing>
+<p>Append the mode selection and start the client options. Leave the initializer for the next edit.</p>
+<listing id="manual" action="append" file="Client/Program.cs" lang="csharp" caption="Append the manual mode check, timer and start of the client options"><![CDATA[var manual = args is ["--manual"];
+using var limit = new CancellationTokenSource();
+if (manual)
+{
+    limit.CancelAfter(TimeSpan.FromMinutes(3));
+}
+
+var options = new McpClientOptions]]></listing>
+<p>The <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns#list-patterns">list pattern</a> matches an array containing exactly one item equal to <code>--manual</code>. With extra arguments the test would be false. Use the exact command below. The new source starts with no scheduled cancellation. Only the manual branch starts the three-minute clock. This is a shared budget for the whole run, including typing time. We pass the token into the SDK as well as the transport.</p>
+<listing id="choose" action="append" file="Client/Program.cs" lang="csharp" caption="Append the options and select the transport and display"><![CDATA[{
+    ProtocolVersion = "2026-07-28",
+    InitializationTimeout = TimeSpan.FromMinutes(3),
+    DiscoverProbeTimeout = TimeSpan.FromMinutes(3)
+};
+IClientTransport transport = manual ? new HandTransport(limit) : new StdioClientTransport(start);
+var display = manual ? Console.Error : Console.Out;]]></listing>
+<p>Both SDK startup limits now allow three minutes so that the discovery probe can wait while you read the request. They apply on both routes. They do not restart the manual timer for each question. A mismatched reply reschedules that timer as you saw above. The variable <code>transport</code> has an interface type. Either object after the question mark can fill the role. Only the selected branch is evaluated. We also choose where to write the human-readable answer, keeping standard output free for requests during a manual run.</p>
+<p>Start a <code>try</code> block. It encloses work that can fail in ways we want to handle. Keep the block open. The connection and tool lookup are the same operations as before, now with our cancellation token.</p>
+<listing id="connect" action="append" file="Client/Program.cs" lang="csharp" caption="Append the protected connection and lookup"><![CDATA[try
+{
+    await using var client = await McpClient.CreateAsync(transport, options, cancellationToken: limit.Token);
+    log.Information("Revision {Revision}", client.NegotiatedProtocolVersion);
+
+    var tools = await client.ListToolsAsync(cancellationToken: limit.Token);
+    var search = tools.Single(tool => tool.Name == "search_api");]]></listing>
+<p>The named argument <code>cancellationToken:</code> passes the shared signal to the specified parameter. If we leave this block, the <code>await using</code> declaration arranges asynchronous client cleanup. Append the log and dictionary. In manual mode <code>manual || args.Length == 0</code> is true even though the argument exists. That selects <code>ReadAsync</code>. With only one argument the path defaults to the sample.</p>
+<listing id="values" action="append" file="Client/Program.cs" lang="csharp" caption="Append the tool log and construct the search arguments"><![CDATA[    log.Information("Tool {Name}", search.Name);
+
+    // These values become the two properties of the tool's arguments object.
+    var fragment = manual || args.Length == 0 ? "ReadAsync" : args[0];
+    var path = args.Length < 2 ? "fixtures/Atlas.dll" : args[1];
+    var values = new Dictionary<string, object?>
+    {
+        ["path"] = path,
+        ["nameContains"] = fragment
+    };]]></listing>
+<p>Append the call. A completed tool operation can still report a refusal inside its result. Preserve status 1 for that case. The comment at the end introduces the next edit.</p>
+<listing id="call" action="append" file="Client/Program.cs" lang="csharp" caption="Append the call and the tool failure branch"><![CDATA[    var reply = await client.CallToolAsync(search.Name, values, cancellationToken: limit.Token);
+    if (reply.IsError == true)
+    {
+        log.Error("Tool failed for {Path}", path);
+        return 1;
+    }
+
+    // Count the structured records once, even if a text rendering is also present.]]></listing>
+<p>Append the success path and close the <code>try</code> block. The two calls to <code>display.WriteLine</code> are the change to watch. The same loop can now print either to standard error during the experiment or to standard output during normal use.</p>
+<listing id="display" action="append" file="Client/Program.cs" lang="csharp" caption="Append the two writes to the selected destination and close the try block"><![CDATA[    var result = reply.StructuredContent ?? throw new InvalidDataException("Missing result");
+    var rows = result.GetProperty("declarations");
+    display.WriteLine($"Matches: {rows.GetArrayLength()}");
+    foreach (var row in rows.EnumerateArray())
+    {
+        display.WriteLine(row.GetProperty("signature").GetString());
+    }
+    return 0;
+}]]></listing>
+<p>Now append the two handlers. A <code>catch</code> clause can take control when the code inside <code>try</code> throws a matching exception. In that case the earlier <code>return 0</code> is never reached.</p>
+<listing id="exceptions" action="append" file="Client/Program.cs" lang="csharp" caption="Append the protocol error and cancellation handlers"><![CDATA[catch (ModelContextProtocol.McpProtocolException ex)
+{
+    log.Error("Protocol error {Code}: {Message}", (int)ex.ErrorCode, ex.Message);
+    return 2;
+}
+catch (OperationCanceledException) when (limit.IsCancellationRequested)
+{
+    log.Error("No matching reply before the deadline.");
+    return 3;
+}]]></listing>
+<p>The SDK reports a <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/McpProtocolException.cs">protocol error</a> as an exception. We record its numeric code and message and return 2. That process status is a choice we made here. It differs from the JSON-RPC error code. The second clause handles cancellation only <code>when</code> our shared source has signaled. We report that our wait ended and return 3. Other problems, such as malformed pasted JSON, can still end the program with a different exception. Do not classify them as one of the planned outcomes.</p>
+<details><summary>Compare the completed client entry point</summary>
+<listing id="compare-program" lang="csharp" join="start child manual choose connect values call display exceptions" caption="Comparison only · Client/Program.cs" />
+</details>
+<p>Save the entry points, build in all three workspaces and check for exit 0. If the compiler complains about the <code>try</code> block, compare the closing brace before the first <code>catch</code> and make sure both handlers follow it directly.</p>
+<listing id="build-hand" action="command" caption="Build the client that can use either connection">dotnet build Inspector.slnx --disable-build-servers -m:1</listing>
+
+<h2 id="exchange">8.4 Answer the client for the first time</h2>
+<p>Read through this section and the next before starting. The client will ask three questions in order. With the tested SDK build they have numeric IDs 1, 2 and 3. Your first two replies are the same in all four runs. Only your third reply varies. We will first give the two signatures we actually observed, then a fabricated answer, a protocol error and an answer with the wrong ID. The examples below come from four separate Linux client processes with their inputs supplied one line at a time. Windows Terminal typing, echo and debugger behavior still need native checks.</p>
+<p>To give yourself time, open a second copy of this page beside Terminal and locate the three <strong>Your reply</strong> listings for the current run. If needed, copy those three lines into an unsaved plain text document in the editor first. Keep each on its own line. During the exchange copy just one line at a time, without its final line break. The reply strings include quotation marks, backslashes and angle brackets. Leave them intact.</p>
+<p>Complete all four runs from Command Prompt first. Repeat every run from PowerShell 7 and from Git Bash in their respective workspaces. Each run uses a fresh process. For each, record the shell, folder, requested IDs, actual replies, displayed count or failure, and exit status. Leave the input open until the client has finished. There is no need to run a separate server or start Inspector.</p>
+<listing id="hand-client" action="manual" caption="Shell input · start a fresh client for each manual exchange">dotnet Client/bin/Debug/net10.0/Client.dll --manual</listing>
+<p>Look for a JSON request and <code>Enter one reply line.</code> The client is in the foreground. The prompt is a diagnostic. The line you paste will go to the client’s standard input. A terminal may also echo the line. An echo of your answer is no indication that the client accepted it. Wait for the next request or the program’s final output.</p>
+<p>For each question, read the actual <code>method</code> and <code>id</code> first. Each expanded listing below shows client output for reading only. For a normal reply use the exact ID you see, including its type. If it differs from the example, edit just the outer <code>id</code> in your prepared reply to match. The intentional mismatch in section 8.6 is the one exception. If the sequence differs, stop and check the package version and program before continuing. Never paste an answer after the shell prompt has returned.</p>
+
+<h3 id="discovery">First question · which revision do you support?</h3>
+<listing id="request-1" lang="json" caption="Client output · server/discover · expanded for reading"><![CDATA[{
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "Client",
+        "version": "1.0.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  },
+  "id": 1,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>Find the requested revision under <code>params._meta</code>. The SDK also supplies client information. The name <code>Client</code> and its application version describe the sender. They do not choose the protocol. Our reply will claim support for the requested revision and tools, just as the real server did. The client has yet to ask for a tool definition.</p>
+<listing id="hand-discover" action="answer" lang="json" caption="Your reply · the supported version and capabilities"><![CDATA[{"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":true}},"ttlMs":0,"cacheScope":"private","resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"assembly-inspector","version":"1.0.0"}}},"id":1,"jsonrpc":"2.0"}]]></listing>
+<p>In Terminal paste the reply with Ctrl+Shift+V under the default keyboard settings and press Enter once. Look for <code>Revision 2026-07-28</code> and the next request. You just supplied the information on which that log line depends.</p>
+
+<h3 id="catalog">Second question · what tools do you offer?</h3>
+<listing id="request-2" lang="json" caption="Client output · tools/list · expanded for reading"><![CDATA[{
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "Client",
+        "version": "1.0.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  },
+  "id": 2,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>The client asks for <code>tools/list</code>. The next reply reproduces the <a href="handwritten-requests.html#reply-2">catalog you inspected earlier</a>. Notice the name <code>search_api</code>, the two required string inputs and the array in the output schema. Keep this line together even if it wraps several times on screen.</p>
+<listing id="hand-list" action="answer" lang="json" caption="Your reply · the tool definition"><![CDATA[{"result":{"tools":[{"name":"search_api","description":"Find public declarations by name in a permitted assembly.","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"nameContains":{"type":"string"}},"required":["path","nameContains"]},"outputSchema":{"type":"object","properties":{"declarations":{"type":"array","items":{"type":"object","properties":{"declaringType":{"type":"string"},"name":{"type":"string"},"signature":{"type":"string"}},"required":["declaringType","name","signature"]}}},"required":["declarations"]}}],"ttlMs":0,"cacheScope":"private","resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"assembly-inspector","version":"1.0.0"}}},"id":2,"jsonrpc":"2.0"}]]></listing>
+<p>Paste only that line and press Enter once. Expect <code>Tool search_api</code>. The client found the matching definition in the list you supplied. The next question is the first one that asks for declarations.</p>
+
+<h3 id="question">Third question · which declarations match?</h3>
+<listing id="request-3" lang="json" caption="Client output · tools/call · expanded for reading"><![CDATA[{
+  "method": "tools/call",
+  "params": {
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "Client",
+        "version": "1.0.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  },
+  "id": 3,
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>Compare the name and argument values with the client’s dictionary. In particular, <code>nameContains</code> should contain <code>ReadAsync</code>. If you see <code>--manual</code> as the search term, the mode selection failed. Recheck the launch and the assignment to <code>fragment</code>. The following answer is for the <strong>first run only</strong>. It carries the two signatures from the real search. Both the text block and the structured object describe the same records.</p>
+<listing id="hand-true" action="answer" lang="json" caption="Your reply · the two observed signatures"><![CDATA[{"result":{"content":[{"type":"text","text":"{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"}],"structuredContent":{"declarations":[{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"},{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"}]},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"assembly-inspector","version":"1.0.0"}}},"id":3,"jsonrpc":"2.0"}]]></listing>
+<p>Paste that single line and press Enter. Expect the client to print the count and signatures, finish cleanup and return to the shell. Check the exit code immediately as in <a href="#build-transport">section 8.2</a>. Expect 0. Here are the messages from standard error alone, omitting the outgoing JSON and any terminal echo.</p>
+<listing id="normal-output" caption="Client standard error from the first manual exchange"><![CDATA[Enter one reply line.
+Revision 2026-07-28
+Enter one reply line.
+Tool search_api
+Enter one reply line.
+Matches: 2
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)]]></listing>
+<p>Where was the <code>Server | Assembly Inspector PID</code> line? In this mode we never constructed the child transport. All three messages came from the SDK client. You supplied the answers, including the claimed server name and version. The first run agrees with a real observation because <em>you</em> selected that data.</p>
+<p>If the timer expires while you are preparing an answer, the program may already have returned to the shell. Check the screen before pasting. For an incomplete or malformed run, stop the foreground practice process with Ctrl+C if necessary, open a fresh tab in that same profile, return to its workspace and start again at <a href="#hand-client">the launch line</a>. Send the discovery and list replies again. A new process has no record of the answers you gave the previous one.</p>
+
+<h2 id="fabrication">8.5 Change one fact while keeping the message valid</h2>
+<p>Before the second run, compare the last parameter in the next reply with the one in the original. We will claim that the second overload accepts an integer named <code>retries</code>. The array still has two elements, all required properties are present, and the text and structured representations agree. Which line in our client could check whether that overload exists in Atlas?</p>
+<p>Start a <a href="#hand-client">fresh manual client</a>. At the matching prompts repeat the <a href="#hand-discover">discovery reply</a> and <a href="#hand-list">tool list reply</a>. Verify the same search request. This time use the following as your third reply.</p>
+<listing id="hand-fake" action="answer" lang="json" caption="Your reply · a fabricated second signature"><![CDATA[{"result":{"content":[{"type":"text","text":"{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Int32 retries)\"}]}"}],"structuredContent":{"declarations":[{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"},{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Int32 retries)"}]},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"assembly-inspector","version":"1.0.0"}}},"id":3,"jsonrpc":"2.0"}]]></listing>
+<p>Check for two matches, then read the second line of signature text. Expect the following invented declaration and exit 0. Compare with <a href="first-client.html#found-output">the actual earlier result</a>.</p>
+<listing id="fabricated-signature" caption="Fabricated second signature · supplied by the experimenter"><![CDATA[System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Int32 retries)]]></listing>
+<p>We changed both representations so that comparing them would not uncover the invention. The client displayed the structured value it received. The shape of a JSON object can tell us that a property contains a string. That leaves a large gap between reading a string successfully and verifying a claim about a particular file. Keep this run marked as fabricated in your notes.</p>
+
+<h2 id="failures">8.6 Compare a negative answer with an unanswered question</h2>
+<h3>A matching error</h3>
+<p>For the third run <a href="#hand-client">start again</a>, then answer <a href="#hand-discover">discovery</a> and <a href="#hand-list">listing</a> as before. After checking the call, give this error with the call’s ID. We deliberately report invalid parameters for the very same request that previously received a result. We are testing how the client handles that claim.</p>
+<listing id="hand-error" action="answer" lang="json" caption="Your reply · a protocol error"><![CDATA[{"id":3,"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params"}}]]></listing>
+<p>The <a href="https://www.jsonrpc.org/specification#error_object">JSON-RPC error code</a> <code>-32602</code> identifies an invalid-parameters error. The SDK can match this reply to the outstanding request and finish that operation by throwing a protocol exception. Expect a diagnostic such as <code>Protocol error -32602: Request failed (remote): Invalid params</code> and exit 2. There should be no match count. Compare this with the server’s <a href="handwritten-requests.html#reply-6">tool refusal</a>, which was a result with an error flag. That case reached the client’s status 1 branch.</p>
+<h3>A result for somebody else’s question</h3>
+<p>For the fourth run <a href="#hand-client">launch a fresh process</a>. Repeat <a href="#hand-discover">discovery</a> and <a href="#hand-list">listing</a>. Check the outstanding call’s ID. The example uses 3. Now supply the original declarations with ID <strong>9999</strong>, deliberately different from that ID. Do not repair this difference. Predict whether the client will count the array or keep waiting.</p>
+<listing id="hand-mismatch" action="answer" lang="json" caption="Your reply · valid data with an unrelated ID"><![CDATA[{"result":{"content":[{"type":"text","text":"{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"}],"structuredContent":{"declarations":[{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"},{"declaringType":"Atlas.Reader","name":"ReadAsync","signature":"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"}]},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"assembly-inspector","version":"1.0.0"}}},"id":9999,"jsonrpc":"2.0"}]]></listing>
+<p>Wait without typing or closing the input. The transport delivers the reply and reschedules the timer for four seconds. The client still needs an answer to request 3. In the observed run, cancellation produced this outgoing message on standard output. Your client can time out even though you supplied a line of valid JSON.</p>
+<listing id="notification" lang="json" caption="Observed client notification · no reply expected"><![CDATA[{
+  "method": "notifications/cancelled",
+  "params": {
+    "requestId": 3
+  },
+  "jsonrpc": "2.0"
+}]]></listing>
+<p>There is no top-level ID. The <code>requestId</code> inside <code>params</code> names the outstanding request being cancelled. It does not turn the notification into another question. Give it no reply. Look for <code>No matching reply before the deadline.</code> on standard error, no count and exit 3. The four seconds are our own experimental setting. We have observed this SDK’s handling of one unrelated ID with one outstanding request. A notification alone cannot prove that a remote operation stopped. There was no remote search here.</p>
+<p>Complete these four exchanges from each remaining shell. Check that the third and fourth cases had the same search arguments yet ended differently. Which one supplied an answer to the outstanding question?</p>
+<details><summary>Compare the two failures</summary><p>The third reply with ID 3 answered that request with an error. The fourth reply carried data for ID 9999, leaving ID 3 unanswered. Its eventual cancellation came from the timer in our program. Neither case reports an empty search. The second run is more deceptive because the code returned 0 even though the overload was invented.</p></details>
+
+<h2 id="debug">8.7 Find the source of the invented value in both editors</h2>
+<p>When did the untrue signature enter our program? Repeat the first two manual exchanges under each debugger. We will pause just before the transport delivers the third reply, then again before the client displays it. No local server is needed. Use the same standard Windows account. If policy blocks debugging, <a href="managed-install.html#decision">record the exact action and request access</a>. A Terminal transcript can establish the displayed value while the debugger check is pending.</p>
+<p>Prepare the three reply lines in advance. Use the <a href="#hand-discover">discovery</a> and <a href="#hand-list">list</a> lines for both runs. Begin with the <a href="#hand-true">original reply</a>. Repeat with the <a href="#hand-fake">fabricated reply</a>. The manual timer keeps running during a stop. If it expires, start a new debugging session and supply all three replies again. The debugger windows below refer to the <a href="prerequisites.html#editors">reference editor builds</a> and await Windows verification.</p>
+<h3 id="debug-vs">Visual Studio 2026</h3>
+<ol>
+<li>Open <code>CmdLab/Inspector.slnx</code> and choose Client as the startup project. Recreate the <a href="first-client.html#vs-profile">temporary Client launch profile</a> in <code>Client/Properties/launchSettings.json</code> using your workspace path. Preserve any previous file outside the workspace first. Change only <code>commandLineArgs</code> from the empty string to <code>"--manual"</code>. Save, check the selected profile and build the Debug solution.</li>
+<li>In <code>Client/HandTransport.cs</code> set a breakpoint with F9 on <code>await inbox.Writer.WriteAsync(reply, cancellationToken);</code>. In <code>Client/Program.cs</code> set another on <code>display.WriteLine($"Matches: {rows.GetArrayLength()}");</code>. Use F5. In the program’s console window answer discovery. When the transport stops, inspect <code>request.Id</code> in <strong>Debug → Windows → Watch → Watch 1</strong>. Expect 1. Continue with F5. Answer the list request and continue through the stop for ID 2.</li>
+<li>For the third request supply the selected reply. At the stop for ID 3 open <strong>Debug → Windows → Locals</strong> and expand <code>reply</code>. Check the response ID and look under <code>Result</code> for the structured declarations. This is the message we are about to deliver. Continue to the display breakpoint. In Watch evaluate <code>rows[1].GetProperty("signature").GetString()</code>. Record the second parameter before continuing. Compare the console with Watch and check the process exit in <strong>Output → Debug</strong>.</li>
+<li>Repeat with the invented signature. Clear both breakpoints, stop debugging and restore the previous launch file or remove the temporary one. Check that the ordinary profile no longer supplies the flag.</li>
+</ol>
+<h3 id="debug-code">VS Code Editor</h3>
+<ol>
+<li>Open <code>PwshLab</code> locally. Recreate the <a href="first-client.html#code-profile">temporary Client launch profile</a> in <code>.vscode/launch.json</code>, preserving any original outside the workspace. Set <code>args</code> to <code>["--manual"]</code> and <code>console</code> to <code>"integratedTerminal"</code>. Save. The <a href="https://code.visualstudio.com/docs/csharp/debugger-settings">console choice</a> gives the program an interactive input surface inside the editor. The Debug Console also accepts debugger expressions, which would be the wrong destination for these replies.</li>
+<li>Set the same two F9 breakpoints in <code>Client/HandTransport.cs</code> on the channel write and in <code>Client/Program.cs</code> on the line printing the count. Select <strong>Run and Debug → Inspect Client</strong> and start with F5. Use <strong>View → Terminal</strong> and choose the terminal displaying the client’s request. Paste one answer at the program’s prompt, press Enter, inspect <code>request.Id</code> in <strong>Variables → Locals</strong> and continue with F5. Do this for discovery and listing.</li>
+<li>Supply the third reply. At the channel write, expand <code>reply</code> in Variables and inspect the ID and result. Continue to the count line. Choose <strong>Watch → +</strong> and enter <code>rows[1].GetProperty("signature").GetString()</code>. Compare the second parameter with the one in your reply. Continue. Read the answer in the program’s terminal. Repeat with the fabricated reply, clear the breakpoints and restore the earlier launch configuration.</li>
+</ol>
+<p>If the debugger shows a JSON element as a single collapsed value, inspect its displayed JSON or expand its debugger view. Compare the same item at both stops. In the second run the <code>retries</code> parameter was already present when the transport handed the message to the SDK. The display loop preserved the discrepancy. To investigate the data itself we must return to a source that can examine the file.</p>
+
+<h2 id="restore">8.8 Put the real server back</h2>
+<p>Return to the three Windows Terminal tabs and verify your original workspace locations. Run the client once more in each tab, this time with no extra argument. Predict which lines will return and which will disappear.</p>
+<listing id="restore-real" action="client" caption="In each workspace · restore the ordinary client and its local child">dotnet Client/bin/Debug/net10.0/Client.dll</listing>
+<p>Look for the server’s PID, the revision and tool name and the server’s start and count diagnostics. There should be no prompts for replies. Standard output should again contain <code>Matches: 2</code> and the <a href="first-client.html#found-output">two original signatures</a>, including <code>System.Threading.CancellationToken cancellationToken</code>. Check for exit 0. If the experiment’s input prompt reappears, check the actual launch arguments and the transport selection. If a different signature remains, verify the workspace, <a href="first-server.html#inputs">sample digest</a> and Debug build before making a claim about Atlas.</p>
+<p>Keep the final three workspaces. After completing the edits, use the <a href="index.html#check-8">comparison project</a> if needed. The manual option remains available for controlled experiments. Ordinary runs use the real child process.</p>
+<p>Return to your colleague’s question. Suppose someone supplies a transcript with matching IDs, two records, an exit code of 0 and the claimed server name. What else would you need before relying on the overload with an integer parameter?</p>
+<details><summary>Identify the missing evidence</summary><p>Those observations fit our fabricated run. We need to identify the process and sample that produced the answer and check the declarations in that file. With the verified Atlas bytes, the direct search and the real server agreed on a cancellation token. That evidence applies to this sample. It cannot settle what another build of a library contains.</p></details>
+<p>In these experiments we could name the file in advance and admit just one spelling of its path. A developer comparing assemblies may have several files called <code>Atlas.dll</code>. Before extending the search, we will need to decide which directories the operator permits and how to identify the particular assembly behind an answer.</p>
+</div>

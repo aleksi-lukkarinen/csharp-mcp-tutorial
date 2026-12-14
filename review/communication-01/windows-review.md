@@ -1,0 +1,31 @@
+# Verifying the book on a managed Windows workstation
+
+All entries on this page await a Windows run. The [command checklist](windows.csv) tracks each exercise separately for Command Prompt, PowerShell 7 and Git Bash. This page covers the shared setup, installer decisions, GUI exercises and host permissions. Use the book’s instructions for the actual procedure. Keep identifying information, corporate addresses, session URLs and approval records off the branch.
+
+## Installation decisions in Chapter 1
+
+Begin on the desktop with Installed apps, Start, Terminal About and System About. Record OS build, architecture, approved channel, candidate and active version, action, result and successful check after any change. Try these conditions on appropriately provisioned test machines. Never set up the adverse cases by disabling a control.
+
+| Initial condition | Evidence to collect |
+| --- | --- |
+| Store blocked, existing supported installations | Keep the working installations. Show all three tabs in stable Terminal. Record which program and version actually start in each tab. |
+| Product missing or too old, organization manages it | Find the right catalog item or request deployment. Check its components and architecture. Return to the original check under the usual user account. |
+| Store unavailable, direct installation allowed | Test the approved signed Terminal bundle, App Installer dependency handling, update through the same channel and the new About version. Check PowerShell via the allowed bundle or LTS MSI. Verify Git for Windows and the Git Bash profile. |
+| App Installer unavailable or a dependency absent | Verify the reader can identify the missing component, request a complete deployment, and return after IT action. |
+| BeyondTrust or equivalent requests approval | Follow the organization’s specific request flow. Check the stated product, publisher and operation. Test both a permitted action and an outstanding request without assuming approval. |
+| Credentials required, request denied, or launch blocked after deployment | Stop at the blocked step. Identify installer, application launch, debugger attachment or child process as separate operations. Test the support handoff and a subsequent authorized retry using a standard account. |
+| Only the runtime is present, wrong SDK selected or package access blocked | Check SDK 10.0.405, the pinned workspace, runtime, NuGet access and actual build. Check npm registry access, versioned Inspector, local browser connection and permission to launch the server independently. |
+
+The non-Store examples were checked against public release records. [Terminal 1.25.3131.0](https://github.com/microsoft/terminal/releases/tag/v1.25.3131.0) provides the stable MSIX bundle. Its [package manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/Microsoft/WindowsTerminal/1.25.3131.0/Microsoft.WindowsTerminal.installer.yaml) identifies a XAML dependency. [PowerShell 7.7.1](https://github.com/PowerShell/PowerShell/releases/tag/v7.7.1) provides a bundle and lacks an MSI. [7.6.11 LTS](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.11) has x64 and Arm64 MSI assets. [Git for Windows 2.56.1.windows.2](https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2) lists separate executable installers. File availability does not establish trust, permission, installation or execution on a particular workstation.
+
+Install or update a product once, then verify availability in each fresh profile. Test the listed approved Postman CLI channels separately where applicable, including the npm distribution’s explicit postman.cmd spelling. Check WinGet availability and the approved community source for Claude Code separately from the Store. Install or upgrade once only if needed. Recheck the version, account entitlement and actual features. The version offered by a catalog can lag the vendor.
+
+## Exercises and applications
+
+- **Chapters 1 and 5.** Check both editor installation paths, workloads, profiles and extensions. Repeat both helper routes in fresh CmdLab, PwshLab and BashLab folders. Confirm full file hashes, working directories, local search and absence, both IDEs’ local launches, stepping and the changed search. Start Inspector for each shell. Recheck listing, both results, refusal and recovery in one child. Match the PID, attach, observe both breakpoints, inspect logs, detach and verify test discovery and debugging.
+- **Chapter 6.** Confirm Windows Terminal pastes exactly one physical line into the waiting program. Check the two ID types, results, errors and recovery. Verify end-of-input handling in each profile and distinguish a manual interruption from EOF. Run both tests and repeat the new test in both editors.
+- **Chapter 7.** With Visual Studio and VS Code, check the working directory, client and child IDs, simultaneous debugging, changed search, return value, structured result, log views and profile restoration. In Postman Web verify the authorized workspace, actual Desktop Agent and revision. Try each supported single-field launch format separately. Record the accepted form and actual field labels, tool listing, two matches, empty array, refusal, recovery and disconnect. Check the Cloud Agent restriction separately. Keep the Desktop App 12.38.6 incident as a report about that build.
+- **Chapter 8.** Complete all four fresh manual exchanges in each Terminal profile. Compare the observed IDs before replying. Verify the deadline with input still open. In both editors inspect the original and invented signatures at the transport and display breakpoints. Restore ordinary launches and verify the actual result.
+- **Account-based comparisons.** Verify only approved sign-ins, browser handoff, organization policies and entitlements. Check Visual Studio Chat, VS Code Agents and Editor, Copilot and Claude desktop and CLI configuration, practice registration, removal and reconnection behavior in their proper scopes. No account is needed to reproduce the local CLI comparison recorded here.
+
+The automated Windows supplement is described in [WORK.md](../../edition/WORK.md). Its process pipes cannot establish what a reader saw or typed into Windows Terminal.

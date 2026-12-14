@@ -61,10 +61,10 @@
       "title": "Communicating with Your Server by Hand",
       "summary": "Write and send the same requests from Command Prompt, PowerShell 7 and Git Bash.",
       "entry": "A callable server and the meaning of request IDs",
-      "goal": "Construct a valid request from a tool description.",
-      "tools": "Command Prompt, PowerShell 7 and Git Bash",
-      "action": "Send one line at a time. Vary an argument and correlate the reply.",
-      "status": "planned"
+      "goal": "Use a schema to compose one line, match its reply and distinguish a failed search from a rejected request.",
+      "tools": "Three Windows Terminal profiles, your .NET server and MSTest",
+      "action": "Change the ID, arguments and protocol revision. Recover in the same child and automate one real exchange.",
+      "status": "ready"
     },
     {
       "id": "first-client",
@@ -73,9 +73,9 @@
       "summary": "Move a familiar exchange from a terminal to a C# program.",
       "entry": "One successful hand-written exchange",
       "goal": "Launch the server, list tools, invoke one and interpret the result.",
-      "tools": "Both editors, the C# SDK, Postman Web with Desktop Agent and Postman CLI",
-      "action": "Compare the same two signatures in three clients.",
-      "status": "planned"
+      "tools": "Both editors, the three shells, C# SDK, Postman Web with Desktop Agent and Postman CLI",
+      "action": "List and call the tool, inspect both processes and compare the results with Postman Web and CLI.",
+      "status": "ready"
     },
     {
       "id": "handwritten-replies",
@@ -85,8 +85,8 @@
       "entry": "A working C# client",
       "goal": "Distinguish a correctly parsed reply from a fact about a DLL.",
       "tools": "Both debuggers, a teaching peer and the three shells",
-      "action": "Return a fabricated signature and a mismatched reply. Restore the real server. Repeat the same exchanges in all three shells.",
-      "status": "planned"
+      "action": "Compare a plausible reply, a fabricated signature, a protocol error and a mismatched ID. Restore the real server in each tab.",
+      "status": "ready"
     },
     {
       "id": "finding-assemblies",
@@ -370,6 +370,21 @@
     "ch-3-s2": "first-server.html#registration",
     "ch-3-s3": "first-server.html#inspector",
     "ch-3-s4": "first-server.html#attach",
-    "ch-3-s6": "first-server.html#recap"
+    "ch-3-s6": "first-server.html#recap",
+    "ch-4-s1": "handwritten-requests.html#foreground",
+    "ch-4-s2": "handwritten-requests.html#discover",
+    "ch-4-s3": "handwritten-requests.html#call",
+    "ch-4-s4": "handwritten-requests.html#wire-test",
+    "ch-4-s5": "handwritten-requests.html#recap",
+    "ch-5-s1": "first-client.html#project",
+    "ch-5-s2": "first-client.html#runs",
+    "ch-5-s3": "first-client.html#debug",
+    "ch-5-s4": "first-client.html#postman-cli",
+    "ch-5-s5": "first-client.html#postman-web",
+    "ch-5-s6": "first-client.html#recap",
+    "ch-6-s1": "handwritten-replies.html#hand-transport",
+    "ch-6-s2": "handwritten-replies.html#catalog",
+    "ch-6-s3": "handwritten-replies.html#failures",
+    "ch-6-s4": "handwritten-replies.html#restore"
   }
 }

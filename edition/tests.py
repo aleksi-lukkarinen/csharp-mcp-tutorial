@@ -7,8 +7,9 @@ import unittest
 from lxml import html
 
 from .assets import ED, consolidate, data, slug
-from .build import OPENING, anchor_names, select
-from .checkpoint import zip_bytes
+from .build import ACTIVE, OPENING, anchor_names, select
+from .checkpoint import sources, zip_bytes
+from .conversation import argv, one_line, postman_check, postman_command, postman_launcher
 from .peer import check, EXPECTED
 from .replay import path, command, check_dependencies, check_test_summary
 from .review import GOALS, template, assess
@@ -20,6 +21,40 @@ class Contracts(unittest.TestCase):
 
     def test_order(self):
         self.assertEqual([u["id"] for u in select(self.m,"proof")[:5]],OPENING)
+        self.assertEqual([u["id"] for u in select(self.m,"review")[:8]], ACTIVE)
+
+    def test_group_scope(self):
+        self.m["chapters"][7]["status"] = "planned"
+        with self.assertRaises(ValueError):
+            select(self.m, "review")
+
+    def test_single_physical_line(self):
+        self.assertEqual(one_line('{"id":"3"}'), {"id":"3"})
+        for broken in ('{\n"id":3}', '{"id":3}\r', '{"id":3}\n'):
+            with self.assertRaises(ValueError):
+                one_line(broken)
+
+    def test_local_postman_only(self):
+        postman_check("postman-0", postman_command(0), None, None, False)
+        with self.assertRaises(ValueError):
+            postman_check("postman-0", postman_command(0) + " --debug", None, None, False)
+
+    def test_postman_distribution(self):
+        self.assertEqual(postman_launcher(r"C:\Tools\postman.CMD"), "postman.cmd")
+        self.assertEqual(postman_launcher(r"C:\Tools\postman.exe"), "postman")
+        self.assertEqual(postman_launcher("/usr/bin/postman"), "postman")
+
+    def test_comparison_progression(self):
+        self.assertNotIn("Tests/WireTests.cs", sources(5))
+        self.assertIn("Tests/WireTests.cs", sources(6))
+        self.assertNotIn("Client/Program.cs", sources(6))
+        self.assertNotEqual(sources(7)["Client/Program.cs"], sources(8)["Client/Program.cs"])
+        self.assertEqual(sources(8)["Server/Program.cs"], sources(5)["Server/Program.cs"])
+
+    def test_shell_status(self):
+        shell = ("PowerShell 7", ["pwsh", "-Command"], "\nexit $LASTEXITCODE")
+        self.assertIn("$LASTEXITCODE", argv(["dotnet", "--version"], shell)[-1])
+        self.assertNotIn("$LASTEXITCODE", argv(["mkdir", "Tests"], shell)[-1])
 
     def test_no_release(self):
         with self.assertRaises(ValueError):

@@ -23,7 +23,8 @@ def check_downloads(browser, site):
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
             links = page.locator("a[download]").all()
-            require(len(links) >= 4, "Missing chapter downloads")
+            require(len(links) == (8 if (site/"atlas-stdio-v1.zip").exists() else 4),
+                    "Missing chapter downloads")
             for link in links:
                 name = link.get_attribute("href")
                 with page.expect_download() as event:
@@ -92,6 +93,15 @@ def main(candidate, exe, local_origin_only=False):
         require(tab.evaluate("window.copied")==read(site/"AssemblyMetadata.cs"),"Wrong copy payload")
         tab.go_back()
         require(tab.url==root+"index.html","Back did not return to contents")
+        for name in ("handwritten-requests.html", "handwritten-replies.html"):
+            tab.goto(root+name)
+            tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
+            tab.locator("details").evaluate_all("ds=>ds.forEach(d=>d.open=true)")
+            for block in tab.locator('figure[data-action="send"],figure[data-action="answer"]').all():
+                block.locator("button").click()
+                copied = tab.evaluate("window.copied")
+                require(copied == block.locator("code").text_content() and len(copied.splitlines()) == 1
+                        and not copied.endswith("\n"), "Clipboard did not receive a single input line")
         tab.goto(root+"index.html#ch-1")
         tab.wait_for_url("**/introduction.html",timeout=6000)
         tab.emulate_media(media="print")

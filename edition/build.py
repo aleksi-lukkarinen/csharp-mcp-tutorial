@@ -1,10 +1,10 @@
-"""Build a fresh offline author proof or a five-chapter review candidate. No deployment."""
+"""Build a fresh offline author proof or an unpublished review candidate. No deployment."""
 import argparse
 import html
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from .checkpoint import ARCHIVE, bundle, zip_bytes
+from .checkpoint import ARCHIVE, STAGES, bundle, zip_bytes
 
 from lxml import etree
 from lxml import html as dom
@@ -17,8 +17,16 @@ from .assets import ROOT, ED, CONTROLS, FILES, data, digest, make, read, require
 h = html.escape
 TITLE = "Building a C# MCP Assembly Inspector"
 OPENING = ["prerequisites", "introduction", "json-rpc", "mcp", "first-server"]
+PRACTICE = ["handwritten-requests", "first-client", "handwritten-replies"]
+ACTIVE = OPENING + PRACTICE
+ACTIONS = {
+    "first-server": {"command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"},
+    "handwritten-requests": {"raw", "send", "command", "write", "append"},
+    "first-client": {"command", "replace", "append", "client", "postman"},
+    "handwritten-replies": {"command", "write", "replace", "append", "client", "manual", "answer"},
+}
 LABELS = {"proof": "Author proof · Partial chapters · Work in progress",
-          "review": "Editorial review · Chapters 1–5 · Unpublished"}
+          "review": "Editorial review · Chapters 1–8 · Unpublished"}
 fmt = HtmlFormatter(nowrap=True, style="friendly")
 
 
@@ -28,11 +36,11 @@ def select(m, mode):
     require([c["number"] for c in chapters] == [*range(1, 26), None], "Unexpected chapter sequence")
     ids = [slug(c["id"]) for c in chapters + extras]
     require(len(ids) == len(set(ids)) and "index" not in ids, "Duplicate or reserved page ID")
-    require(ids[:5] == OPENING and ids[24:26] == ["advanced-shells", "code-mode"], "Course order changed")
+    require(ids[:len(ACTIVE)] == ACTIVE and ids[24:26] == ["advanced-shells", "code-mode"], "Course order changed")
     for item in chapters:
         for field in ("entry", "goal", "tools", "action", "summary", "title"):
             require(item[field].strip(), "Missing course-map field " + field)
-    units = chapters[:5] + extras
+    units = chapters[:len(ACTIVE)] + extras
     for unit in units:
         require(unit["status"] in ("draft","ready"), "Missing active unit " + unit["id"])
         if mode == "review":
@@ -86,10 +94,10 @@ def figure(item, c, n, out):
     key, label = slug(item.attrib["id"]), item.attrib["caption"]
     code = (item.text or "").strip("\n")
     action = item.get("action", "read")
-    allowed = {"read","command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"}
-    require(action in allowed, "Invalid listing action")
+    require(action == "read" or action in ACTIONS.get(c["id"], ()), "Invalid action for " + c["id"])
     require(not list(item), "Use CDATA in listing "+key)
-    require(action=="read" or c["id"]=="first-server", "Replay actions belong in Chapter 5")
+    if action in ("send", "answer"):
+        require(item.get("lang") == "json" and "\n" not in code, "Expected a single JSON line")
     if action == "helper":
         require(not code, "Helper has exactly one source")
         code = read(out/"AssemblyMetadata.cs")
@@ -147,7 +155,7 @@ def chapter(c, m, units, out, mode):
         i = units.index(c)
         if i:
             navigation.insert(0, link(page(units[i-1]), "Previous · "+units[i-1]["title"]))
-        if i<4:
+        if i+1 < len(ACTIVE):
             navigation.append(link(page(units[i+1]), "Next · "+units[i+1]["title"]))
     else:
         require(bool(c["return_to"]), "Missing return targets")
@@ -178,14 +186,14 @@ function followBookmark(){
 addEventListener('hashchange',followBookmark); followBookmark();
 </script>"""
     intro = ("These pages are a working proof for the authors."
-             if mode=="proof" else "The first five chapters are available for editorial review.")
+             if mode=="proof" else "The first eight chapters are available for editorial review.")
     downloads=' '.join(f'<a href="{name}" download>{name}</a>' for name in
                        (*FILES, "SHA256SUMS.txt","Atlas-NOTICE.txt"))
     provenance = ("https://github.com/aleksi-lukkarinen/csharp-mcp-tutorial/blob/"
                   "7af15043a64240d18b7241d37ba40de27c25fecb/fixtures/Atlas/Reader.cs")
     content = (f'{legacy}<section class="cover"><p class="kicker">Model Context Protocol</p><h1>{TITLE}</h1>'
                +f'<p class="lead">{intro}</p></section><nav id="contents" aria-label="Contents">'
-               +'<h2>Chapters</h2>'+group(units[:5])+'<h2>Common issues</h2>'+group(units[5:])+'</nav>'
+               +'<h2>Chapters</h2>'+group(units[:len(ACTIVE)])+'<h2>Common issues</h2>'+group(units[len(ACTIVE):])+'</nav>'
                +'<h2 id="files">Files for Chapter 5</h2>'
                +'<p>Keep this folder together after extraction. Open <code>index.html</code> to read offline. '
                 'The two inputs for your empty workspace are the sample DLL and the C# metadata reader. '
@@ -201,6 +209,18 @@ addEventListener('hashchange',followBookmark); followBookmark();
                     'The checkpoint contains the finished source, tests and public fixture. '
                     'Build and test it from its own folder with the same commands as in Chapter 5. '
                     'Keep your three practice folders intact.</p>')
+    content += '<h2>Comparison projects for the next three chapters</h2>'
+    for number, (name, _) in STAGES.items():
+        content += f'<h3 id="check-{number}">After completing Chapter {number}</h3>'
+        if mode == "review":
+            content += f'<p><a href="{name}.zip" download>{name}.zip</a> · '
+            content += {6: "The server and its first process test.",
+                        7: "The first C# client, its server and both tests.",
+                        8: "The same solution with a transport for hand-entered replies."}[number]
+            content += (' Extract to a fresh folder. Build Inspector.slnx there, run both tests and '
+                        'repeat the chapter’s final check before comparing files.</p>')
+        else:
+            content += '<p>Comparison project available in the review copy.</p>'
     return wrap(TITLE,content,mode,script)
 
 
@@ -219,6 +239,8 @@ def render(out, m, mode):
         write(out/name,value)
     if mode == "review":
         (out/ARCHIVE).write_bytes(bundle(out))
+        for number, (name, _) in STAGES.items():
+            (out/(name + ".zip")).write_bytes(bundle(out, number))
     write(out/"inventory.json",json.dumps({"mode":mode,"files":{p.name:digest(p) for p in sorted(out.iterdir())
                                                                 if p.name!="inventory.json"}},indent=2)+"\n")
 

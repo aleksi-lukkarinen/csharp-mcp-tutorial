@@ -10,7 +10,8 @@ from zipfile import ZipFile
 from jsonschema import Draft202012Validator
 
 from .assets import data, digest, require, write
-from .checkpoint import ARCHIVE, compare
+from .checkpoint import ARCHIVE, STAGES, compare
+from .conversation import CLIENT, listing, manual, raw, run_client
 from .peer import check
 from .replay import check_dependencies, check_test_summary, execute
 from .schema import PAIRS, SHA256
@@ -34,10 +35,82 @@ def validate(exchange, spec):
     print("PASS · 12 live frames, advertised input and structured output schemas")
 
 
+def validate_case(spec, case):
+    def validate_frame(frame, kind):
+        Draft202012Validator({**spec, "$ref": "#/$defs/" + kind}).validate(frame)
+
+    for step in case:
+        if "notification" in step:
+            validate_frame(step["notification"], "CancelledNotification")
+            continue
+        msg, reply = step["request"], step["response"]
+        shape = {"server/discover": "Discover", "tools/list": "ListTools",
+                 "tools/call": "CallTool"}[msg["method"]]
+        validate_frame(msg, shape + "Request")
+        if "error" in reply:
+            validate_frame(reply, "JSONRPCErrorResponse")
+            if reply["error"]["code"] == -32022:
+                validate_frame(reply, "UnsupportedProtocolVersionError")
+            else:
+                validate_frame(reply["error"], "InvalidParamsError")
+        else:
+            validate_frame(reply, shape + "ResultResponse")
+
+
+def check_launch_examples(docs, base):
+    """Compare the Web field alternatives and try their argv, without assuming Web accepted them."""
+    pre, client = docs["prerequisites.html"], docs["first-client.html"]
+    command = listing(client, "web-command")
+    obj = json.loads(listing(client, "web-config"))
+    named = json.loads(listing(pre, "named-template"))["mcpServers"]["atlas-lab"]
+    require(obj == json.loads(listing(pre, "process-template")) == named, "Process templates differ")
+    require(command == listing(pre, "absolute-launch") and
+            command.split() == [obj["command"], *obj["args"]], "Absolute command and JSON disagree")
+    prefix = "C:/Users/Ada/AssemblyLab/CmdLab"
+    expected = ["dotnet", prefix+"/Server/bin/Debug/net10.0/Server.dll", "--root", prefix+"/fixtures"]
+    require(command.split() == expected, "Unexpected Web example launch")
+    require(json.loads(listing(client, "web-arguments")) ==
+            {"path": "fixtures/Atlas.dll", "nameContains": "ReadAsync"}, "Web example arguments changed")
+    # Substitute after splitting, so the real absolute paths may include spaces.
+    args = [word.replace(prefix, base.as_posix()) for word in command.split()]
+    check(args, base/"Client", sdk=True)
+    print("PASS · equivalent absolute launch from another folder. Web UI untested.")
+
+
+def check_stage(site, docs, number, name, spec):
+    with tempfile.TemporaryDirectory(prefix="MCP comparison ") as folder:
+        base = Path(folder)
+        with ZipFile(site/(name + ".zip")) as archive:
+            archive.extractall(base)
+        compare(base, site, number)
+        build = execute("dotnet build Inspector.slnx --disable-build-servers -m:1".split(), base, None)
+        print(build.stdout, build.stderr)
+        tests = execute("dotnet test --project Tests/Tests.csproj".split(), base, None)
+        check_test_summary(tests.stdout, 2)
+        (base/"outside").mkdir()
+        shutil.copyfile(site/"Atlas.dll", base/"outside/Atlas.dll")
+        if number == 6:
+            frames = raw(docs["handwritten-requests.html"], base, None)
+            validate_case(spec, frames)
+            return {"raw": frames}
+        client = data(base/"Client/obj/project.assets.json")
+        check_dependencies(client)
+        result = {"client_libraries": sorted(client["libraries"])}
+        if number == 7:
+            check_launch_examples(docs, base)
+        if number == 8:
+            cases = manual(docs["handwritten-replies.html"], base, None)
+            for case in cases.values():
+                validate_case(spec, case["steps"])
+            result["manual"] = cases
+        result["restored"] = run_client("restore-real", CLIENT, base, None)
+        return result
+
+
 def run(candidate, schema, evidence):
     site = candidate/"site"
     require(digest(schema) == SHA256, "The provided schema differs from the tagged file")
-    verify(site, candidate/"reading-copy.zip")
+    docs = verify(site, candidate/"reading-copy.zip")
     require((site/ARCHIVE).is_file(), "Build the review edition first")
     with tempfile.TemporaryDirectory(prefix="MCP comparison ") as folder:
         base = Path(folder)
@@ -62,9 +135,13 @@ def run(candidate, schema, evidence):
                 "Expected usage diagnostic and exit 2 without a sample directory")
         exchange = check([*command, "--root", "fixtures"], base, sdk=True)
         validate(exchange, data(schema))
+    spec = data(schema)
+    records = {name: check_stage(site, docs, number, name, spec)
+               for number, (name, _) in STAGES.items()}
+    print("PASS · four comparison projects and their protocol cases")
     if evidence:
         evidence.mkdir()
-        for name, value in (("protocol", exchange), ("dependencies", dependencies)):
+        for name, value in (("protocol", exchange), ("dependencies", dependencies), ("exchanges", records)):
             write(evidence/(name + ".json"), json.dumps(value, indent=2) + "\n")
 
 

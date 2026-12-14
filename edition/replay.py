@@ -1,5 +1,6 @@
-"""Reproduce the rendered Chapter 5 in an empty directory. Run only trusted source."""
+"""Reproduce the rendered Chapters 5–8 in an empty directory. Run only trusted source."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,8 @@ import tempfile
 from .assets import data, digest, read, require, write
 from .checkpoint import ARCHIVE, compare
 from .peer import check, EXPECTED
+from .conversation import argv, listing, manual, postman_check, raw, run_client
+from .build import PRACTICE
 from .verify import verify
 
 
@@ -49,20 +52,10 @@ def windows_shells(git_bash):
 
 
 def execute(args, base, shell):
-    # Only use a shell after the small token grammar in command() has checked
-    # every token. File edits and the direct protocol probe never use a shell.
-    argv = args
-    if shell:
-        name, prefix, suffix = shell
-        line = " ".join(args)
-        if args[0] == "mkdir":
-            # A PowerShell cmdlet has no native process exit code.
-            suffix = "\nif (-not $?) { exit 1 }" if name == "PowerShell 7" else ""
-        argv = [*prefix, line + suffix]
     env = os.environ.copy()
     if args[1:2] == ["test"]:
         env["DOTNET_CLI_UI_LANGUAGE"] = "en-US"
-    proc = subprocess.run(argv, cwd=base, capture_output=True, encoding="utf-8",
+    proc = subprocess.run(argv(args, shell), cwd=base, capture_output=True, encoding="utf-8",
                           errors="replace", timeout=300, env=env)
     require(proc.returncode == 0,
             f"Failed {args} with {proc.returncode}\n{proc.stdout}\n{proc.stderr}")
@@ -80,11 +73,11 @@ def check_dependencies(assets):
     print("Direct dependencies:", ", ".join(sorted(names)))
 
 
-def check_test_summary(stdout):
-    # Check that MTP actually discovered and executed the one test.
-    for label, count in (("total",1),("succeeded",1),("failed",0),("skipped",0)):
+def check_test_summary(stdout, total=1):
+    # Check that MTP actually discovered and executed the required tests.
+    for label, count in (("total",total),("succeeded",total),("failed",0),("skipped",0)):
         require(re.search(rf"(?m)^\s*{label}:\s*{count}\s*$", stdout),
-                "Expected one executed, passing MSTest in English MTP output")
+                "Unexpected test counts in English MTP output")
 
 
 def replay(site, doc, route, base, shell=None):
@@ -185,16 +178,92 @@ def replay(site, doc, route, base, shell=None):
     return served
 
 
-def run(candidate, shells=()):
+def continue_lesson(site, docs, base, shell, postman):
+    """Apply new edits to the same reader-built solution, in the order printed."""
+    record = {"client": [], "postman": []}
+    allowed = {6: {"Tests/WireTests.cs"}, 7: {"Client/Program.cs"},
+               8: {"Client/HandTransport.cs", "Client/Program.cs"}}
+    for number, name in enumerate(PRACTICE, 6):
+        doc = docs[name + ".html"]
+        written = set()
+        events = []
+        for f in doc.xpath("//figure[@data-action]"):
+            action, key, file = (f.get(a) for a in ("data-action", "id", "data-file"))
+            if action in ("read", "send", "answer"):
+                continue  # The two interactive exercises consume their own ordered inputs.
+            code = listing(doc, key)
+            if action in ("write", "replace", "append"):
+                require(file in allowed[number], "Unexpected edit " + file)
+                dest = path(base, file)
+                require(dest.parent.is_dir() and dest.is_file() == (action != "write"),
+                        "Incorrect initial file state: " + file)
+                require((file in written) == (action == "append"), "Unexpected edit order")
+                write(dest, (read(dest) if action == "append" else "") + code + "\n")
+                written.add(file)
+            elif action == "command":
+                args = command(code, action)
+                proc = execute(args, base, shell)
+                if args[1] == "test":
+                    check_test_summary(proc.stdout, 2)
+                    events.append("test")
+                if args[1] == "build":
+                    check_dependencies(data(base/"Client/obj/project.assets.json"))
+            elif action == "raw":
+                require(not written, "Explain the exchange before writing its test")
+                record["raw"] = raw(doc, base, shell)
+                events.append("raw")
+            elif action == "client":
+                record["client"].append(run_client(key, code, base, shell))
+                events.append(key)
+            elif action == "postman":
+                result = postman_check(key, code, base, shell, postman)
+                if result:
+                    output = doc.get_element_by_id("postman-output-" + key.split("-")[-1], None)
+                    if output is not None:
+                        require(json.loads(output.xpath("./pre/code")[0].text_content()) == result["result"],
+                                "Displayed Postman result differs from the CLI")
+                    record["postman"].append(result)
+                events.append(key)
+            elif action == "manual":
+                record["manual"] = manual(doc, base, shell)
+                events.append("manual")
+            else:
+                raise ValueError("Unexpected action " + action)
+        require(written == allowed[number], "Missing reader edit")
+        required = {6: ["raw", "test"], 7: ["list-client", "run-found", "run-miss", "run-refusal", "run-again",
+                                            *(f"postman-{i}" for i in range(5))],
+                    8: ["manual", "restore-real"]}
+        require(events == required[number], f"Missing or reordered exercise in {number}: {events}")
+        if (site/ARCHIVE).exists():
+            compare(base, site, number)
+    return record
+
+
+def portable_shells():
+    require(os.name != "nt", "Use --windows-shells on Windows")
+    require(shutil.which("bash") and shutil.which("pwsh"), "Requires GNU Bash and PowerShell 7")
+    return [("GNU Bash", ["bash", "--noprofile", "--norc", "-c"], ""),
+            ("PowerShell 7", ["pwsh", "-NoProfile", "-NonInteractive", "-Command"], "\nexit $LASTEXITCODE")]
+
+
+def run(candidate, shells=(), postman=False, evidence=None):
     site=candidate/"site"
     docs=verify(site,candidate/"reading-copy.zip")
+    if evidence:
+        evidence.mkdir()
     for shell in shells or [None]:
         label = shell[0] if shell else "direct"
         for route in ("copy","download"):
             with tempfile.TemporaryDirectory(prefix="MCP reader ") as folder:
-                served = replay(site, docs["first-server.html"], route, Path(folder), shell)
-            scope = "real stdio server" if served else "ordinary C# search only"
-            print(f"PASS · {label} · {route} · {scope}")
+                base = Path(folder)
+                served = replay(site, docs["first-server.html"], route, base, shell)
+                require(served, "Need a working server")
+                info = continue_lesson(site, docs, base, shell, postman)
+                if evidence:
+                    info.update(shell=label, helper=route, inventory_sha256=digest(site/"inventory.json"))
+                    file = label.replace(" ", "-").lower() + "-" + route + ".json"
+                    write(evidence/file, json.dumps(info, indent=2) + "\n")
+            print(f"PASS · {label} · {route} · Chapters 5–8 · real server restored")
     return served
 
 
@@ -204,6 +273,12 @@ if __name__=="__main__":
     cli.add_argument("--windows-shells", action="store_true",
                      help="Replay the construction from scratch in each Windows shell")
     cli.add_argument("--git-bash", type=Path, help="Path to Git for Windows bin/bash.exe")
+    cli.add_argument("--portable-shells", action="store_true", help="Run through GNU Bash and pwsh on Unix")
+    cli.add_argument("--postman", action="store_true", help="Also run the local Postman CLI exercises")
+    cli.add_argument("--evidence", type=Path, help="New directory for the public fixture exchanges")
     options = cli.parse_args()
     require(not options.git_bash or options.windows_shells, "--git-bash needs --windows-shells")
-    run(options.candidate, windows_shells(options.git_bash) if options.windows_shells else ())
+    require(not (options.windows_shells and options.portable_shells), "Choose one platform")
+    shells = windows_shells(options.git_bash) if options.windows_shells else (
+        portable_shells() if options.portable_shells else ())
+    run(options.candidate, shells, options.postman, options.evidence)

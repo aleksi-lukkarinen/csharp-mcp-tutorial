@@ -1,0 +1,326 @@
+<div>
+<p>You have already written a program that can ask the server a question. Your <a href="handwritten-requests.html#wire-test">integration test</a> knows one request by heart and expects exactly two declarations. If a colleague wants to look for another method, changing a test and recompiling it would be an awkward way to get an answer. Let’s give that colleague a client.</p>
+<p>The client will take a fragment from its command line, start your server, find the advertised tool and print the signatures it receives. We will pause halfway, when the client can list tools but cannot yet run one. That gives us a way to tell a connection problem from a failed search. Then we will follow a single question across both programs in the debugger and compare the results with Postman Web and the Postman CLI.</p>
+
+<h2 id="project">7.1 Give the client a project of its own</h2>
+<p>Keep the three workspaces from <a href="handwritten-requests.html#recap">Chapter 6</a>. Close any running test or server. In Windows Terminal return to <code>CmdLab</code> in Command Prompt, <code>PwshLab</code> in PowerShell 7 and <code>BashLab</code> in Git Bash. Use the <a href="first-server.html#workspace">folder and file procedures</a> as needed. Check for <code>Inspector.slnx</code> in each one. The client will use the workspace as its working directory.</p>
+<p>Do every command-line exercise below in all three tabs, one command at a time, and make the same edits in each workspace. After each command record the output and immediately check the exit code with <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 and <code>echo "$?"</code> in Git Bash. Expect zero except where a case specifies another status. Run each comparison in the named editor or browser. The process examples and Postman CLI output here were obtained on Linux. Windows launches, editor procedures and Postman Web still need direct checks in those environments.</p>
+<p>Create a console project next to Server and Tests. Inspect <code>Client/Client.csproj</code> for <code>net10.0</code> and the generated <code>Client/Program.cs</code> for the template greeting. Then add this project to the same solution.</p>
+<listing id="new-client" action="command" caption="Create Client from the console template in each workspace">dotnet new console --name Client --output Client --framework net10.0 --no-restore</listing>
+<listing id="add-client" action="command" caption="Give the solution an entry for Client">dotnet sln Inspector.slnx add Client/Client.csproj</listing>
+<p>Open the solution as text. You should now find three project paths. Client will communicate with Server through streams. It does not need a project reference to Server, a copy of the metadata reader or a reference to Atlas. The client can work with an answer without knowing which C# type the server used to create it.</p>
+<p>Packages belong to individual projects. Give Client the <a href="https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.1">same Core SDK</a> for its client operations, Serilog for its own diagnostics and the console sink for their destination. Check the target after <code>add</code> before running each line.</p>
+<listing id="client-sdk" action="command" caption="Add the client’s only direct MCP package">dotnet add Client/Client.csproj package ModelContextProtocol.Core --version 2.4.1</listing>
+<listing id="client-log" action="command" caption="Add the logging library to Client">dotnet add Client/Client.csproj package Serilog --version 4.4.2</listing>
+<listing id="client-sink" action="command" caption="Add the console destination to Client">dotnet add Client/Client.csproj package Serilog.Sinks.Console --version 6.1.2</listing>
+<p>Inspect the three <code>PackageReference</code> entries in <code>Client/Client.csproj</code>. If restore fails, check the <a href="prerequisites.html#packages">approved feed</a> and the first error before continuing. Building the whole solution later will produce both programs even though neither project references the other.</p>
+
+<h2 id="launch">7.2 Decide which program owns each stream</h2>
+<p>Imagine the two consoles side by side. The server reads a request on its standard input and writes a reply on its standard output. Our client will own the other ends of those two pipes. A <em>pipe</em> carries bytes from one process to another. The client also listens to the server’s standard error. We want those messages to retain their origin when they appear alongside the client’s own diagnostics. We will reserve the client’s standard output for the answer we give our colleague.</p>
+<p>Open <strong>Client/Program.cs</strong>. Verify the project name because Server has a file with the same name. Replace just the generated client file with the following beginning. The final comment introduces the next edit.</p>
+<listing id="client-imports" action="replace" file="Client/Program.cs" lang="csharp" caption="Replace the greeting in Client/Program.cs with the diagnostic setup"><![CDATA[using ModelContextProtocol.Client;
+using Serilog;
+using Serilog.Events;
+
+using var log = new LoggerConfiguration()
+    .WriteTo.Console(standardErrorFromLevel: LogEventLevel.Verbose,
+        outputTemplate: "{Message:lj}{NewLine}")
+    .CreateLogger();
+
+// One executable and three separate arguments, all relative to this workspace.]]></listing>
+<p>The first import gives access to the SDK’s client types. You already used the <a href="first-server.html#log">console sink settings</a> on the server. Here they direct every emitted log event to the client’s standard error, leaving its standard output free. Append the server launch description.</p>
+<listing id="start" action="append" file="Client/Program.cs" lang="csharp" caption="Append the server command, arguments, directory and diagnostic handler"><![CDATA[var start = new StdioClientTransportOptions
+{
+    Command = "dotnet",
+    Arguments = ["Server/bin/Debug/net10.0/Server.dll", "--root", "fixtures"],
+    WorkingDirectory = Environment.CurrentDirectory,
+    StandardErrorLines = line => log.Information("Server | {Line}", line)
+};]]></listing>
+<p>Compare this <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/StdioClientTransportOptions.cs">transport configuration</a> with the launch in your test. The executable is <code>dotnet</code>. Each quoted element in the brackets is one argument. The SDK will pass the DLL path, the option and its value separately. There is no need to embed another pair of quotes inside an argument. <code>Environment.CurrentDirectory</code> captures the client’s working folder. Both the DLL path and the sample directory are relative to that workspace.</p>
+<p>The expression <code>line =&gt; …</code> supplies a small function for the transport to call later. Each time the transport reads a line from the child’s standard error, it passes that text as <code>line</code>. The function logs the text with the prefix <code>Server |</code>. The vertical stroke here is part of the text. A diagnostic such as <code>Server | Assembly Inspector PID 4720</code> identifies the child, while an unprefixed diagnostic will belong to the client.</p>
+<p>We have described a launch. We still need a connected client. Append these lines.</p>
+<listing id="connect" action="append" file="Client/Program.cs" lang="csharp" caption="Append the protocol choice and create the connected client"><![CDATA[var options = new McpClientOptions { ProtocolVersion = "2026-07-28" };
+var transport = new StdioClientTransport(start);
+await using var client = await McpClient.CreateAsync(transport, options);]]></listing>
+<p>The <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/McpClientOptions.cs">client options</a> select the revision we tested. The transport object knows how to start a local process. <code>CreateAsync</code> uses it to connect and, for this revision and SDK, probes with <code>server/discover</code>. Discovery was optional when we acted as the client. Here the SDK makes that choice. The <code>await</code> on the right waits for creation to finish. The <code>await using</code> on the left arranges asynchronous cleanup of the client and connection when we leave this scope, including on an early return.</p>
+
+<h2 id="listing">7.3 Find the tool before asking for a result</h2>
+<p>Append four statements. The first records the actual protocol version reported by the client. The rest answer a question you previously answered by reading a JSON array yourself. Does the server offer one tool with our expected public name?</p>
+<listing id="list" action="append" file="Client/Program.cs" lang="csharp" caption="Append the revision check and select the tool by name"><![CDATA[log.Information("Revision {Revision}", client.NegotiatedProtocolVersion);
+
+var tools = await client.ListToolsAsync();
+var search = tools.Single(tool => tool.Name == "search_api");
+log.Information("Tool {Name}", search.Name);]]></listing>
+<p><code>ListToolsAsync</code> obtains the catalog. <code>Single</code> tests the expression after the arrow for each candidate and expects exactly one match. It would reject both a missing tool and two matching entries. Additional tools with other names are fine. The comparison uses the public name <code>search_api</code>. None of this code calls the handler. See the <a href="https://github.com/modelcontextprotocol/csharp-sdk/tree/v2.4.1/src/ModelContextProtocol.Core/Client">client API at version 2.4.1</a>.</p>
+<p>This is our first runnable version. Save the edits and build in all three workspaces. Check for successful Debug builds of Server and Client before running the new command from each root.</p>
+<listing id="build-list" action="command" caption="Build the solution with the client that lists tools">dotnet build Inspector.slnx --disable-build-servers -m:1</listing>
+<listing id="list-client" action="client" caption="Start Client from each workspace without a search argument">dotnet Client/bin/Debug/net10.0/Client.dll</listing>
+<p>Wait for the prompt to return. You should see lines like these on standard error. The process number varies, and a line forwarded from the server can arrive at a different point. The client should exit with code 0 and write nothing on its standard output.</p>
+<listing id="list-output" caption="Example diagnostics from the first client">Server | Assembly Inspector PID 4720
+Revision 2026-07-28
+Tool search_api</listing>
+<p>A server PID tells us that the child reached the startup log. The version line tells us that client creation finished. The tool line tells us that the name comparison succeeded. Look for the absence of a start diagnostic and count. We have learned which tool to ask, while the actual declarations remain unknown to this client.</p>
+<p>If the PID never appears, check the workspace, the Debug DLL and <code>fixtures/Atlas.dll</code>. If a message reports an unsupported revision, compare the date with <a href="handwritten-requests.html#reply-1">discovery</a>. A failure in <code>Single</code> after connection calls for comparing the server’s registered name and the client’s spelling. Leave a policy block on launching the child to the <a href="managed-install.html#decision">managed workstation procedure</a>.</p>
+
+<h2 id="call">7.4 Give the tool its arguments and read the answer</h2>
+<p>The client can now check its own assumptions about the offered name. Next it must put the two application values under the right keys. We will give our colleague a short convention. With no arguments the client searches the sample for <code>ReadAsync</code>. A first argument replaces the fragment. A second replaces the logical path, which lets us test a refusal. These are arguments to Client. The three launch arguments passed to Server stay exactly as they were.</p>
+<p>Append this code immediately after the tool log in <code>Client/Program.cs</code>. Read the two conditional expressions first. Supply a default whenever the required element is missing.</p>
+<listing id="values" action="append" file="Client/Program.cs" lang="csharp" caption="Append the command-line choices and named tool arguments"><![CDATA[// These values become the two properties of the tool's arguments object.
+var fragment = args.Length == 0 ? "ReadAsync" : args[0];
+var path = args.Length < 2 ? "fixtures/Atlas.dll" : args[1];
+var values = new Dictionary<string, object?>
+{
+    ["path"] = path,
+    ["nameContains"] = fragment
+};]]></listing>
+<p>A <code>Dictionary</code> associates keys with values. The type before the comma makes the keys strings. The type <code>object?</code> allows values of different types or null. Our schema requires strings, so here both values are strings. Each expression in square brackets specifies a key. The <code>path</code> key gets the second argument or default, even though we wrote that key first. The names matter once the values are in an object. Compare the dictionary with <a href="handwritten-requests.html#read-3">the arguments object you supplied by hand</a>.</p>
+<p>Append the invocation. Before reaching for a collection we need to know whether the tool completed its work successfully.</p>
+<listing id="invoke" action="append" file="Client/Program.cs" lang="csharp" caption="Append the call, failure branch and a comment for the next edit"><![CDATA[var reply = await client.CallToolAsync(search.Name, values);
+if (reply.IsError == true)
+{
+    log.Error("Tool failed for {Path}", path);
+    return 1;
+}
+
+// Count the structured records once, even if a text rendering is also present.]]></listing>
+<p><code>CallToolAsync</code> takes the selected public name and the dictionary. The SDK supplies the method <code>tools/call</code>, request ID and metadata, and matches the reply. The C# value you receive here represents the tool result inside the reply. In our successful raw message the flag <code>isError</code> was absent. Only an explicit true value takes the failure branch. That branch writes a client diagnostic and returns status 1 before trying to count anything. Use the public example values here because this first diagnostic includes the supplied path.</p>
+<p>Append the successful branch. A tool that claims success but omits the structure promised by this server has left us without a count. A missing structure and an empty array deserve different treatment.</p>
+<listing id="rows" action="append" file="Client/Program.cs" lang="csharp" caption="Append the structured result check and print each signature"><![CDATA[var result = reply.StructuredContent ?? throw new InvalidDataException("Missing result");
+var rows = result.GetProperty("declarations");
+Console.WriteLine($"Matches: {rows.GetArrayLength()}");
+foreach (var row in rows.EnumerateArray())
+{
+    Console.WriteLine(row.GetProperty("signature").GetString());
+}
+return 0;]]></listing>
+<p>The <code>??</code> expression throws if the structured value is absent. For a present value the client reads the array and prints its length. <code>EnumerateArray</code> visits the elements in order. Each has a string-valued <code>signature</code>, which <code>GetString</code> decodes for the console. An empty array executes the loop zero times. Both successful paths return 0. This first version assumes the schema for a successful answer. A malformed result, failed launch or JSON-RPC error can still interrupt the client with an exception.</p>
+<details><summary>Compare the completed client after the two stages</summary>
+<listing id="compare-client" lang="csharp" join="client-imports start connect list values invoke rows" caption="Comparison only · Client/Program.cs" />
+</details>
+
+<h2 id="runs">7.5 Check the two counts and the refusal</h2>
+<p>Save the final edits and build each solution. Before running the program, predict how many times the text <code>Matches: 2</code> might appear on screen during one successful search.</p>
+<listing id="build-client" action="command" caption="Build after adding the tool call and result handling">dotnet build Inspector.slnx --disable-build-servers -m:1</listing>
+<listing id="run-found" action="client" caption="Use both defaults in each workspace">dotnet Client/bin/Debug/net10.0/Client.dll</listing>
+<p>Read the diagnostics and the answer separately. Here is an example of the client’s standard error, using an illustrative process number.</p>
+<listing id="found-log" caption="Client standard error · two processes contributed information">Server | Assembly Inspector PID 5236
+Revision 2026-07-28
+Tool search_api
+Server | Starting search_api
+Server | Matches: 2</listing>
+<p>Here is the client’s standard output. Compare the entire second signature, including the cancellation token, with the original search.</p>
+<listing id="found-output" caption="Client standard output · a count and two signatures"><![CDATA[Matches: 2
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)]]></listing>
+<p>The server logged a count which the client forwarded. The client separately counted the array it received. The two counts agree. We have one search and two declarations. Check for exit 0. Now change only the fragment. Predict both counts and the status.</p>
+<listing id="run-miss" action="client" caption="Search the same file for an absent name">dotnet Client/bin/Debug/net10.0/Client.dll NoSuchMember</listing>
+<p>Expect <code>Server | Matches: 0</code> in diagnostics and just <code>Matches: 0</code> on standard output. The exit code stays 0. Restore the original fragment and change only the tool’s path argument.</p>
+<listing id="run-refusal" action="client" caption="Ask for a path the server will refuse">dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync outside/Atlas.dll</listing>
+<p>Look for the server’s start, no server count, <code>Tool failed for outside/Atlas.dll</code> and exit 1. Standard output should be empty. This case has no count at all. The startup option still points at the trusted sample. If that option had changed, the process might have failed to start before handling the request.</p>
+<listing id="run-again" action="client" caption="Restore the defaults and verify both signatures again">dotnet Client/bin/Debug/net10.0/Client.dll</listing>
+<p>Compare the final two signatures and exit 0 with the first run. Each launch of Client started its own server. This recovery demonstrates repeatability with a fresh process. To establish recovery <em>inside</em> one server we needed <a href="handwritten-requests.html#changes">the previous chapter’s continuous exchange</a>.</p>
+
+<h2 id="debug">7.6 Follow one call across the process boundary</h2>
+<p>When the client reaches <code>await client.CallToolAsync</code>, could F11 take us straight into <code>SearchApi</code>? The handler lives in a different process. Its call stack, the chain of methods that led to the current statement, begins on the server side. To examine both sides we will stop the client before it sends the call and attach a debugger to the server it has already launched.</p>
+<p>Use Visual Studio 2026 with CmdLab and VS Code Editor with PwshLab. Do both exercises, one at a time. Start from the successful Debug build in <a href="#runs">section 7.5</a>. Save any existing launch configuration outside the workspace before making these temporary changes. Use your normal Windows account for both programs. If attachment is blocked, stop the session and follow the <a href="managed-install.html#decision">managed access procedure</a>. A run without the second debugger cannot establish what you saw in the handler.</p>
+<h3 id="debug-vs">Visual Studio with two processes</h3>
+<ol>
+<li>Open <code>CmdLab/Inspector.slnx</code>. In Solution Explorer right-click <strong>Client</strong> and choose <strong>Set as Startup Project</strong>. Select Debug in the configuration list. In File Explorer create <code>Client/Properties</code> if needed. Use <strong>File → New → File → Text File</strong> and save the profile below as <code>Client/Properties/launchSettings.json</code>. Substitute your absolute workspace path for the example. For an existing file use the <a href="first-server.html#vs-local">temporary profile procedure</a>.</li>
+</ol>
+<listing id="vs-profile" lang="json" caption="Temporary Visual Studio launch profile for Client">{
+  "profiles": {
+    "Client": {
+      "commandName": "Project",
+      "workingDirectory": "C:/Users/Ada/AssemblyLab/CmdLab",
+      "commandLineArgs": ""
+    }
+  }
+}</listing>
+<ol start="2">
+<li>Check that the start target beside the green arrow is <strong>Client</strong>. Reopen the solution if needed. In <code>Client/Program.cs</code> set breakpoints with F9 on the lines beginning <code>var tools =</code>, <code>var reply =</code> and <code>if (reply.IsError</code>. In <code>Server/SearchTools.cs</code> set breakpoints on <code>log.Information("Starting search_api")</code> and <code>return result;</code>. The latter two can remain unbound until the server is attached.</li>
+<li>Press F5 to start Client. At the first stop open <strong>Debug → Windows → Locals</strong> and expand <code>start</code>. Check the workspace and three arguments. In <strong>Debug → Windows → Watch → Watch 1</strong> add <code>System.Environment.ProcessId</code>. This is the client’s ID. Read the separate <code>Server | Assembly Inspector PID</code> line in the program’s console. Press F10 over the listing and inspect the tool name in <code>tools</code>. Continue with F5 to the call. Inspect <code>search.Name</code> and expand <code>values</code> to check both keys and values.</li>
+<li>Keep Client paused. Choose <strong>Debug → Attach to Process</strong>. Follow <a href="first-server.html#attach-vs">the local process selection</a>, matching the ID from the server line to <code>dotnet.exe</code> running <code>Server.dll</code>. Attach and check both entries in <strong>Debug → Windows → Processes</strong>. If a control is unavailable while paused, use a second Visual Studio instance via Start, open the same saved <code>Server/SearchTools.cs</code> with <strong>File → Open → File</strong>, set the two server breakpoints there and attach from that instance. Keep the first instance on the client.</li>
+<li>Continue the client with F5. At the handler’s first stop verify the process ID, <code>path</code> and <code>nameContains</code> in Watch and Locals. Use F10 to pass the log line, open the stream and step over the search. Check <code>declarations.Count</code>. At the return breakpoint expand <code>result.Declarations</code>. Continue the server. At the client’s <code>if</code> line, inspect <code>reply.IsError</code> and <code>reply.StructuredContent</code>. Follow the <a href="#inspect">comparison below</a>. F5 lets the client finish and release the child. If using separate instances, continue each in its own window.</li>
+<li>Check both process exits in the appropriate <strong>Output → Debug</strong> views. If a debug session remains open, stop just that practice session. Repeat with <code>commandLineArgs</code> set to <code>"NoSuchMember"</code>. Use the new server ID. Restore the empty string after the run. See Microsoft’s <a href="https://learn.microsoft.com/en-us/visualstudio/debugger/debug-multiple-processes">multiple-process debugging guide</a>.</li>
+</ol>
+<h3 id="debug-code">VS Code with a launch and an attachment</h3>
+<p>In the Editor choose <strong>File → Open Folder</strong> and open <code>PwshLab</code>. Verify the two built DLLs under their respective <code>bin/Debug/net10.0</code> directories. Following the <a href="first-server.html#code-local">VS Code launch procedure</a>, create or temporarily replace <code>.vscode/launch.json</code> in this workspace. Keep the expressions in braces as shown. The open folder supplies both the start of the DLL path and the working directory.</p>
+<listing id="code-profile" lang="json" caption="Temporary VS Code launch profile for Client">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Inspect Client",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/Client/bin/Debug/net10.0/Client.dll",
+      "cwd": "${workspaceFolder}",
+      "args": [],
+      "console": "internalConsole"
+    }
+  ]
+}</listing>
+<ol>
+<li>Save. In Explorer open <code>Client/Program.cs</code>. Press F9 on the lines beginning <code>var tools =</code>, <code>var reply =</code> and <code>if (reply.IsError</code>. Open <code>Server/SearchTools.cs</code> and set breakpoints on the start diagnostic and <code>return result;</code>. Open <strong>Run and Debug</strong> with Ctrl+Shift+D, select <strong>Inspect Client</strong> and press F5.</li>
+<li>At the first stop expand <code>start</code> in <strong>Variables → Locals</strong>. Check <code>WorkingDirectory</code> and the three arguments. Use <strong>Watch → +</strong> to add <code>System.Environment.ProcessId</code>. Record the client ID. Step over the list operation with F10. Inspect <code>tools</code> and continue to the call with F5. Locate the server ID in <strong>View → Debug Console</strong> on the line prefixed <code>Server |</code>. Compare <code>search.Name</code> and the contents of <code>values</code> with the question you want to send.</li>
+<li>Leave Client paused. Use Ctrl+Shift+P and <strong>Debug: Attach to a .NET 5+ or .NET Core process</strong> to select the server by the logged ID, as in <a href="first-server.html#attach-code">Chapter 5</a>. Check the sessions in <strong>Call Stack</strong>. In <a href="https://code.visualstudio.com/docs/debugtest/debugging#_multitarget-debugging">multi-target debugging</a> the active session determines which values you see and which program you control. Select the paused client frame and use Continue.</li>
+<li>When the server stops on the start diagnostic, check the selected frame in <code>SearchTools.cs</code>. Compare the process ID with the server ID. Inspect <code>path</code> and <code>nameContains</code>. Press F10 through the log call, stream opening and search. Check <code>declarations.Count</code>. At the return breakpoint expand <code>result.Declarations</code> and press F5. Select the paused client frame at the <code>if</code> statement. Inspect <code>reply.IsError</code> and <code>reply.StructuredContent</code>. Do the comparison below, then continue the client to completion.</li>
+<li>Use the session selector in Debug Console to locate the client’s output. Confirm that the sessions have ended. Disconnect any remaining attachment. Change the launch profile’s <code>args</code> to <code>["NoSuchMember"]</code>, repeat with the new PID, then restore <code>[]</code>.</li>
+</ol>
+<h3 id="inspect">What crossed the boundary?</h3>
+<p>In each editor, at the client’s <code>if</code> line expect <code>IsError</code> to be false or unset. Step over the condition and the successful assignment to <code>result</code>, then step over the assignment to <code>rows</code>. In Watch inspect <code>rows.GetArrayLength()</code>. For the positive case add <code>rows[1].GetProperty("signature").GetString()</code>. Compare it with the second signature in the server’s return object. In the changed case check for length zero and leave out the index expression. Continue to completion.</p>
+<p>The same name <code>result</code> referred to two different local variables. On the server you saw a C# record with a collection. On the client you inspected a JSON value with a <code>declarations</code> property. Matching values and different process IDs let you follow the information across the boundary. The original C# object never crossed it.</p>
+<p>If the server ID never appears while paused, continue to the call breakpoint and check the client console again. If it is still missing, end the session and verify the logging configuration and normal shell run before retrying. Never guess a PID. For a missed breakpoint check the active session, source copy and matching Debug symbols. After both runs in each editor clear the breakpoints, stop any remaining practice session and restore the original profiles or move the temporary files outside the workspace.</p>
+
+<h2 id="postman-web">7.7 Ask the same question in Postman Web</h2>
+<p>Our client knows where to start the child and which properties to read. Postman needs us to supply the launch information. A Web page has no reason to share the working directory of your Terminal tab. We will therefore use absolute paths for the launch and the usual logical path for the tool argument.</p>
+<p>Return to <a href="prerequisites.html#postman">section 1.8</a> for the official domain, authorized account, practice workspace, Windows Desktop Agent and CLI checks. Confirm the Desktop Agent on this computer is connected. Use only a permitted practice path and public sample data. The local process can still expose paths and results to the host. Keep work files and private details out of the request. If your organization disallows local execution from Web, leave this comparison pending. You can still examine the C# client separately.</p>
+<p><strong>What remains to verify.</strong> The following is a procedure to check against the <a href="https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/create">current Web interface</a>. The Web build, exact labels, accepted JSON field format and revision support have not been confirmed in a live session for this edition. Record the date, Desktop Agent version, accepted form, displayed revision if available and actual result. A successful CLI call below cannot verify Web.</p>
+<ol>
+<li>In the practice workspace open <strong>New → MCP</strong>. In the request tab select <strong>STDIO</strong>. Verify <strong>Desktop Agent</strong> in the Web status bar. Stop if only Cloud Agent is available. Locate the field for the server command or configuration.</li>
+<li>Check the paths using <a href="prerequisites.html#registration">section 1.10</a>. Use <code>CmdLab</code> for this browser comparison. Replace the example workspace prefix in both places. If the single field takes a command, enter the whole next line. Choose an approved workspace path without spaces if that field cannot preserve quoted arguments. The command starts Server directly. Starting Client here would launch another client on the far end of the connection.</li>
+</ol>
+<listing id="web-command" caption="Postman Web · one field that accepts a command with arguments">dotnet C:/Users/Ada/AssemblyLab/CmdLab/Server/bin/Debug/net10.0/Server.dll --root C:/Users/Ada/AssemblyLab/CmdLab/fixtures</listing>
+<p>If the field’s own example explicitly shows a process object with <code>command</code> and <code>args</code>, you can express the same launch as follows. Use this form alone in that field. JSON quotes separate the three arguments even if a path contains spaces. The forward slashes avoid backslash escapes.</p>
+<listing id="web-config" lang="json" caption="Postman Web · conditional form for a field expecting a process object">{
+  "command": "dotnet",
+  "args": [
+    "C:/Users/Ada/AssemblyLab/CmdLab/Server/bin/Debug/net10.0/Server.dll",
+    "--root",
+    "C:/Users/Ada/AssemblyLab/CmdLab/fixtures"
+  ]
+}</listing>
+<p>If the field explicitly shows <code>mcpServers</code> as the outer key, use <a href="prerequisites.html#named-template">the named form in section 1.10</a>. A field that accepts only command text needs the command alone. If the field differs, record the discrepancy and check the vendor instructions before launching. Never combine these forms or paste a JSON-RPC request into the launcher.</p>
+<ol start="3">
+<li>If a protocol version selector is available, choose <code>2026-07-28</code>. Review the executable and both paths. Choose <strong>Connect</strong> and wait for the connected indication. Check for <code>assembly-inspector</code> and inspect the reported version or messages where available. If no version is exposed, record it as unknown. If the host cannot use this revision, leave the comparison open. A reported version incompatibility occurs before we can judge the search.</li>
+<li>In the area listing server operations locate <strong>Tools</strong> and select <code>search_api</code>. Look for <code>path</code> and <code>nameContains</code>. Give the first field <code>fixtures/Atlas.dll</code> and the second <code>ReadAsync</code>. If the editor requests a JSON object of <em>arguments</em>, use the following object. It contains neither launch settings nor a request ID.</li>
+</ol>
+<listing id="web-arguments" lang="json" caption="The arguments object for the selected tool">{
+  "path": "fixtures/Atlas.dll",
+  "nameContains": "ReadAsync"
+}</listing>
+<ol start="5">
+<li>Use the selected tool’s invocation control, labeled <strong>Run</strong> or <strong>Send</strong> in interfaces offering those actions. Inspect the response area. Look for <code>structuredContent</code> inside the result and expand <code>declarations</code>. Compare the two signatures with <a href="#found-output">your C# output</a>. If only text is displayed, compare both signatures there and record that the structured property was not visible. A name in a tools list alone is insufficient.</li>
+<li>Keep the connection open. Change just the fragment to <code>NoSuchMember</code> and invoke again. Expect an empty array. Restore <code>ReadAsync</code>, change just the path to <code>outside/Atlas.dll</code> and invoke again. Look for a reported tool failure with the path rule, including <code>isError</code> where exposed. Restore <code>fixtures/Atlas.dll</code> and verify the two signatures once more. Record any reconnects before drawing a conclusion about the process lifetime.</li>
+<li>Disconnect. Discard the unsaved practice request. If you saved one, remove just that request following <a href="prerequisites.html#registration">the cleanup procedure</a>. If you are comparing two supported field formats, make a fresh connection for each and record the results separately.</li>
+</ol>
+
+<h2 id="postman-cli">7.8 Read what Postman CLI actually returns</h2>
+<p>We can now use a working directory again. Return to the three workspace roots in Windows Terminal. Use the <a href="prerequisites.html#postman-check">checked CLI</a> in every tab. For the npm distribution substitute <code>postman.cmd</code> for the leading <code>postman</code> in all five commands. Each command launches its own server. This exercise uses the local stdio target from <a href="prerequisites.html#postman-target">section 1.10</a> and needs no collection or API key. The following observations came from Postman CLI 1.97.2 against the built server.</p>
+<p>Read the line in parts. <code>mcp tools list</code> asks for the catalog. <code>--json</code> requests machine-readable output. <code>--protocol-version</code> selects our revision. <code>--allow-stdio</code> explicitly permits a local process for this command. Check what follows the separator <code>--</code>. Those words specify the server and its launch arguments. The relative DLL path and <code>fixtures</code> both begin in your workspace. This exercise uses <a href="https://www.npmjs.com/package/postman-cli/v/1.97.2">Postman CLI 1.97.2</a>.</p>
+<p>You may see a process ID, <code>Starting search_api</code> and a count alongside the JSON. Postman passes these server diagnostics through on standard error without the <code>Server |</code> label our C# client adds. The output examples show only the JSON from standard output. If you see <code>Matches: 2</code> above the object, how many records should you expect to find inside it?</p>
+<listing id="postman-0" action="postman" caption="List the registered tools from each workspace"><![CDATA[postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<p>Check for exit 0 and find <code>tools</code> at the top level. Compare the public name and two required strings with <a href="handwritten-requests.html#reply-2">the raw listing reply</a>. The CLI has selected data to show you. You cannot recover a JSON-RPC request ID by looking at this listing.</p>
+<details><summary>Compare the returned CLI catalog</summary>
+<listing id="postman-output-0" lang="json" caption="Postman CLI output · the advertised name and schemas"><![CDATA[{
+  "tools": [
+    {
+      "name": "search_api",
+      "description": "Find public declarations by name in a permitted assembly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "nameContains": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "nameContains"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "declarations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "declaringType": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "declaringType",
+                "name",
+                "signature"
+              ]
+            }
+          }
+        },
+        "required": [
+          "declarations"
+        ]
+      }
+    }
+  ]
+}]]></listing>
+</details>
+<p>Replace the list operation with <code>call search_api</code>. Each <code>--arg</code> gives a name and a value joined by an equals sign. Predict whether the result will contain the wrapper <code>result</code> you read on the wire.</p>
+<listing id="postman-1" action="postman" caption="Call search_api for the sample and original fragment"><![CDATA[postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<listing id="postman-output-1" lang="json" caption="Postman CLI output · original search"><![CDATA[{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "assembly-inspector",
+      "version": "1.0.0"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+    }
+  ],
+  "structuredContent": {
+    "declarations": [
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+      },
+      {
+        "declaringType": "Atlas.Reader",
+        "name": "ReadAsync",
+        "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      }
+    ]
+  }
+}]]></listing>
+<p>Expect status 0. Begin at <code>structuredContent.declarations</code> in this output. The CLI has already taken you inside the result. The strings in the two records agree with <a href="#found-output">the C# display</a>. The additional text block does not double the number of declarations. Compare the remaining cases with the C# runs. Check each status immediately, even when the screen contains JSON.</p>
+<listing id="postman-2" action="postman" caption="Change the name fragment only"><![CDATA[postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=NoSuchMember --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<p>Expect <code>structuredContent.declarations</code> to be <code>[]</code> and status 0. Restore the original fragment and ask for the forbidden path.</p>
+<listing id="postman-3" action="postman" caption="Request the path outside the sample"><![CDATA[postman mcp tools call search_api --arg path=outside/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<listing id="postman-output-3" lang="json" caption="Postman CLI output · refusal with status 1"><![CDATA[{
+  "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+      "name": "assembly-inspector",
+      "version": "1.0.0"
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+    }
+  ],
+  "isError": true
+}]]></listing>
+<p>The CLI returned status 1 and still provided a readable tool result. Look for <code>isError</code> and the path explanation. A launch failure might also produce a nonzero status. The result gives us the evidence to distinguish the two. Restore the original path.</p>
+<listing id="postman-4" action="postman" caption="Verify both original signatures in a fresh launch"><![CDATA[postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures]]></listing>
+<p>Expect both original declarations and status 0. If an option is unknown, check <a href="prerequisites.html#postman">the active CLI and its MCP help</a>. If the DLL cannot be found, compare the workspace, separator and individual arguments. Changing the tool path will not repair a failure to find the program.</p>
+
+<h2 id="recap">7.9 Separate an observation from its explanation</h2>
+<p>Suppose we change the public name in <a href="first-server.html#register">the server registration</a> to <code>find_api</code> and keep the C# method called <code>SearchApi</code>. Without editing your files, predict the first visible difference in each client. Which program would notice the change before trying to call the tool?</p>
+<details><summary>Trace the name through the clients</summary><p>The catalog would contain <code>find_api</code>. Our C# client still selects <code>search_api</code>, so <code>Single</code> would find no match before a call could leave the client. A refreshed Web list or CLI listing would show the changed name. A CLI command still asking for <code>search_api</code> would request an unregistered operation. None of these observations tells us whether <code>ReadAsync</code> disappeared from the assembly.</p></details>
+<p>Keep the completed Client project with the other two. You can compare the files with the <a href="index.html#check-7">end-of-chapter project</a>. You now have a client that starts the right program, selects a tool and turns the reply into a useful answer. For each host you exercised, record which claims you could check directly and which depended on a different observation.</p>
+<p>Our client trusts a considerable amount of what comes back. It checked the tool name and read two strings, but it never opened Atlas. What would it do with a perfectly formed reply describing an overload that never existed? In <a href="handwritten-replies.html">Chapter 8</a> you will supply that reply yourself.</p>
+</div>
