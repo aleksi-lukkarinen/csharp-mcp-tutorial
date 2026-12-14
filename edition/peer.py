@@ -12,10 +12,11 @@ META = {"io.modelcontextprotocol/protocolVersion":"2026-07-28",
         "io.modelcontextprotocol/clientCapabilities":{}}
 
 
-def check(argv, cwd):
+def check(argv, cwd, *, sdk=False):
     proc = subprocess.Popen(argv,cwd=cwd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     packets = queue.Queue(maxsize=256)
     diagnostic = bytearray()
+    exchange = []
 
     def protocol():
         try:
@@ -57,6 +58,7 @@ def check(argv, cwd):
                     "Unexpected response to "+method)
             value=packet["result"]
             require(value["resultType"]=="complete", "Incomplete operation")
+            exchange.append({"request": msg, "response": packet})
             return value
 
     def call(i,path,fragment):
@@ -88,7 +90,10 @@ def check(argv, cwd):
             item=packets.get_nowait()
             require(item is None or (isinstance(item,dict) and "method" in item and "id" not in item),
                     "Unexpected frame on shutdown")
+        if sdk:
+            verify_sdk(exchange, diagnostic.decode("utf-8").splitlines(), proc.pid)
         print("PASS · discovery, list, match, absence, refusal, recovery, EOF")
+        return exchange
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -97,3 +102,23 @@ def check(argv, cwd):
             thread.join(timeout=2)
         for stream in (proc.stdin,proc.stdout,proc.stderr):
             stream.close()
+
+
+def verify_sdk(exchange, logs, pid):
+    results = [pair["response"]["result"] for pair in exchange]
+    require("tools" in results[0]["capabilities"], "Tools capability missing")
+    tool, = results[1]["tools"]
+    fields = tool["inputSchema"]["properties"]
+    require(set(fields) == {"path", "nameContains"} and
+            all(field["type"] == "string" for field in fields.values()), "Wrong input schema")
+    require("declarations" in tool["outputSchema"]["required"], "Missing output contract")
+    for result in (results[2], results[3], results[5]):
+        text, = result["content"]
+        require(text["type"] == "text" and json.loads(text["text"]) == result["structuredContent"],
+                "Text and structured output disagree")
+    require("Only fixtures/Atlas.dll is permitted." in results[4]["content"][0]["text"],
+            "The failed call did not identify the path policy")
+    require(logs == [f"Assembly Inspector PID {pid}", "Starting search_api", "Matches: 2",
+                     "Starting search_api", "Matches: 0", "Starting search_api",
+                     "Starting search_api", "Matches: 2"], "Unexpected diagnostic sequence")
+    print("PASS · SDK schemas, equivalent payloads and stderr sequence")

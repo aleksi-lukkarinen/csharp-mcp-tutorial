@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from .assets import data, digest, read, require, write
+from .checkpoint import ARCHIVE, compare
 from .peer import check, EXPECTED
 from .verify import verify
 
@@ -26,7 +27,8 @@ def command(code, kind):
     require(all(re.fullmatch(r"[a-zA-Z0-9/.:-]+",t) and not t.startswith("/") and ".." not in t
                 for t in args) and "\n" not in code, "Unsupported command format")
     if kind=="command":
-        require(args[1] in ("new","build","sln","add","restore","--version"), "Unknown command")
+        require(args[1] in ("new","build","sln","add","restore","--version")
+                or args[1:] == ["test","--project","Tests/Tests.csproj"], "Unknown command")
     else:
         require(args[1]=="Server/bin/Debug/net10.0/Server.dll", "Launch the built reader program")
     return args
@@ -46,16 +48,26 @@ def windows_shells(git_bash):
     ]
 
 
-def compare_shells(shells, args, expected, base):
-    # The replay grammar has already limited each token to literal dotnet arguments.
-    for name, prefix, suffix in shells:
-        observed = subprocess.run([*prefix, " ".join(args) + suffix], cwd=base,
-                                  capture_output=True, encoding="utf-8", errors="replace", timeout=30)
-        require(observed.returncode == 0 and observed.stdout == "" and
-                observed.stderr.splitlines() == expected,
-                f"{name}: {args} exit={observed.returncode} stdout={observed.stdout!r} "
-                f"stderr={observed.stderr!r}")
-        print(f"{name} · {args[-1]} · {expected[0]} · exit 0")
+def execute(args, base, shell):
+    # Only use a shell after the small token grammar in command() has checked
+    # every token. File edits and the direct protocol probe never use a shell.
+    argv = args
+    if shell:
+        name, prefix, suffix = shell
+        line = " ".join(args)
+        if args[0] == "mkdir":
+            # A PowerShell cmdlet has no native process exit code.
+            suffix = "\nif (-not $?) { exit 1 }" if name == "PowerShell 7" else ""
+        argv = [*prefix, line + suffix]
+    env = os.environ.copy()
+    if args[1:2] == ["test"]:
+        env["DOTNET_CLI_UI_LANGUAGE"] = "en-US"
+    proc = subprocess.run(argv, cwd=base, capture_output=True, encoding="utf-8",
+                          errors="replace", timeout=300, env=env)
+    require(proc.returncode == 0,
+            f"Failed {args} with {proc.returncode}\n{proc.stdout}\n{proc.stderr}")
+    print(" ".join(args), "· exit", proc.returncode, flush=True)
+    return proc
 
 
 def check_dependencies(assets):
@@ -68,14 +80,29 @@ def check_dependencies(assets):
     print("Direct dependencies:", ", ".join(sorted(names)))
 
 
-def replay(site, doc, route, base, shells=()):
+def check_test_summary(stdout):
+    # Check that MTP actually discovered and executed the one test.
+    for label, count in (("total",1),("succeeded",1),("failed",0),("skipped",0)):
+        require(re.search(rf"(?m)^\s*{label}:\s*{count}\s*$", stdout),
+                "Expected one executed, passing MSTest in English MTP output")
+
+
+def replay(site, doc, route, base, shell=None):
     require(not any(base.iterdir()), "Reader folder must be empty")
     previous, pending = None, None
-    local_match=local_empty=served=False
+    local_match=local_empty=served=tested=False
     edits=0
-    for f in doc.xpath('//figure[@data-action!="read"]'):
+    comparisons = {"compare-local": "Server/Program.cs", "compare-handler": "Server/SearchTools.cs",
+                   "compare-access": "Server/SampleAccess.cs", "compare-server": "Server/Program.cs",
+                   "compare-test": "Tests/AccessTests.cs"}
+    for f in doc.xpath('//figure[@data-action]'):
         action=f.get("data-action")
         code=f.xpath("./pre/code")[0].text_content()
+        key=f.get("id")
+        if action=="read":
+            if key in comparisons:
+                require(read(base/comparisons[key]) == code+"\n", "Comparison drift: "+key)
+            continue
         dest=f.get("data-file")
         print(route, f.get("id"), action, dest, flush=True)
         require(not served, "Put the final serve check after the construction")
@@ -91,7 +118,7 @@ def replay(site, doc, route, base, shells=()):
             elif action=="helper":
                 require(dest=="Server/AssemblyMetadata.cs","Unexpected helper destination")
                 if route=="copy":
-                    write(target,code+"\n")
+                    write(target,code)
                 else:
                     shutil.copyfile(site/"AssemblyMetadata.cs",target)
                 require(digest(target)==digest(site/"AssemblyMetadata.cs"), "Copied source differs")
@@ -108,24 +135,33 @@ def replay(site, doc, route, base, shells=()):
                 edits+=1
         elif action=="mkdir":
             require(code.startswith("mkdir "), "Show the actual mkdir command")
-            path(base,code[6:]).mkdir()
+            folder = path(base, code[6:])
+            require(not folder.exists(), "Use a fresh folder")
+            if shell:
+                execute(["mkdir", code[6:]], base, shell)
+            else:
+                folder.mkdir()
+            require(folder.is_dir(), "Folder not created")
         elif action in ("command","run","serve"):
             args=command(code,action)
             if action=="serve":
                 require(local_match and local_empty,"Missing earlier observations")
-                # Test-only extra data after the student build. The refused file really exists.
+                require(tested, "Missing focused test")
+                # Place a real second copy for the refusal case, as in File Explorer.
                 (base/"outside").mkdir()
                 shutil.copyfile(site/"Atlas.dll",base/"outside/Atlas.dll")
                 check_dependencies(data(base/"Server/obj/project.assets.json"))
-                check(args,base)
+                require(digest(base/"outside/Atlas.dll")==digest(base/"fixtures/Atlas.dll"),
+                        "Outside copy differs from fixture")
+                check(args,base,sdk=True)
                 served=True
             else:
-                previous=subprocess.run(args,cwd=base,capture_output=True,encoding="utf-8",
-                                        errors="replace",timeout=300)
-                require(previous.returncode==0,
-                        f"Failed {code} with {previous.returncode}\n{previous.stdout}\n{previous.stderr}")
-                if action=="command" and args[1]=="build":
+                previous=execute(args,base,shell)
+                if action=="command" and args[1] in ("build","test"):
                     print(previous.stdout, previous.stderr, flush=True)
+                    if args[1]=="test":
+                        check_test_summary(previous.stdout)
+                        tested=True
                 if action=="run":
                     require(previous.stdout=="","Local example unexpectedly wrote to stdout")
                     lines=previous.stderr.splitlines()
@@ -135,7 +171,7 @@ def replay(site, doc, route, base, shells=()):
                     elif lines and lines[0]=="Matches: 2":
                         require(sorted(lines[1:])==EXPECTED, "Wrong local declarations")
                         local_match=True
-                    compare_shells(shells, args, lines, base)
+                    print("stdout empty · stderr", *lines, sep="\n")
         elif action in ("stdout","stderr"):
             require(previous and getattr(previous,action).rstrip("\n")==code,
                     "Printed output differs for "+f.get("id"))
@@ -144,17 +180,21 @@ def replay(site, doc, route, base, shells=()):
     require(pending is None and edits>=3 and local_match and local_empty, "Incomplete construction")
     require(served or data(site/"inventory.json")["mode"]=="proof","Stdio check is required")
     require(digest(base/"fixtures/Atlas.dll")==digest(site/"Atlas.dll"),"Fixture changed")
+    if (site/ARCHIVE).exists():
+        compare(base,site)
     return served
 
 
 def run(candidate, shells=()):
     site=candidate/"site"
     docs=verify(site,candidate/"reading-copy.zip")
-    for route in ("copy","download"):
-        with tempfile.TemporaryDirectory(prefix="MCP reader ") as folder:
-            served=replay(site,docs["first-server.html"],route,Path(folder),shells)
-        scope="real stdio server" if served else "ordinary C# search only"
-        print(f"PASS · {route} · {scope}")
+    for shell in shells or [None]:
+        label = shell[0] if shell else "direct"
+        for route in ("copy","download"):
+            with tempfile.TemporaryDirectory(prefix="MCP reader ") as folder:
+                served = replay(site, docs["first-server.html"], route, Path(folder), shell)
+            scope = "real stdio server" if served else "ordinary C# search only"
+            print(f"PASS · {label} · {route} · {scope}")
     return served
 
 
@@ -162,7 +202,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("candidate",type=Path)
     cli.add_argument("--windows-shells", action="store_true",
-                     help="Repeat the two local search cases through three native Windows shells")
+                     help="Replay the construction from scratch in each Windows shell")
     cli.add_argument("--git-bash", type=Path, help="Path to Git for Windows bin/bash.exe")
     options = cli.parse_args()
     require(not options.git_bash or options.windows_shells, "--git-bash needs --windows-shells")

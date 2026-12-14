@@ -7,6 +7,7 @@ import zipfile
 from lxml import html
 
 from .assets import ED, FILES, data, digest, read, require, consolidate
+from .checkpoint import ARCHIVE, bundle
 from .build import LABELS, anchor_names, page, select, shared
 
 
@@ -17,6 +18,10 @@ def verify(out, archive=None):
     units = select(m,mode)
     pages = {"index.html", *(page(c) for c in units)}
     expected = pages | set(FILES) | {"reader.js", "book.css", "SHA256SUMS.txt", "Atlas-NOTICE.txt"}
+    if mode == "review":
+        expected.add(ARCHIVE)
+        require((out/ARCHIVE).is_file() and not (out/ARCHIVE).is_symlink()
+                and (out/ARCHIVE).read_bytes() == bundle(out), "Checkpoint drift")
     actual = {f.name for f in out.iterdir()}
     require(actual == expected|{"inventory.json"}, "Missing or unexpected file in site")
     require(set(inventory["files"])==expected, "Incomplete inventory")
@@ -67,6 +72,8 @@ def verify(out, archive=None):
             targets=([page(units[i-1])] if i else [])+["index.html#contents"]+([page(units[i+1])] if i<4 else [])
         else:
             targets=["index.html#contents",*u["return_to"]]
+            labels = [a.text_content() for a in chapter.xpath("//footer/a")]
+            require(len(set(labels)) == len(labels), "Indistinguishable remedy links " + u["id"])
         require(chapter.xpath("//footer/a/@href")==targets, "Navigation mismatch "+u["id"])
     live = {n.get("id"):n.xpath("./a/@href")[0] for n in docs["index.html"].xpath('//*[@class="alias"]')}
     require(live==anchor_names(m,units),"Bookmark mapping changed")
@@ -76,7 +83,7 @@ def verify(out, archive=None):
         require(li.xpath(".//a/@href")==([page(units[i])] if i<5 else []),"Wrong course map link")
     doc=docs["first-server.html"]
     helper=doc.xpath('//figure[@data-action="helper"]//code')
-    require(len(helper)==1 and helper[0].text_content()+"\n"==read(out/"AssemblyMetadata.cs"),
+    require(len(helper)==1 and helper[0].text_content()==read(out/"AssemblyMetadata.cs"),
             "Copied helper differs from download")
     actions=doc.xpath("//figure/@data-action")
     require(actions.count("fixture")==1, "Missing or duplicate assembly data")

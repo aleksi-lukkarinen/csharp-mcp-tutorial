@@ -89,7 +89,7 @@ def main(candidate, exe, local_origin_only=False):
         # Observe what the button passes to the clipboard API; no OS clipboard access.
         tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
         tab.locator("#helper button").click()
-        require(tab.evaluate("window.copied")+"\n"==read(site/"AssemblyMetadata.cs"),"Wrong copy payload")
+        require(tab.evaluate("window.copied")==read(site/"AssemblyMetadata.cs"),"Wrong copy payload")
         tab.go_back()
         require(tab.url==root+"index.html","Back did not return to contents")
         tab.goto(root+"index.html#ch-1")

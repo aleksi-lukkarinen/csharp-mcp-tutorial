@@ -8,8 +8,9 @@ from lxml import html
 
 from .assets import ED, consolidate, data, slug
 from .build import OPENING, anchor_names, select
+from .checkpoint import zip_bytes
 from .peer import check, EXPECTED
-from .replay import path, command, check_dependencies
+from .replay import path, command, check_dependencies, check_test_summary
 from .review import GOALS, template, assess
 
 
@@ -50,6 +51,25 @@ class Contracts(unittest.TestCase):
     def test_command(self):
         with self.assertRaises(ValueError):
             command("dotnet build A.slnx && echo hi","command")
+
+    def test_test_command(self):
+        lesson = "dotnet test --project Tests/Tests.csproj"
+        self.assertEqual(command(lesson, "command"), lesson.split())
+        for unsafe in (lesson+" --settings unchecked", "dotnet test --project Other.csproj"):
+            with self.assertRaises(ValueError):
+                command(unsafe, "command")
+
+    def test_test_summary(self):
+        passed = "  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
+        check_test_summary(passed)
+        for incomplete in ("", passed.replace("1", "0"), passed.replace("skipped: 0", "skipped: 1")):
+            with self.assertRaises(ValueError):
+                check_test_summary(incomplete)
+
+    def test_repeatable_zip(self):
+        files = {"first": b"one", "second": b"two"}
+        self.assertEqual(zip_bytes(files), zip_bytes(dict(reversed(list(files.items())))))
+        self.assertNotEqual(zip_bytes(files), zip_bytes({**files, "first": b"changed"}))
 
     def test_legacy_topic(self):
         self.m["aliases"]["ch-1"]="prerequisites.html"

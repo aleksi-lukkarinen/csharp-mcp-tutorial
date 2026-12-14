@@ -110,9 +110,123 @@ Chapter and section,Exercise,Native Windows shell,Version,Folder or process,Inpu
 1 postman,Optional CLI identity,Command Prompt,pending,Tool Check/Cmd,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
 1 postman,Optional CLI identity,PowerShell 7,pending,Tool Check/Pwsh,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
 1 postman,Optional CLI identity,Git Bash,pending,Tool Check/Bash,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
+1 registration,Deferred Postman CLI suffix,Command Prompt,pending,AssemblyLab/CmdLab,--allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Target only. Do not execute alone. Check separately for each later command.,pending,pending,pending
+1 registration,Deferred Postman CLI suffix,PowerShell 7,pending,AssemblyLab/PwshLab,--allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Target only. Do not execute alone. Check separately for each later command.,pending,pending,pending
+1 registration,Deferred Postman CLI suffix,Git Bash,pending,AssemblyLab/BashLab,--allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Target only. Do not execute alone. Check separately for each later command.,pending,pending,pending
 1 registration,Deferred Claude settings,Command Prompt,pending,AssemblyLab/CmdLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
 1 registration,Deferred Claude settings,PowerShell 7,pending,AssemblyLab/PwshLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
 1 registration,Deferred Claude settings,Git Bash,pending,AssemblyLab/BashLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
 1 registration,Deferred Copilot settings,Command Prompt,pending,AssemblyLab/CmdLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
 1 registration,Deferred Copilot settings,PowerShell 7,pending,AssemblyLab/PwshLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
 1 registration,Deferred Copilot settings,Git Bash,pending,AssemblyLab/BashLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
+5 workspace,Enter own new folder,Command Prompt,pending,AssemblyLab/CmdLab,"cd /d ""C:\Users\Ada\AssemblyLab\CmdLab"" then cd",Own new workspace. Substitute parent path,pending,pending,pending
+5 workspace,Enter own new folder,PowerShell 7,pending,AssemblyLab/PwshLab,Set-Location -LiteralPath 'C:\Users\Ada\AssemblyLab\PwshLab' then Get-Location,Own new workspace. Substitute parent path,pending,pending,pending
+5 workspace,Enter own new folder,Git Bash,pending,AssemblyLab/BashLab,"cd ""/c/Users/Ada/AssemblyLab/BashLab"" then pwd",Own new workspace. Substitute parent path,pending,pending,pending
+5 workspace,version,Command Prompt,pending,AssemblyLab/CmdLab,dotnet --version,10.0.405,pending,pending,pending
+5 workspace,version,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet --version,10.0.405,pending,pending,pending
+5 workspace,version,Git Bash,pending,AssemblyLab/BashLab,dotnet --version,10.0.405,pending,pending,pending
+5 project,new-solution,Command Prompt,pending,AssemblyLab/CmdLab,dotnet new sln --name Inspector --format slnx,Successful command and printed artifact or observation,pending,pending,pending
+5 project,new-solution,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet new sln --name Inspector --format slnx,Successful command and printed artifact or observation,pending,pending,pending
+5 project,new-solution,Git Bash,pending,AssemblyLab/BashLab,dotnet new sln --name Inspector --format slnx,Successful command and printed artifact or observation,pending,pending,pending
+5 project,new-server,Command Prompt,pending,AssemblyLab/CmdLab,dotnet new console --name Server --output Server --framework net10.0 --no-restore,Successful command and printed artifact or observation,pending,pending,pending
+5 project,new-server,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet new console --name Server --output Server --framework net10.0 --no-restore,Successful command and printed artifact or observation,pending,pending,pending
+5 project,new-server,Git Bash,pending,AssemblyLab/BashLab,dotnet new console --name Server --output Server --framework net10.0 --no-restore,Successful command and printed artifact or observation,pending,pending,pending
+5 project,add-project,Command Prompt,pending,AssemblyLab/CmdLab,dotnet sln Inspector.slnx add Server/Server.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 project,add-project,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet sln Inspector.slnx add Server/Server.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 project,add-project,Git Bash,pending,AssemblyLab/BashLab,dotnet sln Inspector.slnx add Server/Server.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 inputs,fixture-dir,Command Prompt,pending,AssemblyLab/CmdLab,mkdir fixtures,Fresh fixtures folder,pending,pending,pending
+5 inputs,fixture-dir,PowerShell 7,pending,AssemblyLab/PwshLab,mkdir fixtures,Fresh fixtures folder,pending,pending,pending
+5 inputs,fixture-dir,Git Bash,pending,AssemblyLab/BashLab,mkdir fixtures,Fresh fixtures folder,pending,pending,pending
+5 inputs,fixture,Command Prompt,pending,AssemblyLab/CmdLab,certutil -hashfile fixtures\Atlas.dll SHA256,c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1,pending,pending,pending
+5 inputs,fixture,PowerShell 7,pending,AssemblyLab/PwshLab,Get-FileHash -Algorithm SHA256 -LiteralPath './fixtures/Atlas.dll',c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1,pending,pending,pending
+5 inputs,fixture,Git Bash,pending,AssemblyLab/BashLab,sha256sum ./fixtures/Atlas.dll,c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1,pending,pending,pending
+5 inputs,helper,Command Prompt,pending,AssemblyLab/CmdLab,certutil -hashfile Server\AssemblyMetadata.cs SHA256,cfeb11fa90bb6f9dc4f1385f71f6380888694a81a2710beb22bcbc9775dbe2b4,pending,pending,pending
+5 inputs,helper,PowerShell 7,pending,AssemblyLab/PwshLab,Get-FileHash -Algorithm SHA256 -LiteralPath './Server/AssemblyMetadata.cs',cfeb11fa90bb6f9dc4f1385f71f6380888694a81a2710beb22bcbc9775dbe2b4,pending,pending,pending
+5 inputs,helper,Git Bash,pending,AssemblyLab/BashLab,sha256sum ./Server/AssemblyMetadata.cs,cfeb11fa90bb6f9dc4f1385f71f6380888694a81a2710beb22bcbc9775dbe2b4,pending,pending,pending
+5 run,build-local,Command Prompt,pending,AssemblyLab/CmdLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 run,build-local,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 run,build-local,Git Bash,pending,AssemblyLab/BashLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 run,run-local,Command Prompt,pending,AssemblyLab/CmdLab,dotnet Server/bin/Debug/net10.0/Server.dll,"Empty stdout. Stderr Matches: 2 and both printed signatures, exit 0",pending,pending,pending
+5 run,run-local,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet Server/bin/Debug/net10.0/Server.dll,"Empty stdout. Stderr Matches: 2 and both printed signatures, exit 0",pending,pending,pending
+5 run,run-local,Git Bash,pending,AssemblyLab/BashLab,dotnet Server/bin/Debug/net10.0/Server.dll,"Empty stdout. Stderr Matches: 2 and both printed signatures, exit 0",pending,pending,pending
+5 run,run-empty,Command Prompt,pending,AssemblyLab/CmdLab,dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember,"Empty stdout. Stderr Matches: 0 only, exit 0",pending,pending,pending
+5 run,run-empty,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember,"Empty stdout. Stderr Matches: 0 only, exit 0",pending,pending,pending
+5 run,run-empty,Git Bash,pending,AssemblyLab/BashLab,dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember,"Empty stdout. Stderr Matches: 0 only, exit 0",pending,pending,pending
+5 dependencies,add-core,Command Prompt,pending,AssemblyLab/CmdLab,dotnet add Server/Server.csproj package ModelContextProtocol.Core --version 2.4.1,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-core,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet add Server/Server.csproj package ModelContextProtocol.Core --version 2.4.1,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-core,Git Bash,pending,AssemblyLab/BashLab,dotnet add Server/Server.csproj package ModelContextProtocol.Core --version 2.4.1,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-log,Command Prompt,pending,AssemblyLab/CmdLab,dotnet add Server/Server.csproj package Serilog --version 4.4.2,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-log,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet add Server/Server.csproj package Serilog --version 4.4.2,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-log,Git Bash,pending,AssemblyLab/BashLab,dotnet add Server/Server.csproj package Serilog --version 4.4.2,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-sink,Command Prompt,pending,AssemblyLab/CmdLab,dotnet add Server/Server.csproj package Serilog.Sinks.Console --version 6.1.2,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-sink,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet add Server/Server.csproj package Serilog.Sinks.Console --version 6.1.2,Successful command and printed artifact or observation,pending,pending,pending
+5 dependencies,add-sink,Git Bash,pending,AssemblyLab/BashLab,dotnet add Server/Server.csproj package Serilog.Sinks.Console --version 6.1.2,Successful command and printed artifact or observation,pending,pending,pending
+5 access,build-access,Command Prompt,pending,AssemblyLab/CmdLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 access,build-access,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 access,build-access,Git Bash,pending,AssemblyLab/BashLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 handler,build-handler,Command Prompt,pending,AssemblyLab/CmdLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 handler,build-handler,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 handler,build-handler,Git Bash,pending,AssemblyLab/BashLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 registration,build-server,Command Prompt,pending,AssemblyLab/CmdLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 registration,build-server,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 registration,build-server,Git Bash,pending,AssemblyLab/BashLab,dotnet build Inspector.slnx --disable-build-servers -m:1,Successful command and printed artifact or observation,pending,pending,pending
+5 test,tests-dir,Command Prompt,pending,AssemblyLab/CmdLab,mkdir Tests,Fresh fixtures folder,pending,pending,pending
+5 test,tests-dir,PowerShell 7,pending,AssemblyLab/PwshLab,mkdir Tests,Fresh fixtures folder,pending,pending,pending
+5 test,tests-dir,Git Bash,pending,AssemblyLab/BashLab,mkdir Tests,Fresh fixtures folder,pending,pending,pending
+5 test,add-tests,Command Prompt,pending,AssemblyLab/CmdLab,dotnet sln Inspector.slnx add Tests/Tests.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 test,add-tests,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet sln Inspector.slnx add Tests/Tests.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 test,add-tests,Git Bash,pending,AssemblyLab/BashLab,dotnet sln Inspector.slnx add Tests/Tests.csproj,Successful command and printed artifact or observation,pending,pending,pending
+5 test,test-command,Command Prompt,pending,AssemblyLab/CmdLab,dotnet test --project Tests/Tests.csproj,Passing test count as printed,pending,pending,pending
+5 test,test-command,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet test --project Tests/Tests.csproj,Passing test count as printed,pending,pending,pending
+5 test,test-command,Git Bash,pending,AssemblyLab/BashLab,dotnet test --project Tests/Tests.csproj,Passing test count as printed,pending,pending,pending
+5 recap,start-mcp,Command Prompt,pending,AssemblyLab/CmdLab,dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Client launch target only. See Inspector rows.,pending,pending,pending
+5 recap,start-mcp,PowerShell 7,pending,AssemblyLab/PwshLab,dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Client launch target only. See Inspector rows.,pending,pending,pending
+5 recap,start-mcp,Git Bash,pending,AssemblyLab/BashLab,dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Client launch target only. See Inspector rows.,pending,pending,pending
+5 Inspector,web,Command Prompt,pending,AssemblyLab/CmdLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Fresh process from each workspace; stop one before the next,pending,pending,pending
+5 Inspector,web,PowerShell 7,pending,AssemblyLab/PwshLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Fresh process from each workspace; stop one before the next,pending,pending,pending
+5 Inspector,web,Git Bash,pending,AssemblyLab/BashLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,Fresh process from each workspace; stop one before the next,pending,pending,pending
+5 Inspector,Client linked to tab,Command Prompt,pending,AssemblyLab/CmdLab,tools/list,"search_api, required path and nameContains",pending,pending,pending
+5 Inspector,Client linked to tab,PowerShell 7,pending,AssemblyLab/PwshLab,tools/list,"search_api, required path and nameContains",pending,pending,pending
+5 Inspector,Client linked to tab,Git Bash,pending,AssemblyLab/BashLab,tools/list,"search_api, required path and nameContains",pending,pending,pending
+5 Inspector,Client linked to tab,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll ReadAsync,Both Atlas.Reader overloads,pending,pending,pending
+5 Inspector,Client linked to tab,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll ReadAsync,Both Atlas.Reader overloads,pending,pending,pending
+5 Inspector,Client linked to tab,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll ReadAsync,Both Atlas.Reader overloads,pending,pending,pending
+5 Inspector,Client linked to tab,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll NoSuchMember,Empty declarations,pending,pending,pending
+5 Inspector,Client linked to tab,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll NoSuchMember,Empty declarations,pending,pending,pending
+5 Inspector,Client linked to tab,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll NoSuchMember,Empty declarations,pending,pending,pending
+5 Inspector,Client linked to tab,Command Prompt,pending,AssemblyLab/CmdLab,outside/Atlas.dll ReadAsync,Tool failure,pending,pending,pending
+5 Inspector,Client linked to tab,PowerShell 7,pending,AssemblyLab/PwshLab,outside/Atlas.dll ReadAsync,Tool failure,pending,pending,pending
+5 Inspector,Client linked to tab,Git Bash,pending,AssemblyLab/BashLab,outside/Atlas.dll ReadAsync,Tool failure,pending,pending,pending
+5 Inspector,Client linked to tab,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll ReadAsync (retry),Both overloads in same process,pending,pending,pending
+5 Inspector,Client linked to tab,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll ReadAsync (retry),Both overloads in same process,pending,pending,pending
+5 Inspector,Client linked to tab,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll ReadAsync (retry),Both overloads in same process,pending,pending,pending
+5 attach,Fresh Inspector child,Command Prompt,pending,AssemblyLab/CmdLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,New PID in Server Console. Attach Visual Studio to CmdLab and VS Code to PwshLab and BashLab one at a time,pending,pending,pending
+5 attach,Fresh Inspector child,PowerShell 7,pending,AssemblyLab/PwshLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,New PID in Server Console. Attach Visual Studio to CmdLab and VS Code to PwshLab and BashLab one at a time,pending,pending,pending
+5 attach,Fresh Inspector child,Git Bash,pending,AssemblyLab/BashLab,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures,New PID in Server Console. Attach Visual Studio to CmdLab and VS Code to PwshLab and BashLab one at a time,pending,pending,pending
+5 attach,Debugger in named editor,Command Prompt,pending,AssemblyLab/CmdLab,Replay tools/list,"Same PID, no handler stop or count",pending,pending,pending
+5 attach,Debugger in named editor,PowerShell 7,pending,AssemblyLab/PwshLab,Replay tools/list,"Same PID, no handler stop or count",pending,pending,pending
+5 attach,Debugger in named editor,Git Bash,pending,AssemblyLab/BashLab,Replay tools/list,"Same PID, no handler stop or count",pending,pending,pending
+5 attach,Debugger in named editor,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll ReadAsync,Both stops. Two overloads. Compare with Inspector.,pending,pending,pending
+5 attach,Debugger in named editor,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll ReadAsync,Both stops. Two overloads. Compare with Inspector.,pending,pending,pending
+5 attach,Debugger in named editor,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll ReadAsync,Both stops. Two overloads. Compare with Inspector.,pending,pending,pending
+5 attach,Debugger in named editor,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll NoSuchMember,Both stops. Zero declarations.,pending,pending,pending
+5 attach,Debugger in named editor,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll NoSuchMember,Both stops. Zero declarations.,pending,pending,pending
+5 attach,Debugger in named editor,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll NoSuchMember,Both stops. Zero declarations.,pending,pending,pending
+5 attach,Debugger in named editor,Command Prompt,pending,AssemblyLab/CmdLab,outside/Atlas.dll ReadAsync,"Only first stop, no count, tool error",pending,pending,pending
+5 attach,Debugger in named editor,PowerShell 7,pending,AssemblyLab/PwshLab,outside/Atlas.dll ReadAsync,"Only first stop, no count, tool error",pending,pending,pending
+5 attach,Debugger in named editor,Git Bash,pending,AssemblyLab/BashLab,outside/Atlas.dll ReadAsync,"Only first stop, no count, tool error",pending,pending,pending
+5 attach,Debugger in named editor,Command Prompt,pending,AssemblyLab/CmdLab,fixtures/Atlas.dll ReadAsync (retry),"Both stops, two overloads, same PID. Detach and disconnect.",pending,pending,pending
+5 attach,Debugger in named editor,PowerShell 7,pending,AssemblyLab/PwshLab,fixtures/Atlas.dll ReadAsync (retry),"Both stops, two overloads, same PID. Detach and disconnect.",pending,pending,pending
+5 attach,Debugger in named editor,Git Bash,pending,AssemblyLab/BashLab,fixtures/Atlas.dll ReadAsync (retry),"Both stops, two overloads, same PID. Detach and disconnect.",pending,pending,pending
+5 run,ReadAsync status,Command Prompt,pending,AssemblyLab/CmdLab,echo %ERRORLEVEL%,0 immediately after local run,pending,pending,pending
+5 run,ReadAsync status,PowerShell 7,pending,AssemblyLab/PwshLab,$LASTEXITCODE,0 immediately after local run,pending,pending,pending
+5 run,ReadAsync status,Git Bash,pending,AssemblyLab/BashLab,"echo ""$?""",0 immediately after local run,pending,pending,pending
+5 run,NoSuchMember status,Command Prompt,pending,AssemblyLab/CmdLab,echo %ERRORLEVEL%,0 immediately after local run,pending,pending,pending
+5 run,NoSuchMember status,PowerShell 7,pending,AssemblyLab/PwshLab,$LASTEXITCODE,0 immediately after local run,pending,pending,pending
+5 run,NoSuchMember status,Git Bash,pending,AssemblyLab/BashLab,"echo ""$?""",0 immediately after local run,pending,pending,pending
+sdk-selection,Remedy,Command Prompt,pending,AssemblyLab/CmdLab,dir global.json,Locate expected file. Repeat affected chapter commands.,pending,pending,pending
+sdk-selection,Remedy,PowerShell 7,pending,AssemblyLab/PwshLab,Get-Item ./global.json,Locate expected file. Repeat affected chapter commands.,pending,pending,pending
+sdk-selection,Remedy,Git Bash,pending,AssemblyLab/BashLab,ls -l ./global.json,Locate expected file. Repeat affected chapter commands.,pending,pending,pending
+missing-fixture,Remedy,Command Prompt,pending,AssemblyLab/CmdLab,dir fixtures\Atlas.dll,Locate expected file. Repeat affected chapter commands.,pending,pending,pending
+missing-fixture,Remedy,PowerShell 7,pending,AssemblyLab/PwshLab,Get-Item ./fixtures/Atlas.dll,Locate expected file. Repeat affected chapter commands.,pending,pending,pending
+missing-fixture,Remedy,Git Bash,pending,AssemblyLab/BashLab,ls -l ./fixtures/Atlas.dll,Locate expected file. Repeat affected chapter commands.,pending,pending,pending

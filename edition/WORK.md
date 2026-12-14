@@ -2,7 +2,7 @@
 
 ## What exists
 
-The files under edition/pages are partial author drafts. At the end of the included excerpt the reader can run an ordinary C# program, with no MCP server yet. Do not mark the excerpt as a finished chapter. Continue writing from these sources and keep reviewing the rendered edition. The explicit work request in START.md is limited to five complete chapters for human review.
+The five chapters in edition/pages grew from partial author drafts. The first excerpt stopped at an ordinary C# program. The review copy continues through the first SDK server, Inspector session, debugger exercises and focused test. Keep reviewing the rendered edition. The explicit work request in START.md is limited to five complete chapters for human review.
 
 The older pilot paths, commit IDs, captures and test projects remain intact. They are references for authors. The public plan in PLAN.md governs this edition. The original book and original test project cannot act as the reader’s workspace. This edition uses one ordered manifest, single-page sources and an independent output directory. It does not publish to any site.
 
@@ -41,13 +41,13 @@ python -m edition.mutations artifacts/proof-01
 python -m edition.replay artifacts/proof-01
 ~~~
 
-The code creates artifacts/proof-01/site/index.html and artifacts/proof-01/reading-copy.zip. Extract the ZIP and open index.html for offline reading. A proof is intentionally labeled on every page. The default tests exercise a simulated protocol peer, including failures. Only replay of a reader-built server can count as an SDK integration check.
+The code creates artifacts/proof-01/site/index.html and artifacts/proof-01/reading-copy.zip. Extract the ZIP and open index.html for offline reading. A proof is intentionally labeled on every page. The default tests exercise a simulated protocol peer, including failures. Once the practical chapter has been integrated, a proof can also replay its full construction. A proof still cannot pass the human-review gate. Only replay of a reader-built server can count as an SDK integration check.
 
 The author-side asset generator builds fixtures/Atlas in isolation with the pinned SDK and no package feeds. It generates one self-contained metadata file from the existing Inspection sources. If the sources change, inspect the consolidation, rebuild and test. No student builds or references Atlas. The fixture’s redistribution notice and SHA-256 values accompany the two files. The helper is included once as a listing in Chapter 5. The remaining original inspection sources are excluded.
 
 ## Verify the protocol examples and rendering
 
-Obtain the exact [official schema](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/schema/2026-07-28/schema.json) using Download raw file, or the GitHub connector, and save it outside edition/ as artifacts/schema.json. The optional schema check requires jsonschema 4.18 or newer within version 4. It checks the SHA-256 of that source. Do not bypass a hash difference. Check for an added BOM, an HTML download or a different revision. The script checks six Chapter 4 request and response pairs. It validates the unknown method only as a JSON-RPC envelope, then validates the specific error. It checks the other methods against their named schemas and compares the positive example with Atlas. It does not certify SDK conformance.
+Obtain the exact [official schema](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/schema/2026-07-28/schema.json) using Download raw file, or the GitHub connector, and save it outside edition/ as artifacts/schema.json. The optional schema check requires jsonschema 4.18 or newer within version 4. It checks the SHA-256 of that source. Do not bypass a hash difference. Check for an added BOM, an HTML download or a different revision. The script checks Chapter 3’s arithmetic, typed IDs and notification examples and six Chapter 4 request and response pairs. It validates the unknown method only as a JSON-RPC envelope, then validates the specific error. It checks the other methods against their named schemas and compares the positive example with Atlas. It does not certify SDK conformance.
 
 The browser check requires the Python playwright package and a Chromium executable. Prefer the installed, approved version. Pass its path with --chromium if auto-discovery finds the wrong executable. Log versions. The browser check uses a locally fulfilled origin and an offline file. Test the live target and any physical mobile device separately. Storage behavior when pages are opened using file URLs varies by browser. If a browser policy blocks file URLs, preserve that failure and add a run with `--local-origin-only`. That separate check supplies all page bytes locally, including for the JavaScript-disabled reading path. It leaves file navigation pending. The browser check also tests keyboard and blocked-storage behavior and generates an A4 print stream per page. For actual download clicks it serves the verified directory on a temporary loopback port and compares each filename and payload.
 
@@ -100,7 +100,9 @@ At the end of the construction sequence provide one serve action, such as the fo
 <listing action="serve" id="start-mcp" caption="Server command from the workspace">dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures</listing>
 ~~~
 
-The verifier sends six requests one at a time, keeping stdin open until each reply. It tests a real copy of Atlas outside the authorized directory, successful absence, recovery in the same child and clean shutdown. This tests the offered operation, not all aspects of filesystem security. Preserve later native platform tests. Require real SDK execution separately from any simulated peer. Record restored package names and the single directly referenced MCP SDK package from the reconstructed server.
+The only test command in the replay grammar is `dotnet test --project Tests/Tests.csproj`. Both routes require its successful exit before the serve step. The verifier sends six requests one at a time, keeping stdin open until each reply. It tests a real copy of Atlas outside the authorized directory, successful absence, recovery in the same child and clean shutdown. This tests the offered operation, not all aspects of filesystem security. Preserve later native platform tests. Require real SDK execution separately from any simulated peer. Record restored package names and the single directly referenced MCP SDK package from the reconstructed server.
+
+For comparison at the end of Chapter 5, the review build packages a fixed allowlist from `edition/checkpoints/atlas-stdio-v1` with the newly generated helper, fixture and redistribution terms. This reference was captured after running the proof’s printed edits. Each new checkpoint needs a separate ID. Compare the reconstructed source after execution, normalizing UTF-8 BOM and line endings on project files. The helper is an exact UTF-8 byte comparison including its final LF. Never copy a reference file into a replay. As a separate check, extract the comparison ZIP to another empty directory, build its solution and run its test and stdio cases. The review ZIP and its comparison archive have stable file ordering and timestamps.
 
 Mark each finished opening unit and remedy ready in manifest.json. Keep later chapters planned. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
 
@@ -110,9 +112,12 @@ python -m edition.verify artifacts/opening-01
 python -m edition.mutations artifacts/opening-01
 python -m edition.replay artifacts/opening-01
 python -m edition.schema artifacts/opening-01 artifacts/schema.json
+python -m edition.check_archive artifacts/opening-01 artifacts/schema.json --evidence artifacts/opening-01/messages
 python -m edition.browser artifacts/opening-01
 python -m edition.review artifacts/opening-01 artifacts/opening-01/editorial.json --template
 ~~~
+
+The optional check_archive command verifies the comparison download separately. It builds and tests the project, checks the missing-root error and validates live stdio traffic against the tagged schema and the tool’s own schemas. Its optional evidence directory must be new. Inspect the protocol pairs and package list before retaining them.
 
 Follow REVIEW.md for the independent review. An empty template must fail. After review, run the following command. It checks decisions and supporting quotations and repeats both execution routes.
 
@@ -141,4 +146,4 @@ From a Windows checkout run the following command after building the reading cop
     python -m edition.replay artifacts/sample --windows-shells
     python -m edition.replay artifacts/sample --windows-shells --git-bash "D:\Tools\Git\bin\bash.exe"
 
-This mode runs both local search commands printed in the lesson through cmd.exe, pwsh.exe and the Git for Windows Bash launcher. It compares stdout, stderr and process exit against the reconstructed application in both helper routes. The reader's interactive Windows Terminal tabs, the installation UI, typing protocol messages and later scripts need their own checks. The ordinary replay without this option is a portable application check.
+This mode builds one new workspace for every combination of helper route and native shell. It runs each printed construction command and both local searches through cmd.exe, pwsh.exe or the Git for Windows Bash launcher. It compares stdout, stderr and process exit with the chapter. File edits still come from the rendered listings. The final protocol probe starts the reconstructed DLL directly as a client would. The reader's interactive Windows Terminal tabs, the installation UI, typing protocol messages and later scripts need their own checks. The ordinary replay without this option is a portable application check.

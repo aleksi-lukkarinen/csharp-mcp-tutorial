@@ -4,7 +4,7 @@ import html
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import zipfile
+from .checkpoint import ARCHIVE, bundle, zip_bytes
 
 from lxml import etree
 from lxml import html as dom
@@ -92,13 +92,15 @@ def figure(item, c, n, out):
     require(action=="read" or c["id"]=="first-server", "Replay actions belong in Chapter 5")
     if action == "helper":
         require(not code, "Helper has exactly one source")
-        code = read(out/"AssemblyMetadata.cs").rstrip("\n")
+        code = read(out/"AssemblyMetadata.cs")
     require(code.strip(), "Missing text in "+key)
     language = item.get("lang", "text")
     if language == "json":
         json.loads(code)
     lex = get_lexer_by_name(language, stripnl=False, ensurenl=False)
-    printed = highlight(code, lex, fmt).removesuffix("\n")
+    printed = highlight(code, lex, fmt)
+    if action != "helper":
+        printed = printed.removesuffix("\n")
     file = item.get("file","")
     number = str(c.get("number") or c["id"])+"."+str(n)
     f = dom.fragment_fromstring(f'''<figure id="{key}" data-action="{action}" data-file="{h(file)}">
@@ -109,11 +111,16 @@ def figure(item, c, n, out):
     return f
 
 
-def chapter(c, m, units, out, mode):
+def source_body(c):
     src = read(ED/"pages"/page(c))
     require("<!DOCTYPE" not in src.upper(), "Do not include a document type")
     body = etree.fromstring(src.encode(), parser=etree.XMLParser(resolve_entities=False,no_network=True))
     require(body.tag=="div", "Use a div as the fragment root")
+    return body
+
+
+def chapter(c, m, units, out, mode):
+    body = source_body(c)
     for t in body.xpath(".//listing[@join]"):
         require(t.get("action","read")=="read" and not t.text, "Comparison listing must be read-only")
         sources=[]
@@ -147,7 +154,9 @@ def chapter(c, m, units, out, mode):
         for url in c["return_to"]:
             target=next(u for u in units if page(u)==url.split("#")[0])
             require("#" in url, "Return to a specific step")
-            navigation.append(link(url,"Resume · "+target["title"]))
+            heading = source_body(target).xpath(".//h2[@id=$section]", section=url.split("#")[1])
+            require(len(heading) == 1, "Return to a named section: " + url)
+            navigation.append(link(url, "Resume · " + "".join(heading[0].itertext())))
     text=etree.tostring(body, method="html",encoding="unicode")
     return wrap(c["title"], f'<article id="{c["id"]}"><p class="kicker">{label}</p><h1>{h(c["title"])}</h1>'
                 +local+text+"<footer>"+" ".join(navigation)+"</footer></article>",mode)
@@ -168,7 +177,7 @@ function followBookmark(){
 }
 addEventListener('hashchange',followBookmark); followBookmark();
 </script>"""
-    intro = ("These are draft passages. The practical sequence currently ends at a local C# search."
+    intro = ("These pages are a working proof for the authors."
              if mode=="proof" else "The first five chapters are available for editorial review.")
     downloads=' '.join(f'<a href="{name}" download>{name}</a>' for name in
                        (*FILES, "SHA256SUMS.txt","Atlas-NOTICE.txt"))
@@ -185,6 +194,13 @@ addEventListener('hashchange',followBookmark); followBookmark();
                +'<p>The checksums cover both files. Atlas is original course data. See the '
                 '<a href="Atlas-NOTICE.txt">redistribution terms</a> and optional '
                +link(provenance, "fixture source")+'.</p>')
+    if mode == "review":
+        content += (f'<h3 id="comparison">After completing Chapter 5</h3>'
+                    f'<p>For comparison or recovery, extract <a href="{ARCHIVE}" download>{ARCHIVE}</a> '
+                    'into a separate folder. Open its Inspector.slnx and compare the files with your work. '
+                    'The checkpoint contains the finished source, tests and public fixture. '
+                    'Build and test it from its own folder with the same commands as in Chapter 5. '
+                    'Keep your three practice folders intact.</p>')
     return wrap(TITLE,content,mode,script)
 
 
@@ -201,6 +217,8 @@ def render(out, m, mode):
     write(out/"index.html",index(m,units,mode))
     for name,value in shared().items():
         write(out/name,value)
+    if mode == "review":
+        (out/ARCHIVE).write_bytes(bundle(out))
     write(out/"inventory.json",json.dumps({"mode":mode,"files":{p.name:digest(p) for p in sorted(out.iterdir())
                                                                 if p.name!="inventory.json"}},indent=2)+"\n")
 
@@ -221,9 +239,7 @@ def build(name, mode):
         make(out)
         render(out,m,mode)
         verify(out)
-        with zipfile.ZipFile(work/"reading-copy.zip","w",zipfile.ZIP_DEFLATED) as z:
-            for file in sorted(out.iterdir()):
-                z.write(file,file.name)
+        (work/"reading-copy.zip").write_bytes(zip_bytes({p.name:p.read_bytes() for p in out.iterdir()}))
         work.rename(target)
     print(target/"reading-copy.zip")
 

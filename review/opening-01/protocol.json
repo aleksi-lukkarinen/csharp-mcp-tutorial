@@ -1,0 +1,297 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "tools": [
+          {
+            "name": "search_api",
+            "description": "Find public declarations by name in a permitted assembly.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "nameContains": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "nameContains"
+              ]
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "declarations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "declaringType": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "signature": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "declaringType",
+                      "name",
+                      "signature"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "declarations"
+              ]
+            }
+          }
+        ],
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        },
+        "name": "search_api",
+        "arguments": {
+          "path": "fixtures/Atlas.dll",
+          "nameContains": "ReadAsync"
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        },
+        "name": "search_api",
+        "arguments": {
+          "path": "fixtures/Atlas.dll",
+          "nameContains": "NoSuchMember"
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": []
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 4,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        },
+        "name": "search_api",
+        "arguments": {
+          "path": "outside/Atlas.dll",
+          "nameContains": "ReadAsync"
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+          }
+        ],
+        "isError": true,
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 5,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        },
+        "name": "search_api",
+        "arguments": {
+          "path": "fixtures/Atlas.dll",
+          "nameContains": "ReadAsync"
+        }
+      }
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        },
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 6,
+      "jsonrpc": "2.0"
+    }
+  }
+]

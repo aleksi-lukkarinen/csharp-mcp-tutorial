@@ -48,12 +48,12 @@
       "id": "first-server",
       "number": 5,
       "title": "Building, Calling and Debugging Your First MCP Server",
-      "summary": "Start in an empty folder and make the first observable search.",
+      "summary": "Build a local search, turn it into a callable tool, inspect both sides and test the file access decision.",
       "entry": "Workstation checks and the two theory chapters",
-      "goal": "Connect a local C# operation to an MCP tool.",
-      "tools": "Visual Studio, VS Code, .NET CLI and MCP Inspector",
-      "action": "Search Atlas, inspect the result at a breakpoint and repeat through the tool. Repeat the command-line work in three separate workspaces and compare the results.",
-      "status": "draft"
+      "goal": "Build and call a restricted stdio tool, trace its handler and distinguish absence from refusal.",
+      "tools": "Windows Terminal and all three shells, Visual Studio, VS Code Editor, .NET CLI, MCP Inspector and MSTest",
+      "action": "Search Atlas in each shell workspace, compare listing with invocation, inspect both debuggers and test refusal and recovery.",
+      "status": "ready"
     },
     {
       "id": "handwritten-requests",
@@ -302,9 +302,10 @@
       "id": "missing-fixture",
       "title": "The search cannot open Atlas.dll",
       "summary": "Check the file location and the working directory.",
-      "status": "draft",
+      "status": "ready",
       "return_to": [
-        "first-server.html#run"
+        "first-server.html#run",
+        "first-server.html#inspector"
       ]
     },
     {
@@ -326,7 +327,7 @@
     "ch-2-s1": "prerequisites.html#sdk",
     "ch-2-s4": "prerequisites.html#terminal",
     "ch-3": "first-server.html",
-    "ch-3-s1": "first-server.html#workspace",
+    "ch-3-s1": "first-server.html#project",
     "sdk-selection": "sdk-selection.html",
     "ch-4": "handwritten-requests.html",
     "ch-5": "first-client.html",
@@ -353,6 +354,11 @@
     "ch-2-s3": "prerequisites.html#inspector",
     "ch-2-s5": "prerequisites.html#postman",
     "ch-2-s6": "prerequisites.html#accounts",
-    "ch-2-s7": "prerequisites.html#recap"
+    "ch-2-s7": "prerequisites.html#recap",
+    "ch-1-listing-1": "introduction.html#overloads",
+    "ch-3-s2": "first-server.html#registration",
+    "ch-3-s3": "first-server.html#inspector",
+    "ch-3-s4": "first-server.html#attach",
+    "ch-3-s6": "first-server.html#recap"
   }
 }

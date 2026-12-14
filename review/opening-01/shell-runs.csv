@@ -1,0 +1,35 @@
+Chapter and section,Exercise,Host,Shell,Folder under artifacts,Helper route,Command,Observed,Exit status
+5 workspace,version,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet --version,10.0.405,0
+5 project,new-solution,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet new sln --name Inspector --format slnx,Created template,0
+5 project,new-server,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet new console --name Server --output Server --framework net10.0 --no-restore,Created template,0
+5 project,add-project,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet sln Inspector.slnx add Server/Server.csproj,Project in solution,0
+5 inputs,fixture-dir,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,mkdir fixtures,Folder created,0
+5 run,build-local,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 run,run-local,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet Server/bin/Debug/net10.0/Server.dll,"Empty stdout. Stderr Matches: 2 | System.Threading.Tasks.Task<System.String> ReadAsync(System.String path) | System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",0
+5 run,run-empty,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember,Empty stdout. Stderr Matches: 0,0
+5 dependencies,add-core,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet add Server/Server.csproj package ModelContextProtocol.Core --version 2.4.1,Reference present. Version checked in resolved libraries.,0
+5 dependencies,add-log,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet add Server/Server.csproj package Serilog --version 4.4.2,Reference present. Version checked in resolved libraries.,0
+5 dependencies,add-sink,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet add Server/Server.csproj package Serilog.Sinks.Console --version 6.1.2,Reference present. Version checked in resolved libraries.,0
+5 access,build-access,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 handler,build-handler,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 registration,build-server,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 test,tests-dir,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,mkdir Tests,Folder created,0
+5 test,add-tests,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet sln Inspector.slnx add Tests/Tests.csproj,Project in solution,0
+5 test,test-command,Debian 13 x64,GNU Bash 5.2.37,opening-04-extract reader copy-bash,copy,dotnet test --project Tests/Tests.csproj,1 passed. 0 failed or skipped,0
+5 workspace,version,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet --version,10.0.405,0
+5 project,new-solution,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet new sln --name Inspector --format slnx,Created template,0
+5 project,new-server,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet new console --name Server --output Server --framework net10.0 --no-restore,Created template,0
+5 project,add-project,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet sln Inspector.slnx add Server/Server.csproj,Project in solution,0
+5 inputs,fixture-dir,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,mkdir fixtures,Folder created,0
+5 run,build-local,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 run,run-local,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet Server/bin/Debug/net10.0/Server.dll,"Empty stdout. Stderr Matches: 2 | System.Threading.Tasks.Task<System.String> ReadAsync(System.String path) | System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",0
+5 run,run-empty,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember,Empty stdout. Stderr Matches: 0,0
+5 dependencies,add-core,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet add Server/Server.csproj package ModelContextProtocol.Core --version 2.4.1,Reference present. Version checked in resolved libraries.,0
+5 dependencies,add-log,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet add Server/Server.csproj package Serilog --version 4.4.2,Reference present. Version checked in resolved libraries.,0
+5 dependencies,add-sink,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet add Server/Server.csproj package Serilog.Sinks.Console --version 6.1.2,Reference present. Version checked in resolved libraries.,0
+5 access,build-access,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 handler,build-handler,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 registration,build-server,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet build Inspector.slnx --disable-build-servers -m:1,Zero warnings and errors,0
+5 test,tests-dir,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,mkdir Tests,Folder created,0
+5 test,add-tests,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet sln Inspector.slnx add Tests/Tests.csproj,Project in solution,0
+5 test,test-command,Debian 13 x64,PowerShell 7.7.1 Core,opening-04-extract reader download-pwsh,download,dotnet test --project Tests/Tests.csproj,1 passed. 0 failed or skipped,0
