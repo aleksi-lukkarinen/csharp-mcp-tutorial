@@ -1,0 +1,12 @@
+<div>
+<h2 id="symptom">A Windows Desktop App gives an unexpected instruction</h2>
+<p>On one Windows installation, Postman Desktop App 12.38.6 showed “you will need to install cmd.exe” on <strong>Connect</strong> for a local MCP request. Postman Web with Desktop Agent and the CLI worked there. This is a report about that build. It establishes neither a cause nor the behavior of another release. Command Prompt is part of Windows. Do not download a replacement or change execution policy.</p>
+<h2 id="repair">Separate the local agent from the full application</h2>
+<ol>
+<li>Record the affected product, exact build and symptom privately. Close the failed request. If the Windows interpreter itself is in doubt, use the <a href="prerequisites.html#terminal">three profile checks</a>. A working Command Prompt tab is evidence against an absent interpreter. It cannot tell you what the Desktop App tried to run.</li>
+<li>Start at <a href="https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/create">Postman’s official guide</a>. Open the Web application through the vendor link, verify the exact team domain, sign in and check the intended workspace. In the status bar select <strong>Desktop Agent</strong>. Cloud Agent cannot launch your Windows child process.</li>
+<li>If Desktop Agent is absent, use the <a href="prerequisites.html#postman">Desktop Agent setup</a>. For a disconnected installation start that agent from Windows Start, verify its tray icon on this computer and reload Web. Check approved browser permissions for local access. A connected indication is the readiness check. Keep the server command empty during preparation.</li>
+<li>Check the CLI independently using the <a href="prerequisites.html#postman-check">three version and help lines</a> in all three Terminal tabs. Look for the tools group and the local launch option. A missing executable requires the CLI setup, separate from the agent.</li>
+</ol>
+<p>If local access is still blocked, send your support team the product versions, stage and sanitized symptom. Keep workspace names, command histories, paths, account details and tokens private. Once you have a working sample, a successful search in Web or the CLI verifies that specific route. Neither result proves the Desktop App defect was corrected.</p>
+</div>

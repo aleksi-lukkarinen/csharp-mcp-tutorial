@@ -1,16 +1,41 @@
 <div>
-<p>When the developer in Chapter 2 asked which overloads an assembly declares, it was easy to understand the question from the conversation. Programs need a more explicit way of asking. They must agree on which operation to perform, how to supply its arguments and how to identify the reply. A short example will let us concentrate on those three problems before we return to assemblies.</p>
-<p>The following messages are for reading only. We will invent a small service with a <code>subtract</code> operation. The Assembly Inspector will never offer that operation. For now we want to understand the part of the conversation that many different services can share.</p>
+<p>A client asks for two searches. One will find two declarations and the other will find none. Suppose the shorter search finishes first. If the client simply hands the first reply to the first person who asked, it may tell someone that a method is missing even though the server found it. What information must travel with an answer to prevent that mistake?</p>
+<p>We can work this out without knowing anything about libraries. Imagine two programs, a client displaying figures on a worksheet and a service that can subtract one number from another. The client must tell the service which operation it wants, supply values and recognize the answer. We will examine each decision through messages written out in full. Read them on the page. These are invented operations for the worksheet. Assembly Inspector cannot accept them.</p>
 
-<h2 id="envelope">3.1 A value, a message and an operation</h2>
-<p>A number such as <code>9</code> is a value. By itself it doesn’t tell a program what to do. We can put it alongside other values and give some of them names. JSON, short for JavaScript Object Notation, supplies a way to write down this structure.</p>
+<h2 id="envelope">3.1 How do you put a value into a message?</h2>
+<p>A number such as <code>9</code> is a value. By itself it doesn’t tell a program what to do. We can put it alongside another value and give each one a name. JSON, short for JavaScript Object Notation, supplies a way to write down this structure. Despite its name, programs in many languages can read and write it. Look first at the punctuation, then read the words.</p>
 <listing id="pair" lang="json" caption="An object holding two named numbers">{
   "left": 9,
   "right": 4
 }</listing>
-<p>The braces enclose an <em>object</em>. It contains two members. Each member has a name enclosed in quotation marks, a colon and a value. The comma separates the members. The values in this object are numbers. If you wrote <code>"9"</code>, you would have a string containing a digit. You would need to know whether the operation accepts such a string.</p>
-<p>We still have no operation. Should we add the numbers, compare them or subtract one from the other? A <em>remote procedure call</em>, abbreviated RPC, asks a function in another component to do something. “Remote” can mean another program on the same laptop. JSON-RPC 2.0 defines how to represent a call and its reply using JSON. Here is a request that contains our earlier object.</p>
-<listing id="first-question" lang="json" caption="Request A">{
+<p>The braces enclose an <em>object</em>. It contains two members, often called <em>properties</em>. Each member has a name enclosed in double quotation marks, a colon and a value. The comma separates the members. The last member has no comma after it. Read the first member as “the value named left is nine.” The names let us find the values even if a writer puts <code>right</code> first. Give each member of an object a unique name so that receivers can agree about which value to use.</p>
+<p>The values in this object are numbers. If you saw <code>"9"</code>, you would have a <em>string</em>, a piece of text containing a single digit. The distinction matters when a receiver expects a number. The characters between the quotes in <code>"left"</code> also form a string. JSON always uses strings for property names. It lets us choose other kinds of values for those properties.</p>
+<p>If our worksheet had several rows we would need to keep them in order. Examine the square brackets in this next object. What is the value of <code>right</code> in the second row?</p>
+<listing id="worksheet" lang="json" caption="A worksheet containing an ordered collection of objects">{
+  "title": "Room sizes",
+  "rows": [
+    { "left": 9, "right": 4 },
+    { "left": 9, "right": 7 }
+  ],
+  "showUnits": true,
+  "note": null
+}</listing>
+<p>An <em>array</em> is an ordered sequence enclosed in square brackets. The value of <code>rows</code> is an array containing two objects, separated by the comma between the closing and opening braces. Follow the second pair of braces to find <code>right</code>. Its value is 7. Both rows can use the name <code>right</code> because they are separate objects. The order of the rows matters, even though the order of the members inside each row does not. An array with no elements is written <code>[]</code>. An object with no members is <code>{}</code>.</p>
+<p>Putting one structure inside another is called <em>nesting</em>. A useful reading habit is to start at a name, identify where its value begins and follow matching brackets to its end. At the outer level our worksheet has just four properties. None is called <code>left</code>. A search for that name at the outer level would miss both numbers.</p>
+<p>There are two more kinds of value here. The literal <code>true</code> is a Boolean value. Its alternative is <code>false</code>. The literal <code>null</code> is a value too. Our worksheet uses it to indicate that no note has been supplied. That meaning comes from our worksheet design. A receiver can distinguish the presence of <code>note</code> with a null value from a missing property, an empty string <code>""</code> or a number equal to zero.</p>
+<h3>When punctuation is part of the text</h3>
+<p>Imagine that a note includes quotation marks. To keep them inside a string, place a backslash before each embedded quotation mark. This is called <em>escaping</em>. A backslash in the value itself is written as two backslashes.</p>
+<listing id="escaping" lang="json" caption="A quotation and a Windows path represented as strings">{
+  "note": "The label says \"width\".",
+  "source": "C:\\Examples\\rooms.txt"
+}</listing>
+<p>The reader of this JSON recovers the sentence <code>The label says "width".</code> and the path <code>C:\Examples\rooms.txt</code>. Each pair of backslashes in the second string represents a single character. Similarly, <code>\n</code> inside a JSON string represents a line break in the value. The printed JSON still fits that entire string on one line. Keep this distinction in mind when we see a result that contains a second piece of JSON as text.</p>
+<p>Spaces and line breaks around the structural punctuation can help a person see the nesting. They leave the values unchanged. Spaces inside strings belong to the value. Our explanations stay outside the examples because standard JSON has no comment syntax. The syntax for these six kinds of value is defined in <a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a>.</p>
+
+<h2 id="operation">3.2 Which operation should the receiver perform?</h2>
+<p>Read the first object again. Should the service add the numbers, compare them or subtract one from the other? No amount of careful parsing can answer that question. <em>Parsing</em> is the work of recognizing the written structure and recovering its values. Both an addition service and a subtraction service could parse those values correctly.</p>
+<p>A <em>remote procedure call</em>, abbreviated RPC, asks a function in another component to do something. “Remote” can mean another program on the same laptop. JSON-RPC 2.0 defines how to represent the request and its response using JSON. Imagine that the worksheet service and the client have agreed that an operation named <code>subtract</code> computes <code>left</code> minus <code>right</code> and accepts two named numbers. The client puts our first object inside a larger one.</p>
+<listing id="first-question" lang="json" caption="Request A · client to worksheet service">{
   "jsonrpc": "2.0",
   "id": "a",
   "method": "subtract",
@@ -19,37 +44,67 @@
     "right": 4
   }
 }</listing>
-<p>Read it from the outside in. <code>jsonrpc</code> identifies the message format. <code>method</code> selects an operation on the receiving side. <code>params</code> contains the input to that operation. These parameters are named. JSON-RPC also allows positional parameters written in an array, such as <code>[9, 4]</code>, when that is the agreement for the operation. For our named operation we define the calculation to be left minus right.</p>
-<p>That leaves <code>id</code>. You could remove the ID and still calculate 9 minus 4. To see the job the ID does, let us leave the first request outstanding and send a second one.</p>
+<p>Read from the outside in. <code>jsonrpc</code> has the string value <code>"2.0"</code>. The value identifies the message format. <code>method</code> names an operation on the receiving side. <code>params</code> holds the input to that operation. We can follow <code>params</code> and then <code>left</code> to find 9. In prose we will abbreviate that route as <code>params.left</code>. There is no property with a dot in its name in this request.</p>
+<p>The parameters are named. General JSON-RPC also permits positional parameters in an array, such as <code>[9, 4]</code>, when that is the agreement for the operation. In a positional arrangement we need to know which number comes first. If we reversed them, four minus nine would give negative five. With named inputs we can put the <code>right</code> property on the page first without exchanging its job with <code>left</code>. When an operation takes no inputs, the general protocol allows the client to omit <code>params</code>. A particular protocol built on JSON-RPC can impose stronger rules.</p>
+<p>That leaves <code>id</code>. The client has chosen the string <code>"a"</code> to identify this request. We could calculate nine minus four without knowing that letter. Its importance becomes clear as soon as the client has a second row to calculate.</p>
 
-<h2 id="matching">3.2 Which question did this reply answer?</h2>
-<listing id="second-question" lang="json" caption="Request B uses a different ID">{
+<h2 id="matching">3.3 Which question did this reply answer?</h2>
+<p>Suppose the client keeps a small record of the unfinished work. It associates <code>"a"</code> with the first row and sends another request without waiting. We call a request whose response has yet to arrive <em>outstanding</em>.</p>
+<listing id="second-question" lang="json" caption="Request B · same operation for the second row">{
   "jsonrpc": "2.0",
   "id": "b",
   "method": "subtract",
   "params": { "left": 9, "right": 7 }
 }</listing>
-<p>Suppose the service finishes B first. Predict what arrives while A is still outstanding. Pay attention to what the response leaves out.</p>
-<listing id="second-answer" lang="json" caption="First reply to arrive">{"jsonrpc":"2.0","id":"b","result":2}</listing>
-<listing id="first-answer" lang="json" caption="Second reply to arrive">{"jsonrpc":"2.0","id":"a","result":5}</listing>
-<p>Neither reply repeats the operation or the inputs. The client matches <code>"b"</code> to the question involving 9 and 7. It can then give the result to the part of the client that is waiting for B. A is still outstanding until the response carrying <code>"a"</code> arrives.</p>
-<p>What if both calculations happened to produce 5? Comparing the numbers would tell us nothing about which call had finished. The IDs still work. This idea is called <em>correlation</em>. It is useful when one program has several questions in progress at once.</p>
+<p>There are now two entries in the client’s record. Suppose the service finishes B first. Predict what it must send back so that the client can update the second row. Then look for the information the response leaves out.</p>
+<listing id="second-answer" lang="json" caption="First reply to arrive · service to client">{"jsonrpc":"2.0","id":"b","result":2}</listing>
+<p>The outer object identifies JSON-RPC 2.0 again. The <code>result</code> is a number. The service has copied the request’s identifier, including its type. The client looks up <code>"b"</code>, puts 2 into the second row and removes that entry from the unfinished work. A is still outstanding. The service can now finish the first calculation.</p>
+<listing id="first-answer" lang="json" caption="Second reply to arrive · service to client">{"jsonrpc":"2.0","id":"a","result":5}</listing>
+<p>Neither reply repeats the operation or the inputs. The client can assign 5 to row one because it retained the association with <code>"a"</code>. Matching a reply to the request that prompted it is called <em>correlation</em>. This example consists of independent messages. Nothing here depends on grouping them into one transmission.</p>
+<p>What if both calculations produced 5? Comparing the answers would not identify which call was complete. Even with different results a client should not have to perform the work again to decide where the answer belongs. Give outstanding requests distinct identifiers. If a reply carries an unknown ID, keep it separate and investigate. Assigning it to the oldest pending request could quietly corrupt the worksheet.</p>
+<p>Strings and numbers can both serve as IDs in JSON-RPC. In our examples we use strings or whole numbers. The string <code>"2"</code> and the number <code>2</code> are different IDs. General JSON-RPC discourages null as a request ID because an error can use null when the original ID could not be determined. MCP makes its own choice of a string or integer for a request.</p>
 
-<h2 id="failure">3.3 An error can be a valid response</h2>
-<p>Suppose the client now misspells the operation. The JSON is still well formed. The service understands enough of the request to identify which call failed.</p>
-<listing id="typo" lang="json" caption="An operation the service does not offer">{"jsonrpc":"2.0","id":"c","method":"subract","params":{"left":9,"right":4}}</listing>
+<h2 id="failure">3.4 An error can be a valid response</h2>
+<p>Suppose the client misspells the operation. Read the request slowly enough to find the difference before examining the reply. Which of the service’s jobs can it still complete?</p>
+<listing id="typo" lang="json" caption="Request C · a well-formed request for an unknown method">{"jsonrpc":"2.0","id":"c","method":"subract","params":{"left":9,"right":4}}</listing>
 <listing id="method-error" lang="json" caption="Error response for C">{
   "jsonrpc": "2.0",
   "id": "c",
   "error": { "code": -32601, "message": "Method not found" }
 }</listing>
-<p>The service has returned an <code>error</code> object in place of <code>result</code>. The code identifies a category of failure. The message explains it to a person. The ID still tells the caller which request needs attention. If the correct calculation had produced zero, the response would have had <code>"result": 0</code>. Zero and failure mean different things.</p>
+<p>The JSON parses. The receiver can also recognize a request and read its ID. Then it looks up <code>subract</code> and cannot find that spelling. The <code>error</code> object takes the place of <code>result</code>. Its integer <code>code</code> identifies the error category and <code>message</code> gives a short explanation. An optional <code>data</code> value can provide more information. A response contains either <code>result</code> or <code>error</code>. The service must not supply both.</p>
+<p>The client can now finish waiting for C and show an error for that row. A sensible correction is to put the missing letter back. Changing either number would leave the method lookup unchanged. Consider a fresh request with the correct operation applied to equal numbers.</p>
+<listing id="zero-question" lang="json" caption="Request D · equal operands">{"jsonrpc":"2.0","id":"d","method":"subtract","params":{"left":4,"right":4}}</listing>
+<listing id="zero-answer" lang="json" caption="D succeeds">{"jsonrpc":"2.0","id":"d","result":0}</listing>
+<p>The member <code>result</code> is present and the answer is zero. A test that treated every zero as a failed operation would discard a correct answer. Soon the value in <code>result</code> will be an object. We will have to look inside that object for the outcome of an application operation, even when the exchange itself succeeded.</p>
+<h3>Locate the first failed decision</h3>
+<p>Some errors occur earlier than method lookup. A damaged document that ends halfway through a quoted string cannot be parsed. A valid JSON object can still be an invalid request. For example, the worksheet object in section 3.1 has no JSON-RPC version or method. A receiver might also recognize the method but reject its parameters. The standard <a href="https://www.jsonrpc.org/specification#error_object">JSON-RPC error categories</a> distinguish these possibilities.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Code</th><th>First question to investigate</th></tr></thead><tbody>
+<tr><td><code>-32700</code> Parse error</td><td>Did the receiver get a complete, valid JSON value?</td></tr>
+<tr><td><code>-32600</code> Invalid Request</td><td>Does that value have the required request structure?</td></tr>
+<tr><td><code>-32601</code> Method not found</td><td>Does the service offer that exact operation?</td></tr>
+<tr><td><code>-32602</code> Invalid params</td><td>Are the names, types and values acceptable to the operation?</td></tr>
+</tbody></table></div>
+<p>Predict the most useful place to look if a client sends <code>"9"</code> for <code>left</code> to our strict numeric service. A JSON parser can recover a perfectly good string. A check against the method’s requirements can reject its type. This is why a successful parse is only one part of understanding a message.</p>
 
-<h2 id="notification">3.4 When no reply is due</h2>
-<p>There is one more form to recognize. Imagine our service also accepts a message telling it which display units the user prefers.</p>
-<listing id="one-way" lang="json" caption="An invented notification">{"jsonrpc":"2.0","method":"displayUnitsChanged","params":{"unit":"mm"}}</listing>
-<p>There is no <code>id</code> member. JSON-RPC calls this a <em>notification</em>. The receiver must not reply. Waiting for a result here would make a working program look stuck. Silence alone also cannot establish that the receiver acted on the message.</p>
-<p>These forms and the standard error codes are defined in the <a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0 specification</a>. JSON-RPC leaves the catalog of operations and the means of carrying messages to the system using it. In particular, the invented names in this chapter have no special meaning to an MCP server.</p>
-<h2 id="recap">What comes next</h2>
-<p>You can now recognize a question, a reply and a one-way notification. You can also match a result or error to the question that produced it. The next chapter returns to the developer’s assembly question. We will see how MCP uses these message forms to ask which operations a server offers and to choose one of them.</p>
+<h2 id="notification">3.5 When no reply is due</h2>
+<p>Imagine the worksheet also lets the service know which display units the user prefers. The sender is willing to continue without acknowledgment. Find the missing property in this message.</p>
+<listing id="one-way" lang="json" caption="An invented notification from the worksheet">{"jsonrpc":"2.0","method":"displayUnitsChanged","params":{"unit":"mm"}}</listing>
+<p>There is no <code>id</code> member. JSON-RPC calls this a <em>notification</em>. The receiver must not reply, even if it cannot carry out the operation. A property whose value is null would still be a property. Simply omitting the ID from our earlier subtraction request would change its meaning too. A client expecting an answer to that modified message could wait forever.</p>
+<p>Silence alone also cannot establish that the receiver acted on the message. If the worksheet must learn whether the service accepts millimetres, its designer needs an operation that returns that information and a request with an ID. The <a href="https://www.jsonrpc.org/specification#notification">notification rule</a> defines the reply obligation. It does not decide which operations an application should offer.</p>
+
+<h2 id="transfer">3.6 Read a conversation you have not seen before</h2>
+<p>Here are three separate messages from the worksheet, followed by two responses. Before reading the explanation, decide which row gets a value, which needs attention and whether the client should wait for another response. Notice both the spelling and the quotation marks.</p>
+<listing id="transfer-first" lang="json" caption="Client · the width row">{"jsonrpc":"2.0","id":8,"method":"subtract","params":{"left":12,"right":3}}</listing>
+<listing id="transfer-notice" lang="json" caption="Client · display setting">{"jsonrpc":"2.0","method":"displayUnitsChanged","params":{"unit":"cm"}}</listing>
+<listing id="transfer-next" lang="json" caption="Client · the height row">{"jsonrpc":"2.0","id":"8","method":"subtract","params":{"left":"12","right":3}}</listing>
+<listing id="transfer-error" lang="json" caption="Service · first response">{"jsonrpc":"2.0","id":"8","error":{"code":-32602,"message":"Expected numeric operands"}}</listing>
+<listing id="transfer-answer" lang="json" caption="Service · second response">{"jsonrpc":"2.0","id":8,"result":9}</listing>
+<details><summary>Trace the responses and propose a correction</summary><p>The first response has the string identifier <code>"8"</code>. It belongs to the height row, whose left operand is text. The width row has the number <code>8</code> as ID and gets the result 9. No reply is due for the display setting. Both outstanding requests are accounted for. To retry the height calculation, supply the number 12 and a fresh ID. In a real client it is easier to choose a single ID type consistently. That avoids this deliberate reading trap.</p></details>
+<p>One more change. Suppose only the response with the number 8 arrives. Can the client mark both rows successful because the numbers looked alike? What if it receives the width reply twice?</p>
+<details><summary>Explain what is still outstanding</summary><p>Only width has a matching reply. A duplicate for a completed ID supplies no evidence about height. The client still needs the response with the string ID or a separate reason to stop waiting, such as a timeout. The absence of that response does not diagnose the service or establish a calculation result.</p></details>
+
+<h2 id="recap">What remains for MCP to define?</h2>
+<p>JSON gives us values. <a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0</a> gives those values jobs in requests, responses and notifications. Neither tells a new client that <code>subtract</code> exists, whether <code>left</code> can be text or how to tell where one message ends in a stream of bytes. We supplied the agreement about the worksheet ourselves.</p>
+<p>MCP keeps the familiar method, parameters, ID and result-or-error structure. It narrows the allowed forms, attaches information to individual requests and defines operations for learning what a server offers. It also specifies ways to carry the messages. We can now return to Atlas and ask how a client that has never read our C# source could construct a valid search.</p>
 </div>

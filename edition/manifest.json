@@ -4,12 +4,12 @@
       "id": "prerequisites",
       "number": 1,
       "title": "Prerequisites",
-      "summary": "Prepare Windows Terminal, its three course shells and the development tools.",
+      "summary": "Check the active Windows tools, prepare both editors and distinguish local readiness from account access.",
       "entry": "Access to a Windows workstation",
       "goal": "Recognize a working installation and choose an update, repair or installation path.",
-      "tools": "Windows Terminal, Command Prompt, PowerShell 7, Git Bash, editors, package managers and local clients",
+      "tools": "Windows Terminal, Command Prompt, PowerShell 7, Git Bash, .NET, both editors, Inspector and optional hosts",
       "action": "Check existing installations, update or install as needed, and demonstrate SDK discovery in all three Terminal tabs.",
-      "status": "draft"
+      "status": "ready"
     },
     {
       "id": "introduction",
@@ -17,10 +17,10 @@
       "title": "Introduction",
       "summary": "Follow a developer’s question from a coding assistant to a particular assembly.",
       "entry": "No protocol knowledge",
-      "goal": "Identify the participants and the evidence needed to answer a question about a library.",
+      "goal": "Trace a proposed call to its evidence and identify which conclusions need another check.",
       "tools": "A narrated example and the course map",
-      "action": "Distinguish a proposed method call from a declaration found in a DLL.",
-      "status": "draft"
+      "action": "Compare the signatures, then change the declaring type on one result and account for two empty screens.",
+      "status": "ready"
     },
     {
       "id": "json-rpc",
@@ -30,8 +30,8 @@
       "entry": "The question and participants from Chapter 2",
       "goal": "Use an identifier to match a request to its result or error.",
       "tools": "Annotated, read-only JSON examples",
-      "action": "Explain a pair of replies received in a different order from their requests.",
-      "status": "draft"
+      "action": "Match out-of-order replies, diagnose a wrong value type and decide which messages still need a response.",
+      "status": "ready"
     },
     {
       "id": "mcp",
@@ -41,8 +41,8 @@
       "entry": "The message forms from Chapter 3",
       "goal": "Identify the source of each name, argument, capability and result.",
       "tools": "Annotated, read-only messages",
-      "action": "Trace a tool description and a call without running a program.",
-      "status": "draft"
+      "action": "Trace discovery, listing and a call. Distinguish two matches, successful absence, refusal and an unknown method.",
+      "status": "ready"
     },
     {
       "id": "first-server",
@@ -292,7 +292,7 @@
       "id": "sdk-selection",
       "title": "The required .NET SDK is not selected",
       "summary": "Identify the active SDK before changing an installation.",
-      "status": "draft",
+      "status": "ready",
       "return_to": [
         "prerequisites.html#sdk",
         "first-server.html#workspace"
@@ -305,6 +305,15 @@
       "status": "draft",
       "return_to": [
         "first-server.html#run"
+      ]
+    },
+    {
+      "id": "postman-desktop",
+      "title": "Postman Desktop asks to install cmd.exe",
+      "summary": "Separate a reported Windows launch issue from Desktop Agent and CLI readiness.",
+      "status": "ready",
+      "return_to": [
+        "prerequisites.html#postman"
       ]
     }
   ],
@@ -339,6 +348,11 @@
     "ch-21": "dynamic-tools.html",
     "ch-22": "discovery.html",
     "ch-23": "advanced-shells.html",
-    "bonus-code-mode": "code-mode.html"
+    "bonus-code-mode": "code-mode.html",
+    "ch-2-s2": "prerequisites.html#editors",
+    "ch-2-s3": "prerequisites.html#inspector",
+    "ch-2-s5": "prerequisites.html#postman",
+    "ch-2-s6": "prerequisites.html#accounts",
+    "ch-2-s7": "prerequisites.html#recap"
   }
 }

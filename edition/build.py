@@ -65,7 +65,8 @@ def wrap(title, content, mode, extra=""):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes">
 <title>{h(title)}</title><link rel="stylesheet" href="book.css"><script defer src="reader.js"></script></head>
 <body><a class="skip" href="#book">Skip to reading</a><header id="top">
-<div class="brand">C# <b>/</b> MCP <span>Assembly Inspector · .NET 10</span></div>
+<div class="brand">C# <b>/</b> MCP <span>Assembly Inspector · .NET 10</span>
+<a href="index.html#contents">Book contents</a></div>
 {read(CONTROLS/'reader-controls.html')}</header>
 <main data-reader-content id="book"><p class="issued">{LABELS[mode]}</p>{content}</main>{extra}</body></html>"""
 
@@ -171,10 +172,19 @@ addEventListener('hashchange',followBookmark); followBookmark();
              if mode=="proof" else "The first five chapters are available for editorial review.")
     downloads=' '.join(f'<a href="{name}" download>{name}</a>' for name in
                        (*FILES, "SHA256SUMS.txt","Atlas-NOTICE.txt"))
+    provenance = ("https://github.com/aleksi-lukkarinen/csharp-mcp-tutorial/blob/"
+                  "7af15043a64240d18b7241d37ba40de27c25fecb/fixtures/Atlas/Reader.cs")
     content = (f'{legacy}<section class="cover"><p class="kicker">Model Context Protocol</p><h1>{TITLE}</h1>'
                +f'<p class="lead">{intro}</p></section><nav id="contents" aria-label="Contents">'
                +'<h2>Chapters</h2>'+group(units[:5])+'<h2>Common issues</h2>'+group(units[5:])+'</nav>'
-               +'<h2 id="files">Files for Chapter 5</h2><nav class="downloads">'+downloads+'</nav>')
+               +'<h2 id="files">Files for Chapter 5</h2>'
+               +'<p>Keep this folder together after extraction. Open <code>index.html</code> to read offline. '
+                'The two inputs for your empty workspace are the sample DLL and the C# metadata reader. '
+                'Follow <a href="first-server.html#inputs">the placement instructions</a> before copying them.</p>'
+               +'<nav class="downloads" aria-label="Sample files and checksums">'+downloads+'</nav>'
+               +'<p>The checksums cover both files. Atlas is original course data. See the '
+                '<a href="Atlas-NOTICE.txt">redistribution terms</a> and optional '
+               +link(provenance, "fixture source")+'.</p>')
     return wrap(TITLE,content,mode,script)
 
 

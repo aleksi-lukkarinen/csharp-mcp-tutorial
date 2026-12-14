@@ -1,14 +1,50 @@
 <div>
-<p>The client in Chapter 3 had to know that an operation called <code>subtract</code> existed. It also had to know what <code>left</code> and <code>right</code> meant. A coding assistant may work with dozens of independently developed tools. Building all their names and parameter lists into the assistant would make a new tool difficult to introduce.</p>
-<p>MCP gives a client a common way to discover descriptions of tools and ask the server to run one. We will follow that sequence using the example library from Chapter 2. This is still a reading exercise. The expanded messages below are easy to inspect on a page. You will send single-line messages once you have built a server.</p>
+<p>The worksheet client in Chapter 3 had to know that an operation called <code>subtract</code> existed. It also had to know what <code>left</code> and <code>right</code> meant. Imagine the same arrangement in a coding assistant. Each new way of inspecting a library would require somebody to teach the assistant another set of method names and arguments. Could a client learn enough from the server to offer a useful operation it had never encountered?</p>
+<p>Return to the developer’s question. Does the supplied Atlas library declare a <code>ReadAsync</code> overload that takes a cancellation token? The Model Context Protocol gives the client a way to ask what a server offers and to use the description to request work. We will follow that sequence until we can point to the parameter in the server’s reply.</p>
+<p>This is still a reading exercise. The examples are complete illustrative messages for <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/releases/tag/2026-07-28">MCP revision 2026-07-28</a>. A particular software development kit can include additional descriptions and metadata. We will examine the values that determine the meaning of each message. The line breaks here are for reading.</p>
 
 <h2 id="purpose">4.1 Choosing a way to offer information</h2>
-<p>“Find the public declarations whose names contain ReadAsync” describes work we want a server to perform with specific inputs. We will offer it as a <em>tool</em>. After the search, we might want to keep a report that a client can read again by its address. That is a useful role for a <em>resource</em>. We might also want to offer a reusable set of messages for discussing the report with a coding assistant. In MCP that is a <em>prompt</em>. Retrieving those messages and submitting them to a model are separate actions.</p>
-<p>These choices will become concrete as we build the course application. Start with the tool, because it produces the evidence the report and the discussion will use.</p>
+<p>Suppose three people make three requests about the same DLL. “Search it for ReadAsync.” “Open yesterday’s inspection report.” “Give me a question I can use to discuss a change in the API.” The subject is the same. What each person expects back is different. MCP gives us three ways to offer those actions.</p>
+<p>A <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools"><em>tool</em></a> is an operation the client can ask the server to perform with specific inputs. Our <code>search_api</code> tool takes the name of a permitted file and part of a name to search for. Calling it can produce a new set of declarations. This is the operation that will supply our evidence.</p>
+<p>A <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/resources"><em>resource</em></a> is content identified by an address, called a uniform resource identifier or URI. Imagine a later server that returns the address <code>atlas://reports/17</code> for a saved report. A client could ask <code>resources/read</code> for that address. The address identifies which report the client wants. A new search could give a different answer if the file had changed. Reading the old report could still be useful, provided the server retained it and the caller could read it.</p>
+<p>A <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/prompts"><em>prompt</em></a> in MCP is a reusable description of messages for a conversation. A client might ask <code>prompts/get</code> for <code>explain_api_change</code> with the name of a member. The server could return a message asking a model to compare two reports and cite the signatures. Obtaining the message leaves the host with a decision about whether to submit it to a model. The wording alone cannot establish that an overload exists.</p>
+<p>Our first server will offer only the tool. A host may make a tool description available to a model, which can propose a call. The host can require approval, and its client sends the permitted request. A person using MCP Inspector can make the selection directly. Follow the same client-to-server messages in either case. None of the following requests requires a model to be part of the server.</p>
 
-<h2 id="catalog">4.2 Ask what the server offers</h2>
-<p>The first example uses MCP revision <code>2026-07-28</code>. A client may begin by asking <code>server/discover</code> about supported versions and capabilities. It may also use a known version directly. The request itself carries version and capability information. Read the following request and identify the JSON-RPC ID before looking at anything else.</p>
-<listing id="list-request" lang="json" caption="Ask for the available tool definitions">{
+<h2 id="discovery">4.2 Can this server speak the version we need?</h2>
+<p>A client encounters two uncertainties before choosing a tool. Does this server understand the same revision of MCP? Does it even support tools? A <em>capability</em> declares support for a family of operations or an optional feature. The client can learn about server capabilities by asking <code>server/discover</code>. Find the ID in the next message and try to separate the parts you know from Chapter 3 from the new ones.</p>
+<listing id="discover-request" lang="json" caption="Request 1 · ask the server to describe its support">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "server/discover",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}</listing>
+<p>The familiar outer object is a JSON-RPC request with the integer ID 1. MCP requires a string or integer ID. Give each outstanding request a distinct one. The method is a name defined by MCP. Inside <code>params</code>, <code>_meta</code> holds information about this request. The long property names beginning with <code>io.modelcontextprotocol/</code> are literal keys. The dots and slash are part of each name.</p>
+<p>The two version values answer different questions. <code>"2.0"</code> identifies the JSON-RPC message format. <code>"2026-07-28"</code> identifies the MCP rules the client asks the server to apply to this request. A <em>client capability</em> says what optional features the client supports on this particular request. The empty object advertises none. It leaves the client free to ask the server about its own features. A client would normally also supply its software name and version under <code>io.modelcontextprotocol/clientInfo</code>. Our examples assume a client configured to omit that optional identification. A self-reported name is no proof of identity.</p>
+<listing id="discover-result" lang="json" caption="Response 1 · this server offers tools">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "supportedVersions": ["2026-07-28"],
+    "capabilities": {
+      "tools": {}
+    },
+    "ttlMs": 0,
+    "cacheScope": "private"
+  }
+}</listing>
+<p>The ID connects this reply to discovery. Within <code>result</code>, the field <code>resultType</code> says how to interpret the response. Here the operation is complete. The version list contains our revision. The <em>presence</em> of <code>tools</code> advertises support for tools. The empty object beside it contains no additional settings. It cannot tell us whether the server currently offers zero, one or a hundred tools. For that we need the next request.</p>
+<p>The last fields concern <em>caching</em>, keeping a result for possible reuse. The server gives this answer zero milliseconds of freshness. The client can ask again when it needs the answer. Private scope restricts reuse to the same authorization context. A client cannot safely generalize from one user’s available operations to another’s.</p>
+<p>There is an important asymmetry in the <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">versioning rules</a>. The server must implement discovery. The client may use it. When both sides already support the intended revision, the client can start with an ordinary request carrying its own metadata. Discovery is useful when support is uncertain. It does not open a required protocol session. If the requested version is unsupported, the server reports a version error. The client needs a mutually supported version before it can rely on a retry.</p>
+
+<h2 id="catalog">4.3 Which tool could answer the question?</h2>
+<p>Imagine that a client designer has read the MCP rules but knows nothing about Atlas. From the first response the designer now knows it is meaningful to ask for the list of tools. Look at what the second request repeats from the first.</p>
+<listing id="list-request" lang="json" caption="Request 2 · ask for the available tool definitions">{
   "jsonrpc": "2.0",
   "id": 2,
   "method": "tools/list",
@@ -19,36 +55,93 @@
     }
   }
 }</listing>
-<p>The ID is 2. The method is <code>tools/list</code>. Both clients and servers can learn the meaning of that method from MCP. The empty object for client capabilities advertises no optional client features for this request. The two version strings in this message describe different agreements. <code>2.0</code> belongs to JSON-RPC. The dated revision belongs to MCP.</p>
-<p>Below is a simplified, complete illustrative reply. A real SDK may include more descriptive metadata and an output schema. Find the place where a name specific to our application first appears.</p>
-<listing id="list-result" lang="json" caption="A tool and its input schema">{
+<p>The ID and method have changed. The repeated version and client capabilities are intentional. The server must be able to interpret this request on its own. It cannot silently borrow the capabilities from request 1. Now look for two things in the answer. Where does a name particular to our application first appear? How could a graphical client decide which fields to put on a form?</p>
+<listing id="list-result" lang="json" caption="Response 2 · one definition with an input schema">{
   "jsonrpc": "2.0",
   "id": 2,
   "result": {
     "resultType": "complete",
     "ttlMs": 0,
     "cacheScope": "private",
-    "tools": [{
-      "name": "search_api",
-      "description": "Find public declarations by name in a permitted assembly.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "path": { "type": "string" },
-          "nameContains": { "type": "string" }
-        },
-        "required": ["path", "nameContains"]
+    "tools": [
+      {
+        "name": "search_api",
+        "description": "Find public declarations by name in a permitted assembly.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" },
+            "nameContains": { "type": "string" }
+          },
+          "required": ["path", "nameContains"]
+        }
       }
-    }]
+    ]
   }
 }</listing>
-<p>The server chose the name <code>search_api</code>. Its <em>input schema</em> defines the shape of the argument object. The client must supply two named strings. A graphical client can use the description and schema to present a form. An assistant can use that same description to propose arguments for the host to send. Neither use requires the client to read the server’s C# source.</p>
-<p>The cache fields deal with reuse of this reply. Here the server gives it no period of freshness. The key fact for the investigation is that we have obtained a definition. Nothing in the listing tells us that the server has opened Atlas.</p>
-<h2 id="invocation">4.3 Turn a definition into a call</h2>
-<p>The next request asks about an invented name. Using a name that will have no matches gives us a small result whose entire structure fits on the page.</p>
-<listing id="call-request" lang="json" caption="Ask the tool to search the sample">{
+<p>Follow <code>result</code> to the array called <code>tools</code>. Here we have a single item. The server author chose its public name, <code>search_api</code>. The description explains its purpose to a person or model. The <em>input schema</em> is a set of rules a program can use to check the shape of the argument value. MCP specifies where that schema goes. The tool author decides what data this particular operation requires.</p>
+<p>Start at the outer <code>type</code> inside <code>inputSchema</code>. It asks for one object. Inside <code>properties</code> the names <code>path</code> and <code>nameContains</code> tell a client how to label two fields. Each inner <code>type</code> requires a string. The separate <code>required</code> array makes both fields mandatory. Merely describing a property would not make it mandatory. These rules come from <a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema’s treatment of objects</a>.</p>
+<p>Try a prediction. A user supplies the two fields, with the number 7 as the second value. Does the object fit? What if the second field holds the empty string?</p>
+<details><summary>Test both values against the printed schema</summary><p>The number is the wrong type. An empty string has the correct type and the member is present. The printed schema gives no minimum length. A handler can still require a useful nonblank fragment. Likewise a string value for <code>path</code> can have the correct type while naming a file that the server refuses to inspect. Schema checks and access checks answer different questions.</p></details>
+<p>Listing is possible because the server has a registration that pairs a description with the code to run later. When it sees <code>tools/list</code> it can return the description directly. It has no search term and no reason to invoke the handler. A server may already have read trusted data at startup. The listing gives us no evidence either way about that read. It certainly supplies no answer about the overload.</p>
+
+<h2 id="invocation">4.4 Turn the definition into a call</h2>
+<p>Now the developer selects the sample and asks for <code>ReadAsync</code>. A form can collect those two strings. A host can also review a model’s proposed values before passing them to its client. Find the name from the listing, then trace each required property to a value.</p>
+<listing id="found-request" lang="json" caption="Request 3 · the positive search">{
   "jsonrpc": "2.0",
   "id": 3,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}</listing>
+<p>The outer method <code>tools/call</code> selects an MCP operation. The value in <code>params.name</code> selects the tool from this server’s catalog. Only the object under <code>params.arguments</code> is the instance we are checking against <code>inputSchema</code>. Putting <code>path</code> beside <code>method</code> would leave the expected arguments incomplete. Changing the ID would change how we recognize the reply while leaving the search question intact.</p>
+<p>In our C# server <code>search_api</code> will select the handler <code>SearchApi</code>. The handler will obtain the permitted sample and call <code>AssemblyMetadata.Search</code>. The last name, <code>ReadAsync</code>, is evidence we hope to find in the returned records. Invoking a tool to inspect that method never invokes the method itself.</p>
+<p>In the answer, first locate <code>structuredContent</code>. Follow its <code>declarations</code> array to the second object. You can scroll within the listing for the longer strings. We will return to the long first string after examining the records.</p>
+<listing id="found-result" lang="json" caption="Response 3 · one result in text and structured form"><![CDATA[{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+      }
+    ],
+    "structuredContent": {
+      "declarations": [
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+        },
+        {
+          "declaringType": "Atlas.Reader",
+          "name": "ReadAsync",
+          "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+        }
+      ]
+    }
+  }
+}]]></listing>
+<p>Both rows have the declaring type and name we wanted. The second signature includes <code>System.Threading.CancellationToken cancellationToken</code> after the path parameter. The longer spelling includes the group of names to which each type belongs. <code>System.String</code> is the type we abbreviated as <code>string</code> in Chapter 2. That second parameter in the selected DLL is the evidence behind the developer’s narrow conclusion.</p>
+<p>Why show the same information twice? The <code>content</code> array can hold blocks intended for presentation. Here its single block contains text. A text-only consumer can display the result. A program reading <code>structuredContent</code> can inspect the array and compare each property directly. Our server represents the same value in both places. These are two representations of one observation. Finding two records in each place does not give us four matches.</p>
+<p>A client can also use an <code>outputSchema</code> if the tool advertises one. It describes the expected shape of structured results. The short catalog above omits that optional definition. The real kit can generate it from a C# return type. Even a result that fits its schema perfectly needs a trustworthy source. A program could construct those strings without opening a DLL.</p>
+
+<h2 id="outcomes">4.5 Decide whether there is evidence of absence</h2>
+<p>Now change just the search term in the application arguments. Our sample has no matching public type or method for <code>NoSuchMember</code>. Predict which fields of the result can stay the same even though the number of records changes.</p>
+<listing id="call-request" lang="json" caption="Request 4 · a name that will not match">{
+  "jsonrpc": "2.0",
+  "id": 4,
   "method": "tools/call",
   "params": {
     "_meta": {
@@ -62,21 +155,92 @@
     }
   }
 }</listing>
-<p>The client still uses a standard MCP method, <code>tools/call</code>. This time <code>params.name</code> identifies our tool. The property names inside <code>arguments</code> match the schema. The two values are the particular question we want the tool to answer. In the C# server, an ordinary method called <code>SearchApi</code> will receive them.</p>
-<listing id="call-result" lang="json" caption="An illustrative successful search with no declarations">{
+<listing id="call-result" lang="json" caption="Response 4 · successful absence">{
   "jsonrpc": "2.0",
-  "id": 3,
+  "id": 4,
   "result": {
     "resultType": "complete",
     "content": [{ "type": "text", "text": "{\"declarations\":[]}" }],
     "structuredContent": { "declarations": [] }
   }
 }</listing>
-<p>The empty array under <code>declarations</code> means our search produced zero matches. In the text block the same result appears as a JSON string inside JSON. The backslashes allow quotation marks to be represented inside that string. A client reading <code>structuredContent</code> can inspect the array directly.</p>
-<p>Now suppose the tool refused access to the file. The server could report that failure in a tool result with <code>isError</code> set to true. A failure at the JSON-RPC level instead has a top-level <code>error</code> member. Neither would establish that a declaration was absent. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">tool specification</a> describes these outcomes.</p>
-<h2 id="streams">4.4 Where do the messages travel?</h2>
-<p>For a local stdio connection, a client starts the server as a child process. The client writes messages into the server’s standard input. It reads messages from the server’s standard output. Standard error is available for diagnostics. A useful status line written to standard output would put ordinary text where the client expects a protocol message.</p>
-<p>The process may remain alive while several calls take place. That lifetime does not create an MCP protocol session. In this revision each request carries its own metadata. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">versioning rules</a> explain that distinction. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio">stdio rules</a> require each transmitted message to fit on one line. The line breaks in the printed examples above are for reading.</p>
+<p>Now the double representation is small enough to read in full. The backslashes in the text block escape the quotation marks belonging to the inner document. After reading the outer JSON, a client finds the string <code>{"declarations":[]}</code> there. After parsing that string it would obtain an object like the one already available in <code>structuredContent</code>. The empty array is the answer to request 4. The tool returned successfully and found zero matches. For this tool result an omitted <code>isError</code> means false.</p>
+<h3>A tool can report a refusal</h3>
+<p>Restore <code>ReadAsync</code> and compare with request 3. This time ask for a different file location. Even if that second directory contains an identical copy of Atlas, the first server will admit only the original logical path. Could a client applying the advertised input schema alone tell the difference?</p>
+<listing id="refused-request" lang="json" caption="Request 5 · a well-shaped argument outside the permitted selection">{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "outside/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}</listing>
+<listing id="refused-result" lang="json" caption="Response 5 · the tool reports an error">{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "resultType": "complete",
+    "isError": true,
+    "content": [{ "type": "text", "text": "Only fixtures/Atlas.dll is permitted." }]
+  }
+}</listing>
+<p>Both values were strings. The server could select the operation, but its access rule prevented inspection. Here <code>resultType</code> is still <code>complete</code>. The operation has reached a final outcome. The tool’s <code>isError</code> tells us that outcome was a failure. The content explains the refusal. We have learned nothing about declarations in the second file or even whether it exists. To recover, restore the allowed path and send the positive search with a fresh ID.</p>
+<h3>The receiver may have no such operation</h3>
+<p>There is another plausible mistake. A developer sees the tool name and puts it directly in <code>method</code>. Watch what happens even with both argument values restored.</p>
+<listing id="error-request" lang="json" caption="Request 6 · a public tool name in the wrong position">{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "search_api",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}</listing>
+<listing id="error-result" lang="json" caption="Response 6 · JSON-RPC method lookup failed">{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "error": { "code": -32601, "message": "Method not found" }
+}</listing>
+<p>This is the worksheet spelling problem in a new form. Our server recognizes the protocol method <code>tools/call</code>. It has no protocol method called <code>search_api</code>. The top-level <code>error</code> replaces <code>result</code>. To repair the request use <code>tools/call</code> as the method and put <code>search_api</code> back under <code>params.name</code>. Compare the <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic">base response rules</a> with the <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">tool error rules</a>.</p>
+<p>Try reading the last three responses in reverse order. A graphical client says it has no declarations to show. Which response would warrant reporting an absence, and what should you check before counting any rows?</p>
+<details><summary>Use the ID, outer response and tool outcome in order</summary><p>Match the ID to the question first. Response 6 has a protocol error. Response 5 has a result, but the tool reports failure. Only response 4 contains the successful empty collection for the question about <code>NoSuchMember</code>. None establishes that <code>ReadAsync</code> is absent from the sample. The name in the original request is part of the evidence.</p></details>
+
+<h2 id="streams">4.6 How do messages reach a running program?</h2>
+<p>We have been reading separate objects with convenient spaces between them. A running program can receive a continuous sequence of bytes. How does it find the end of one message so that it can begin work before the sender closes the connection?</p>
+<p>A <em>transport</em> specifies how the messages travel. In the <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio">standard input/output transport</a>, usually called <em>stdio</em>, the client starts the server as a child process. The operating system connects streams, channels along which bytes move. The names below are from the server’s point of view.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Server stream</th><th>Direction and contents</th><th>Example</th></tr></thead><tbody>
+<tr><td>Standard input, stdin</td><td>Client writes, server reads protocol messages.</td><td>Request 3, asking to call a tool.</td></tr>
+<tr><td>Standard output, stdout</td><td>Server writes, client reads protocol messages.</td><td>Response 3, including the two records.</td></tr>
+<tr><td>Standard error, stderr</td><td>Server writes diagnostics. A client may capture, show or ignore them.</td><td>A message reporting the number of matches or the running process ID.</td></tr>
+</tbody></table></div>
+<p>The sender encodes a message as UTF-8 text and ends it with a newline. Inside a transmitted message there can be no actual line breaks. On the page we expanded the JSON to make it easier to follow. On the stream the sender removes the formatting line breaks between fields while preserving the string values. An escaped <code>\n</code> inside a JSON string travels as the backslash and the letter n. The receiver can use the actual newline to recognize the end of the message. A long line wrapped visually by a window remains one message.</p>
+<p>Imagine the server prints “Ready” on standard output before sending its first response. A person watching a console might welcome that line. A client waiting to parse a JSON-RPC message instead receives a line that cannot be parsed. Send diagnostics to standard error. The word “error” is historical in this context. A perfectly successful search can write a diagnostic there. Only the corresponding protocol reply can tell the client what the operation returned.</p>
+<h3>A running process can remember things</h3>
+<p>The client can leave input open, read a reply and send another request to the same child. Our first server will keep trusted sample bytes in memory for as long as it runs. The operating system can give it a process ID so a debugger can find it. That ID identifies the running program. The JSON-RPC ID identifies one request. They answer different questions.</p>
+<p>The same child could answer requests 1 through 5. This continuity does not create an MCP protocol session. In this revision each request carries its version and client capabilities. The server must use those for the present request, even if a previous request on the same connection advertised something more. Application memory and outstanding work can still exist. When a client closes the input stream, the child should exit promptly. A replacement process will have to build its own in-memory state.</p>
+<p>Suppose a client advertises an optional ability to collect extra input on the first request and sends empty client capabilities on the second. Can the server assume the feature is still available because its own process ID has not changed?</p>
+<details><summary>Separate the child’s lifetime from the request’s agreement</summary><p>No. The process may still hold the sample and know which calls are unfinished. The second request advertises no optional client capabilities. The server must handle it on that basis. Closing and reopening the process changes its lifetime. Changing the request metadata changes the capabilities the server can rely on for that request.</p></details>
+
+<h2 id="beyond">4.7 What if the answer takes time?</h2>
+<p>So far a small search has needed only a final reply. An investigation involving many files may take long enough for the user to wonder how much work is left. The client can supply a <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress">progress token</a> to request updates. A progress notification can carry that token without becoming the response to the original search. If the user decides to stop, a cancellation notification identifies the outstanding request. Merely losing patience and closing a window would be poor evidence that the underlying work stopped.</p>
+<p>Another user may want to hear about a report <em>after</em> the original search has finished. That calls for a subscription, with a listening operation for updates. And if a later tool needs to ask which overload the user meant, an equipped client can receive an <code>input_required</code> result and help the user continue the task. This is called <a href="https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation">elicitation</a>. Choosing an overload during the work is a separate decision from granting the host permission to begin it. The first server needs none of these additional features.</p>
+
 <h2 id="recap">From description to execution</h2>
-<p>If a client lists <code>search_api</code>, what do you expect at a breakpoint inside <code>SearchApi</code>? The handler can remain idle. The server can describe the tool without running the search. Calling the tool is the operation that should reach the handler. In Chapter 5 you will first build the search itself and establish a result you can recognize when it comes back through the client.</p>
+<p>Try to predict two observations before writing any code. Imagine that a debugger can pause at the first line of <code>SearchApi</code>. A client first asks for the catalog. It then uses the definition to call <code>search_api</code> with the two strings in request 3. When should the program pause? Which line of evidence would tell you that the proposed second argument was justified?</p>
+<details><summary>Trace the expected work</summary><p>Listing can return the registered description with the handler idle. The valid invocation selects that handler. Inside it, the call to <code>AssemblyMetadata.Search</code> obtains the records. The parameter list on the second declaration of <code>Atlas.Reader.ReadAsync</code> contains the token. Nothing in that trace requires executing <code>ReadAsync</code>.</p></details>
+<p>JSON-RPC made it possible to connect a response to a question. MCP supplied the way to discover an operation, describe its inputs and request its execution. Our application still has to do the work that makes the answer worth reading. In Chapter 5 you will first build the search itself. Then you will use that known result to judge what survives the trip through a real client and server.</p>
 </div>

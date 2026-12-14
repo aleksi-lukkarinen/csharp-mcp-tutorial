@@ -1,5 +1,5 @@
 :root{--ink:#172a48;--sea:#3743ac;--accent:#953916;--paper:#fffefa;--hair:#d1d6ef}
-body{font-size:.98rem}
+body{font-size:1rem}
 h1,h2,.brand{color:#172855}
 h2{font-size:clamp(1.48rem,1.3rem + 1vw,1.85rem);margin-block:2.1em .65em;break-after:avoid}
 h1{font-size:clamp(1.88rem,1.58rem + 2.2vw,3.55rem);text-wrap:balance;max-width:23ch}
@@ -23,3 +23,35 @@ article>div>p:first-child{font-size:1.08rem}
 #contents h2:first-child{margin-top:.25em}
 .cover{padding:clamp(1.7rem,4vw,3rem) 0 1.65rem}
 pre[class],figure pre{background:#f9faff}
+/* Give tables their own scrolling area at high magnification. */
+.table:focus-visible{outline-offset:-3px}
+.table td,.table th{min-width:9em}
+.within a{display:inline-block;line-height:1.55;padding-block:.28em}
+article :is(h2,h3,figure){scroll-margin-top:1.25rem}
+article :is(ol,ul) li+li{margin-block-start:.5em}
+figure figcaption span{flex:1 1 15em;min-width:0}
+pre .w,pre .c1,pre .cm,pre .cp,pre .cs{color:#375958}
+pre .nn{color:#005a81}
+pre .il,pre .se,pre .sr,pre .si{color:#7d2d17}
+pre .kc,pre .kr,pre .ow,pre .kp{color:#522f85}
+@media print{
+  .table{overflow:visible}
+  .table td,.table th{min-width:0;padding:.38em;font-size:9pt}
+  details::details-content{content-visibility:visible;display:block}
+  summary{color:inherit;break-after:avoid}
+  article{break-before:auto}
+  p,li{orphans:3;widows:3}
+  figure pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+}
+header .reader-settings{flex:0 1 36rem;gap:.45rem .8rem}
+.brand a{display:inline-block;font-size:.88rem;letter-spacing:0;font-weight:600;margin-top:.25em}
+nav.within ul{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+article .within li+li{margin:0}
+caption{text-align:left;font:600 1rem/1.45 system-ui,sans-serif;padding:.6em 0}
+#files~p{max-width:72ch}
+#contents li a{font-size:1.04rem}
+@media(min-width:55rem){
+  .cover{display:grid;grid-template-columns:1.3fr 1fr;gap:0 3rem;align-items:end}
+  .cover .kicker{grid-column:1/-1}
+  .cover .lead{margin-block:0 .7em}
+}

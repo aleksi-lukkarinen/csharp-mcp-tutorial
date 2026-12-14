@@ -1,0 +1,118 @@
+Chapter and section,Exercise,Native Windows shell,Version,Folder or process,Input or action,Expected evidence,Observed output,Exit status,Verification
+1 terminal,Profile identity,Command Prompt,pending,Fresh profile,echo %COMSPEC% then ver then cd,cmd.exe and OS build,pending,pending,pending
+1 terminal,Profile identity,PowerShell 7,pending,Fresh profile,$PSVersionTable.PSVersion.ToString() then $PSVersionTable.PSEdition then Get-Location,7.x Core,pending,pending,pending
+1 terminal,Profile identity,Git Bash,pending,Fresh profile,"echo ""$BASH_VERSION"" then git --version then uname -s then pwd",Windows Git and MINGW,pending,pending,pending
+1 paths,Folder including a space,Command Prompt,pending,Tool Check/Cmd,"cd /d ""C:\Users\Ada\Tool Check\Cmd"" then cd",Own fresh folder. Substitute your parent path. Do not retain account names.,pending,pending,pending
+1 paths,Folder including a space,PowerShell 7,pending,Tool Check/Pwsh,Set-Location -LiteralPath 'C:\Users\Ada\Tool Check\Pwsh' then Get-Location,Own fresh folder. Substitute your parent path. Do not retain account names.,pending,pending,pending
+1 paths,Folder including a space,Git Bash,pending,Tool Check/Bash,"cd ""/c/Users/Ada/Tool Check/Bash"" then pwd",Own fresh folder. Substitute your parent path. Do not retain account names.,pending,pending,pending
+1 paths,Lookup dotnet,Command Prompt,pending,Tool Check/Cmd,where.exe dotnet,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup dotnet,PowerShell 7,pending,Tool Check/Pwsh,Get-Command dotnet -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup dotnet,Git Bash,pending,Tool Check/Bash,type -a dotnet,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup node,Command Prompt,pending,Tool Check/Cmd,where.exe node,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup node,PowerShell 7,pending,Tool Check/Pwsh,Get-Command node -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup node,Git Bash,pending,Tool Check/Bash,type -a node,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npm.cmd,Command Prompt,pending,Tool Check/Cmd,where.exe npm.cmd,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npm.cmd,PowerShell 7,pending,Tool Check/Pwsh,Get-Command npm.cmd -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npm.cmd,Git Bash,pending,Tool Check/Bash,type -a npm.cmd,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npx.cmd,Command Prompt,pending,Tool Check/Cmd,where.exe npx.cmd,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npx.cmd,PowerShell 7,pending,Tool Check/Pwsh,Get-Command npx.cmd -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup npx.cmd,Git Bash,pending,Tool Check/Bash,type -a npx.cmd,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup postman,Command Prompt,pending,Tool Check/Cmd,where.exe postman,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup postman,PowerShell 7,pending,Tool Check/Pwsh,Get-Command postman -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup postman,Git Bash,pending,Tool Check/Bash,type -a postman,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup copilot,Command Prompt,pending,Tool Check/Cmd,where.exe copilot,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup copilot,PowerShell 7,pending,Tool Check/Pwsh,Get-Command copilot -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup copilot,Git Bash,pending,Tool Check/Bash,type -a copilot,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup claude,Command Prompt,pending,Tool Check/Cmd,where.exe claude,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup claude,PowerShell 7,pending,Tool Check/Pwsh,Get-Command claude -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup claude,Git Bash,pending,Tool Check/Bash,type -a claude,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup jq,Command Prompt,pending,Tool Check/Cmd,where.exe jq,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup jq,PowerShell 7,pending,Tool Check/Pwsh,Get-Command jq -All,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 paths,Lookup jq,Git Bash,pending,Tool Check/Bash,type -a jq,Identify active copy or record absence and recheck after installation,pending,pending,pending
+1 sdk,sdk-list,Command Prompt,pending,Tool Check/Cmd,dotnet --list-sdks,10.0.405 among SDKs,pending,pending,pending
+1 sdk,sdk-list,PowerShell 7,pending,Tool Check/Pwsh,dotnet --list-sdks,10.0.405 among SDKs,pending,pending,pending
+1 sdk,sdk-list,Git Bash,pending,Tool Check/Bash,dotnet --list-sdks,10.0.405 among SDKs,pending,pending,pending
+1 sdk,sdk-list,Command Prompt,pending,Tool Check/Cmd,dotnet --list-runtimes,Microsoft.NETCore.App 10.0.x,pending,pending,pending
+1 sdk,sdk-list,PowerShell 7,pending,Tool Check/Pwsh,dotnet --list-runtimes,Microsoft.NETCore.App 10.0.x,pending,pending,pending
+1 sdk,sdk-list,Git Bash,pending,Tool Check/Bash,dotnet --list-runtimes,Microsoft.NETCore.App 10.0.x,pending,pending,pending
+1 sdk,sdk-list,Command Prompt,pending,Tool Check/Cmd,dotnet --info,Architecture and selection,pending,pending,pending
+1 sdk,sdk-list,PowerShell 7,pending,Tool Check/Pwsh,dotnet --info,Architecture and selection,pending,pending,pending
+1 sdk,sdk-list,Git Bash,pending,Tool Check/Bash,dotnet --info,Architecture and selection,pending,pending,pending
+1 sdk,feeds,Command Prompt,pending,Tool Check/Cmd,dotnet nuget list source,Enabled approved feed,pending,pending,pending
+1 sdk,feeds,PowerShell 7,pending,Tool Check/Pwsh,dotnet nuget list source,Enabled approved feed,pending,pending,pending
+1 sdk,feeds,Git Bash,pending,Tool Check/Bash,dotnet nuget list source,Enabled approved feed,pending,pending,pending
+1 inspector,node-check,Command Prompt,pending,Tool Check/Cmd,node --version,v26.15.0 or supported line,pending,pending,pending
+1 inspector,node-check,PowerShell 7,pending,Tool Check/Pwsh,node --version,v26.15.0 or supported line,pending,pending,pending
+1 inspector,node-check,Git Bash,pending,Tool Check/Bash,node --version,v26.15.0 or supported line,pending,pending,pending
+1 inspector,node-check,Command Prompt,pending,Tool Check/Cmd,npm.cmd --version,npm version,pending,pending,pending
+1 inspector,node-check,PowerShell 7,pending,Tool Check/Pwsh,npm.cmd --version,npm version,pending,pending,pending
+1 inspector,node-check,Git Bash,pending,Tool Check/Bash,npm.cmd --version,npm version,pending,pending,pending
+1 inspector,node-check,Command Prompt,pending,Tool Check/Cmd,npx.cmd --version,npx version,pending,pending,pending
+1 inspector,node-check,PowerShell 7,pending,Tool Check/Pwsh,npx.cmd --version,npx version,pending,pending,pending
+1 inspector,node-check,Git Bash,pending,Tool Check/Bash,npx.cmd --version,npx version,pending,pending,pending
+1 inspector,inspect-version,Command Prompt,pending,Tool Check/Cmd,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --version,2.19.0,pending,pending,pending
+1 inspector,inspect-version,PowerShell 7,pending,Tool Check/Pwsh,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --version,2.19.0,pending,pending,pending
+1 inspector,inspect-version,Git Bash,pending,Tool Check/Bash,npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --version,2.19.0,pending,pending,pending
+1 postman,postman-check,Command Prompt,pending,Tool Check/Cmd,postman --version,CLI version,pending,pending,pending
+1 postman,postman-check,PowerShell 7,pending,Tool Check/Pwsh,postman --version,CLI version,pending,pending,pending
+1 postman,postman-check,Git Bash,pending,Tool Check/Bash,postman --version,CLI version,pending,pending,pending
+1 postman,postman-check,Command Prompt,pending,Tool Check/Cmd,postman mcp --help,tools group,pending,pending,pending
+1 postman,postman-check,PowerShell 7,pending,Tool Check/Pwsh,postman mcp --help,tools group,pending,pending,pending
+1 postman,postman-check,Git Bash,pending,Tool Check/Bash,postman mcp --help,tools group,pending,pending,pending
+1 postman,postman-check,Command Prompt,pending,Tool Check/Cmd,postman mcp tools list --help,--allow-stdio and --protocol-version,pending,pending,pending
+1 postman,postman-check,PowerShell 7,pending,Tool Check/Pwsh,postman mcp tools list --help,--allow-stdio and --protocol-version,pending,pending,pending
+1 postman,postman-check,Git Bash,pending,Tool Check/Bash,postman mcp tools list --help,--allow-stdio and --protocol-version,pending,pending,pending
+1 assistants,copilot-check,Command Prompt,pending,Tool Check/Cmd,copilot --version,CLI version,pending,pending,pending
+1 assistants,copilot-check,PowerShell 7,pending,Tool Check/Pwsh,copilot --version,CLI version,pending,pending,pending
+1 assistants,copilot-check,Git Bash,pending,Tool Check/Bash,copilot --version,CLI version,pending,pending,pending
+1 assistants,copilot-check,Command Prompt,pending,Tool Check/Cmd,copilot mcp --help,MCP management help,pending,pending,pending
+1 assistants,copilot-check,PowerShell 7,pending,Tool Check/Pwsh,copilot mcp --help,MCP management help,pending,pending,pending
+1 assistants,copilot-check,Git Bash,pending,Tool Check/Bash,copilot mcp --help,MCP management help,pending,pending,pending
+1 assistants,claude-check,Command Prompt,pending,Tool Check/Cmd,claude --version,CLI version,pending,pending,pending
+1 assistants,claude-check,PowerShell 7,pending,Tool Check/Pwsh,claude --version,CLI version,pending,pending,pending
+1 assistants,claude-check,Git Bash,pending,Tool Check/Bash,claude --version,CLI version,pending,pending,pending
+1 assistants,claude-check,Command Prompt,pending,Tool Check/Cmd,claude mcp add --help,stdio and local scope,pending,pending,pending
+1 assistants,claude-check,PowerShell 7,pending,Tool Check/Pwsh,claude mcp add --help,stdio and local scope,pending,pending,pending
+1 assistants,claude-check,Git Bash,pending,Tool Check/Bash,claude mcp add --help,stdio and local scope,pending,pending,pending
+1 assistants,claude-check,Command Prompt,pending,Tool Check/Cmd,claude auth status --text,Account state checked privately,pending,pending,pending
+1 assistants,claude-check,PowerShell 7,pending,Tool Check/Pwsh,claude auth status --text,Account state checked privately,pending,pending,pending
+1 assistants,claude-check,Git Bash,pending,Tool Check/Bash,claude auth status --text,Account state checked privately,pending,pending,pending
+1 optional,cache,Command Prompt,pending,Tool Check/Cmd,dotnet nuget locals global-packages --list,Cache location checked privately,pending,pending,pending
+1 optional,cache,PowerShell 7,pending,Tool Check/Pwsh,dotnet nuget locals global-packages --list,Cache location checked privately,pending,pending,pending
+1 optional,cache,Git Bash,pending,Tool Check/Bash,dotnet nuget locals global-packages --list,Cache location checked privately,pending,pending,pending
+1 optional,jq-check,Command Prompt,pending,Tool Check/Cmd,jq --version,jq version,pending,pending,pending
+1 optional,jq-check,PowerShell 7,pending,Tool Check/Pwsh,jq --version,jq version,pending,pending,pending
+1 optional,jq-check,Git Bash,pending,Tool Check/Bash,jq --version,jq version,pending,pending,pending
+1 optional,jq-check,Command Prompt,pending,Tool Check/Cmd,jq -n 2,2,pending,pending,pending
+1 optional,jq-check,PowerShell 7,pending,Tool Check/Pwsh,jq -n 2,2,pending,pending,pending
+1 optional,jq-check,Git Bash,pending,Tool Check/Bash,jq -n 2,2,pending,pending,pending
+1 optional,jq x64 checksum,Command Prompt,pending,Tool Check/Cmd,certutil -hashfile jq-windows-amd64.exe SHA256,Match the named asset on the official release,pending,pending,pending
+1 optional,jq x64 checksum,PowerShell 7,pending,Tool Check/Pwsh,Get-FileHash -Algorithm SHA256 -LiteralPath ./jq-windows-amd64.exe,Match the named asset on the official release,pending,pending,pending
+1 optional,jq x64 checksum,Git Bash,pending,Tool Check/Bash,sha256sum ./jq-windows-amd64.exe,Match the named asset on the official release,pending,pending,pending
+1 assistants,copilot session,Command Prompt,pending,Tool Check/Cmd,"copilot then /user, /exit",Local session and intended identity. No submitted task,pending,pending,pending
+1 assistants,copilot session,PowerShell 7,pending,Tool Check/Pwsh,"copilot then /user, /exit",Local session and intended identity. No submitted task,pending,pending,pending
+1 assistants,copilot session,Git Bash,pending,Tool Check/Bash,"copilot then /user, /exit",Local session and intended identity. No submitted task,pending,pending,pending
+1 assistants,claude session,Command Prompt,pending,Tool Check/Cmd,"claude then /status, /exit",Local identity checked privately,pending,pending,pending
+1 assistants,claude session,PowerShell 7,pending,Tool Check/Pwsh,"claude then /status, /exit",Local identity checked privately,pending,pending,pending
+1 assistants,claude session,Git Bash,pending,Tool Check/Bash,"claude then /status, /exit",Local identity checked privately,pending,pending,pending
+1 accounts,Copilot first sign-in if authorized,Command Prompt,pending,Tool Check/Cmd,copilot login (device flow only if required: copilot login --device-code),"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Copilot first sign-in if authorized,PowerShell 7,pending,Tool Check/Pwsh,copilot login (device flow only if required: copilot login --device-code),"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Copilot first sign-in if authorized,Git Bash,pending,Tool Check/Bash,copilot login (device flow only if required: copilot login --device-code),"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Claude Code first sign-in if authorized,Command Prompt,pending,Tool Check/Cmd,claude auth login,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Claude Code first sign-in if authorized,PowerShell 7,pending,Tool Check/Pwsh,claude auth login,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Claude Code first sign-in if authorized,Git Bash,pending,Tool Check/Bash,claude auth login,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Postman first sign-in if authorized,Command Prompt,pending,Tool Check/Cmd,postman login --no-claim,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Postman first sign-in if authorized,PowerShell 7,pending,Tool Check/Pwsh,postman login --no-claim,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 accounts,Postman first sign-in if authorized,Git Bash,pending,Tool Check/Bash,postman login --no-claim,"Enroll once if needed, verify the intended account privately in fresh sessions; never publish credentials",pending,pending,pending
+1 postman,Update availability,Command Prompt,pending,Tool Check/Cmd,postman update --check,"Inspect available update, install once through original channel if needed",pending,pending,pending
+1 postman,Update availability,PowerShell 7,pending,Tool Check/Pwsh,postman update --check,"Inspect available update, install once through original channel if needed",pending,pending,pending
+1 postman,Update availability,Git Bash,pending,Tool Check/Bash,postman update --check,"Inspect available update, install once through original channel if needed",pending,pending,pending
+1 postman,Optional CLI identity,Command Prompt,pending,Tool Check/Cmd,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
+1 postman,Optional CLI identity,PowerShell 7,pending,Tool Check/Pwsh,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
+1 postman,Optional CLI identity,Git Bash,pending,Tool Check/Bash,postman whoami,Check only locally after approved sign-in. No identifying data in this record,pending,pending,pending
+1 registration,Deferred Claude settings,Command Prompt,pending,AssemblyLab/CmdLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
+1 registration,Deferred Claude settings,PowerShell 7,pending,AssemblyLab/PwshLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
+1 registration,Deferred Claude settings,Git Bash,pending,AssemblyLab/BashLab,"claude mcp list then adjusted claude-template in 1.10, /mcp, remove only practice entry and check list again",After build only. Separately scoped session per workspace,pending,pending,pending
+1 registration,Deferred Copilot settings,Command Prompt,pending,AssemblyLab/CmdLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
+1 registration,Deferred Copilot settings,PowerShell 7,pending,AssemblyLab/PwshLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
+1 registration,Deferred Copilot settings,Git Bash,pending,AssemblyLab/BashLab,copilot then /mcp list and /exit,"After build only. Compare shared source, stop and confirm removal in fresh sessions",pending,pending,pending
