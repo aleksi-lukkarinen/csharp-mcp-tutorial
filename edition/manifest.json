@@ -4,9 +4,9 @@
       "id": "prerequisites",
       "number": 1,
       "title": "Prerequisites",
-      "summary": "Check the active Windows tools, prepare both editors and distinguish local readiness from account access.",
+      "summary": "Prepare a Windows workstation with or without the Store, check three shells and distinguish local readiness from account access.",
       "entry": "Access to a Windows workstation",
-      "goal": "Recognize a working installation and choose an update, repair or installation path.",
+      "goal": "Identify working tools, obtain missing software through an approved channel and verify the result.",
       "tools": "Windows Terminal, Command Prompt, PowerShell 7, Git Bash, .NET, both editors, Inspector and optional hosts",
       "action": "Check existing installations, update or install as needed, and demonstrate SDK discovery in all three Terminal tabs.",
       "status": "ready"
@@ -288,6 +288,17 @@
     }
   ],
   "extras": [
+    {
+      "id": "managed-install",
+      "title": "Windows blocks an installation or a launch",
+      "summary": "Identify the blocked step, request the specific change from IT and repeat the check as your usual user.",
+      "status": "ready",
+      "return_to": [
+        "prerequisites.html#terminal",
+        "prerequisites.html#sdk",
+        "prerequisites.html#editors"
+      ]
+    },
     {
       "id": "sdk-selection",
       "title": "The required .NET SDK is not selected",
