@@ -1,0 +1,52 @@
+"""Negative controls applied only to temporary copies of a candidate."""
+from pathlib import Path
+import argparse
+import json
+import shutil
+import tempfile
+
+from .assets import data, digest, read, require, write
+from .verify import verify
+
+
+def main(candidate):
+    verify(candidate/"site", candidate/"reading-copy.zip")
+    tests=[
+        ("wrong fragment", "index.html","introduction.html#participants","introduction.html#lost"),
+        ("wrong previous or next link","introduction.html",'href="json-rpc.html">Next','href="mcp.html">Next'),
+        ("renumbered bookmark","index.html",'id="ch-1"><a href="introduction','id="ch-1"><a href="prerequisites'),
+        ("hidden edit","first-server.html",'data-action="append"','data-action="read"'),
+        ("duplicate section","prerequisites.html",'id="sdk"','id="terminal"'),
+        ("missing page","first-server.html",None,None),
+        ("modified binary","Atlas.dll",None,None),
+        ("added starter","START.zip",None,None)]
+    for label,file,old,new in tests:
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"site"
+            shutil.copytree(candidate/"site",out)
+            target=out/file
+            if old:
+                src=read(target)
+                require(old in src,"Update test setup for "+label)
+                write(target,src.replace(old,new,1))
+                # Recalculate the outer checksum to test the deeper semantic check.
+                index=data(out/"inventory.json")
+                index["files"][file]=digest(target)
+                write(out/"inventory.json",json.dumps(index))
+            elif file.endswith(".html"):
+                target.unlink()
+            else:
+                target.write_bytes(b"unauthorized test bytes")
+            try:
+                verify(out)
+            except ValueError as ex:
+                print("Correctly rejected:",label,"-",ex)
+            else:
+                raise RuntimeError("Not detected: "+label)
+    print("PASS ·",len(tests),"corrupted candidates rejected")
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("candidate",type=Path)
+    main(cli.parse_args().candidate)

@@ -1,0 +1,55 @@
+<div>
+<p>When the developer in Chapter 2 asked which overloads an assembly declares, it was easy to understand the question from the conversation. Programs need a more explicit way of asking. They must agree on which operation to perform, how to supply its arguments and how to identify the reply. A short example will let us concentrate on those three problems before we return to assemblies.</p>
+<p>The following messages are for reading only. We will invent a small service with a <code>subtract</code> operation. The Assembly Inspector will never offer that operation. For now we want to understand the part of the conversation that many different services can share.</p>
+
+<h2 id="envelope">3.1 A value, a message and an operation</h2>
+<p>A number such as <code>9</code> is a value. By itself it doesn’t tell a program what to do. We can put it alongside other values and give some of them names. JSON, short for JavaScript Object Notation, supplies a way to write down this structure.</p>
+<listing id="pair" lang="json" caption="An object holding two named numbers">{
+  "left": 9,
+  "right": 4
+}</listing>
+<p>The braces enclose an <em>object</em>. It contains two members. Each member has a name enclosed in quotation marks, a colon and a value. The comma separates the members. The values in this object are numbers. If you wrote <code>"9"</code>, you would have a string containing a digit. You would need to know whether the operation accepts such a string.</p>
+<p>We still have no operation. Should we add the numbers, compare them or subtract one from the other? A <em>remote procedure call</em>, abbreviated RPC, asks a function in another component to do something. “Remote” can mean another program on the same laptop. JSON-RPC 2.0 defines how to represent a call and its reply using JSON. Here is a request that contains our earlier object.</p>
+<listing id="first-question" lang="json" caption="Request A">{
+  "jsonrpc": "2.0",
+  "id": "a",
+  "method": "subtract",
+  "params": {
+    "left": 9,
+    "right": 4
+  }
+}</listing>
+<p>Read it from the outside in. <code>jsonrpc</code> identifies the message format. <code>method</code> selects an operation on the receiving side. <code>params</code> contains the input to that operation. These parameters are named. JSON-RPC also allows positional parameters written in an array, such as <code>[9, 4]</code>, when that is the agreement for the operation. For our named operation we define the calculation to be left minus right.</p>
+<p>That leaves <code>id</code>. You could remove the ID and still calculate 9 minus 4. To see the job the ID does, let us leave the first request outstanding and send a second one.</p>
+
+<h2 id="matching">3.2 Which question did this reply answer?</h2>
+<listing id="second-question" lang="json" caption="Request B uses a different ID">{
+  "jsonrpc": "2.0",
+  "id": "b",
+  "method": "subtract",
+  "params": { "left": 9, "right": 7 }
+}</listing>
+<p>Suppose the service finishes B first. Predict what arrives while A is still outstanding. Pay attention to what the response leaves out.</p>
+<listing id="second-answer" lang="json" caption="First reply to arrive">{"jsonrpc":"2.0","id":"b","result":2}</listing>
+<listing id="first-answer" lang="json" caption="Second reply to arrive">{"jsonrpc":"2.0","id":"a","result":5}</listing>
+<p>Neither reply repeats the operation or the inputs. The client matches <code>"b"</code> to the question involving 9 and 7. It can then give the result to the part of the client that is waiting for B. A is still outstanding until the response carrying <code>"a"</code> arrives.</p>
+<p>What if both calculations happened to produce 5? Comparing the numbers would tell us nothing about which call had finished. The IDs still work. This idea is called <em>correlation</em>. It is useful when one program has several questions in progress at once.</p>
+
+<h2 id="failure">3.3 An error can be a valid response</h2>
+<p>Suppose the client now misspells the operation. The JSON is still well formed. The service understands enough of the request to identify which call failed.</p>
+<listing id="typo" lang="json" caption="An operation the service does not offer">{"jsonrpc":"2.0","id":"c","method":"subract","params":{"left":9,"right":4}}</listing>
+<listing id="method-error" lang="json" caption="Error response for C">{
+  "jsonrpc": "2.0",
+  "id": "c",
+  "error": { "code": -32601, "message": "Method not found" }
+}</listing>
+<p>The service has returned an <code>error</code> object in place of <code>result</code>. The code identifies a category of failure. The message explains it to a person. The ID still tells the caller which request needs attention. If the correct calculation had produced zero, the response would have had <code>"result": 0</code>. Zero and failure mean different things.</p>
+
+<h2 id="notification">3.4 When no reply is due</h2>
+<p>There is one more form to recognize. Imagine our service also accepts a message telling it which display units the user prefers.</p>
+<listing id="one-way" lang="json" caption="An invented notification">{"jsonrpc":"2.0","method":"displayUnitsChanged","params":{"unit":"mm"}}</listing>
+<p>There is no <code>id</code> member. JSON-RPC calls this a <em>notification</em>. The receiver must not reply. Waiting for a result here would make a working program look stuck. Silence alone also cannot establish that the receiver acted on the message.</p>
+<p>These forms and the standard error codes are defined in the <a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0 specification</a>. JSON-RPC leaves the catalog of operations and the means of carrying messages to the system using it. In particular, the invented names in this chapter have no special meaning to an MCP server.</p>
+<h2 id="recap">What comes next</h2>
+<p>You can now recognize a question, a reply and a one-way notification. You can also match a result or error to the question that produced it. The next chapter returns to the developer’s assembly question. We will see how MCP uses these message forms to ask which operations a server offers and to choose one of them.</p>
+</div>

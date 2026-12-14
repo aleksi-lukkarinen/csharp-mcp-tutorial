@@ -1,0 +1,101 @@
+"""Validate the produced HTML, included files and complete local navigation."""
+import argparse
+from pathlib import Path
+from urllib.parse import urlsplit
+import zipfile
+
+from lxml import html
+
+from .assets import ED, FILES, data, digest, read, require, consolidate
+from .build import LABELS, anchor_names, page, select, shared
+
+
+def verify(out, archive=None):
+    m = data(ED/"manifest.json")
+    inventory = data(out/"inventory.json")
+    mode = inventory["mode"]
+    units = select(m,mode)
+    pages = {"index.html", *(page(c) for c in units)}
+    expected = pages | set(FILES) | {"reader.js", "book.css", "SHA256SUMS.txt", "Atlas-NOTICE.txt"}
+    actual = {f.name for f in out.iterdir()}
+    require(actual == expected|{"inventory.json"}, "Missing or unexpected file in site")
+    require(set(inventory["files"])==expected, "Incomplete inventory")
+    for f,sha in inventory["files"].items():
+        require(not (out/f).is_symlink() and digest(out/f)==sha, "Checksum mismatch "+f)
+    require(not (out/"inventory.json").is_symlink(), "Unexpected inventory link")
+    for f, source in shared().items():
+        require(source==read(out/f), "Changed shared source "+f)
+    if archive:
+        with zipfile.ZipFile(archive) as z:
+            require(sorted(z.namelist()) == sorted(actual), "Incorrect ZIP inventory")
+            for f in actual:
+                require(z.read(f)==(out/f).read_bytes(), "ZIP differs from the site for "+f)
+    require(read(out/"SHA256SUMS.txt")=="".join(f"{digest(out/f)}  {f}\n" for f in FILES),
+            "Wrong download checksums")
+    require(read(out/"AssemblyMetadata.cs")==consolidate(), "Metadata source is stale")
+    docs = {f:html.fromstring(read(out/f)) for f in pages}
+    ids = {f:set(doc.xpath("//@id")) for f,doc in docs.items()}
+    for f,doc in docs.items():
+        require(len(ids[f])==len(doc.xpath("//@id")), "Duplicate HTML ID in "+f)
+        require(len(doc.xpath("//h1"))==1 and doc.xpath("//p[@class='issued']/text()")==[LABELS[mode]], f)
+        require(all(name in ids[f] for name in ("reader-text-size","reader-pinch-text")),f)
+        for url in doc.xpath("//@href|//@src"):
+            u = urlsplit(url)
+            if u.scheme=="https" and u.hostname:
+                continue
+            require(not (u.scheme or u.netloc or u.query), "Unexpected URL "+url)
+            dest = u.path or f
+            require(dest in actual and (not u.fragment or u.fragment in ids.get(dest,set())),
+                    "Broken local link "+f+" "+url)
+        require(not doc.xpath("//listing | //course-map"), "Unexpanded template "+f)
+        require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
+        if f!="first-server.html":
+            require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
+    toc=docs["index.html"].xpath('//*[@id="contents"]//li')
+    require(len(toc)==len(units),"TOC omissions")
+    for u,li in zip(units,toc):
+        require(li.xpath(".//a/@href")==[page(u)] and li.xpath(".//a/text()")==[u["title"]]
+                and li.xpath(".//p/text()")==[u["summary"]] and not li.xpath(".//p//a|.//a//p"),
+                "Only the TOC title may link")
+        chapter=docs[page(u)]
+        require(chapter.xpath("//article/@id")==[u["id"]], "Unit missing or combined")
+        require(chapter.xpath("//h1/text()")==[u["title"]], "Wrong unit title")
+        require(chapter.xpath('//nav[@class="within"]//a/@href')==
+                ["#"+x for x in chapter.xpath('//h2/@id')], "Local contents mismatch")
+        if "number" in u:
+            i=units.index(u)
+            targets=([page(units[i-1])] if i else [])+["index.html#contents"]+([page(units[i+1])] if i<4 else [])
+        else:
+            targets=["index.html#contents",*u["return_to"]]
+        require(chapter.xpath("//footer/a/@href")==targets, "Navigation mismatch "+u["id"])
+    live = {n.get("id"):n.xpath("./a/@href")[0] for n in docs["index.html"].xpath('//*[@class="alias"]')}
+    require(live==anchor_names(m,units),"Bookmark mapping changed")
+    map_items=docs["introduction.html"].xpath('//ol[@class="map"]/li')
+    require(len(map_items)==26 and not any(li.xpath('.//dd//a') for li in map_items), "Invalid course map")
+    for i,li in enumerate(map_items):
+        require(li.xpath(".//a/@href")==([page(units[i])] if i<5 else []),"Wrong course map link")
+    doc=docs["first-server.html"]
+    helper=doc.xpath('//figure[@data-action="helper"]//code')
+    require(len(helper)==1 and helper[0].text_content()+"\n"==read(out/"AssemblyMetadata.cs"),
+            "Copied helper differs from download")
+    actions=doc.xpath("//figure/@data-action")
+    require(actions.count("fixture")==1, "Missing or duplicate assembly data")
+    require(actions.count("serve")<=1,"More than one final server")
+    if mode=="review":
+        require(actions.count("serve")==1, "Review requires a real stdio server launch")
+    require(doc.xpath('//a[@href="Atlas.dll"]') and doc.xpath('//a[@href="AssemblyMetadata.cs"]'),
+            "Missing artifact link")
+    # Compare visible pages to a fresh rendering of this revision, including source edits.
+    from .build import chapter as render, index
+    for u in units:
+        require(read(out/page(u))==render(u,m,units,out,mode), "Stale page "+page(u))
+    require(read(out/"index.html")==index(m,units,mode),"Stale contents")
+    print(f"PASS · {len(pages)} pages · two learner inputs · {mode}")
+    return docs
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("candidate",type=Path)
+    p=cli.parse_args().candidate
+    verify(p/"site",p/"reading-copy.zip")

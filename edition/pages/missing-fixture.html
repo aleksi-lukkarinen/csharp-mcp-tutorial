@@ -1,0 +1,12 @@
+<div>
+<h2 id="symptom">The local search stops before printing a count</h2>
+<p>You have a console program whose source opens <code>fixtures/Atlas.dll</code>. It reports a missing file or directory. A relative path begins at the working directory of the process. The working directory may differ from the directory in which the compiled program resides.</p>
+<h2 id="repair">Check both locations and retry</h2>
+<ol>
+<li>Use Windows File Explorer to find the folder that contains <code>Inspector.slnx</code>. Copy its full path from the address bar. Inside this folder check for <code>fixtures</code>. If it does not exist, create it.</li>
+<li>Verify that the file in <code>fixtures</code> is named exactly <code>Atlas.dll</code>. If necessary, save the <a href="Atlas.dll" download="Atlas.dll">original course sample</a> there. Do not run that DLL or substitute a company file.</li>
+<li>Open Command Prompt from Start or as a Windows Terminal tab. Enter <code>cd /d "C:\Users\Ada\AssemblyLab\CmdLab"</code> with your own copied path. Run <code>dir fixtures\Atlas.dll</code>. This example checks the Command Prompt workspace. For the PowerShell copy, enter its workspace using <code>Set-Location -LiteralPath</code> followed by its quoted path, then run <code>Get-Item ./fixtures/Atlas.dll</code>. In Git Bash enter its workspace using <code>cd</code> and its quoted Bash path, then run <code>ls -l ./fixtures/Atlas.dll</code>. Each listing should identify the sample in the workspace being repaired.</li>
+<li>In the same tab run <code>dotnet build Inspector.slnx</code>. After a successful build, run <code>dotnet Server/bin/Debug/net10.0/Server.dll</code>. This check applies to the local demonstration before the MCP server is added.</li>
+</ol>
+<p>Expect <code>Matches: 2</code> and two declarations. If the same program fails only when launched in an editor, inspect <code>Environment.CurrentDirectory</code> at a breakpoint. Set the launch configuration’s working directory to the folder containing <code>Inspector.slnx</code>. Repeat the run, then resume below.</p>
+</div>

@@ -1,0 +1,89 @@
+<div>
+<p>In the preceding chapter, you followed a request for the public declarations of a method called <code>ReadAsync</code>. The two programs in that exchange had different jobs. The client named the question. The server had to find an answer in a particular file. Before we ask an MCP client to do anything, let’s make that second job work in an ordinary console program.</p>
+<p>There is a practical reason to start here. Suppose a client asks for <code>ReadAsync</code> and displays no results. Did the client send the wrong argument, did the server open the wrong file, or is the method actually absent? A search you have run and inspected yourself gives you a point of comparison. By the end of this section you will have one input that finds two declarations and another that finds none.</p>
+
+<h2 id="workspace">5.1 Give the program a working folder</h2>
+<p>In File Explorer, create a folder named <code>AssemblyLab</code> somewhere you can write, such as your user folder. Inside it, create three empty folders named <code>CmdLab</code>, <code>PwshLab</code> and <code>BashLab</code>. Each tab will build an independent copy. That gives the second and third shells the same starting conditions as the first, even for commands that create files. Click the address bar to find the full Windows path to your copy of <code>AssemblyLab</code>.</p>
+<p>Open the three Windows Terminal profiles you checked in <a href="prerequisites.html#terminal">Chapter 1</a>. Run each row below in its named tab, substituting your actual path. In these examples the Windows account is Ada. Command Prompt’s <code>/d</code> also changes drive. PowerShell’s <code>-LiteralPath</code> treats the path as written. Git Bash spells the C drive <code>/c</code>. Quotes keep a path with spaces together. The final command in each row displays the directory you reached.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Terminal tab</th><th>Enter the workspace</th><th>Check the location</th></tr></thead><tbody>
+<tr><td>Command Prompt</td><td><code>cd /d "C:\Users\Ada\AssemblyLab\CmdLab"</code></td><td><code>cd</code></td></tr>
+<tr><td>PowerShell 7</td><td><code>Set-Location -LiteralPath 'C:\Users\Ada\AssemblyLab\PwshLab'</code></td><td><code>Get-Location</code></td></tr>
+<tr><td>Git Bash</td><td><code>cd "/c/Users/Ada/AssemblyLab/BashLab"</code></td><td><code>pwd</code></td></tr>
+</tbody></table></div>
+<p>From here on, <em>the workspace</em> means the folder belonging to the current tab. At each command, predict the result, run it in all three tabs, then compare what happened. When a listing is identical in every shell it appears once. Create each required source file in the corresponding location in each workspace. You can write an edit once and copy the saved file into the other two matching locations. Keep the fixture and search text identical. No completed project is needed.</p>
+<p>We need the same development tools on every machine. Create a plain text file named <code>global.json</code> in the workspace with the following content. In an editor’s Save As dialog, check that the file has no extra <code>.txt</code> suffix. This file tells the .NET command which SDK to use when you run it here. It has no effect on a project in an unrelated directory.</p>
+<listing action="write" file="global.json" id="pin" lang="json" caption="Create global.json in the workspace">{
+  "sdk": {
+    "version": "10.0.405",
+    "rollForward": "disable",
+    "allowPrerelease": false
+  }
+}</listing>
+<p>Now ask the command in this folder which SDK it selected. A long list of installed SDKs was useful during preparation. Here we want a single version.</p>
+<listing action="command" id="version" caption="Run in each of the three workspaces">dotnet --version</listing>
+<listing action="stdout" id="expected-sdk" caption="Expected version">10.0.405</listing>
+<p class="issues"><strong>Common issues</strong> · <a href="sdk-selection.html">The version differs or the command cannot select an SDK</a></p>
+
+<h2 id="project">5.2 Create a solution and one project</h2>
+<p>A <em>project</em> tells .NET what to build. A <em>solution</em> groups related projects so you can work on them together. We will start with a single executable project, then add a client and tests later. Naming the solution <code>Inspector</code> does not install or launch MCP Inspector. It is the name of your own collection of projects.</p>
+<p>Run the next command in the workspace. The <code>new</code> command applies a standard template. Here <code>sln</code> selects a solution, <code>--name</code> gives it a name and <code>--format</code> selects the XML solution format. Look for <code>Inspector.slnx</code> beside <code>global.json</code>.</p>
+<listing id="new-solution" action="command" caption="Create the solution">dotnet new sln --name Inspector --format slnx</listing>
+<p>Make the executable project next. <code>--output Server</code> creates the project inside a new folder. We explicitly choose .NET 10. The final switch defers dependency restoration until the build. Open <code>Server/Server.csproj</code> and find <code>OutputType</code>, <code>TargetFramework</code> and <code>ImplicitUsings</code>. They tell you that this project produces an executable program, targets .NET 10 and makes common namespaces available automatically.</p>
+<listing id="new-server" action="command" caption="Create the console application">dotnet new console --name Server --output Server --framework net10.0 --no-restore</listing>
+<p>One more command makes the solution aware of this project. Notice that <code>Server.csproj</code> is inside the <code>Server</code> folder. We are still issuing commands from the workspace.</p>
+<listing id="add-project" action="command" caption="Include the project in Inspector.slnx">dotnet sln Inspector.slnx add Server/Server.csproj</listing>
+<p>For the rest of the exercise you may work in either editor. In Visual Studio, open <code>Inspector.slnx</code> and expand <strong>Server</strong> in Solution Explorer. In VS Code, use the Editor window and choose <strong>File</strong>, then <strong>Open Folder</strong>. Open the workspace containing the solution, for example <code>AssemblyLab/PwshLab</code>, and expand <strong>Server</strong> in Explorer. Find <code>Program.cs</code> in both cases. Its greeting comes from the console template. We will replace it shortly.</p>
+<p>Microsoft documents the distinction between <a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new">creating a project from a template</a> and <a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln">adding an existing project to a solution</a>. Being able to recognize the two operations is useful when a file exists on disk but a project is missing from Solution Explorer.</p>
+
+<h2 id="inputs">5.3 Put the data and the reader in their different places</h2>
+<p>There are two supplied files. The first is <code>Atlas.dll</code>. Our program will open it as data. The second is <code>AssemblyMetadata.cs</code>. The C# compiler will include it in our program. Mixing up those roles can lead to adding Atlas as a reference, which is unnecessary. We want to know what Atlas declares without calling any of its methods.</p>
+<listing action="mkdir" id="fixture-dir" caption="Create a folder for the known sample">mkdir fixtures</listing>
+<p>Save <a href="Atlas.dll" download="Atlas.dll">Atlas.dll</a> in this new folder. If you have extracted the offline book, you can copy it directly from the folder containing <code>index.html</code>. The following line is a relative file location. Do not type it as a command.</p>
+<listing action="fixture" file="fixtures/Atlas.dll" id="fixture" caption="Location of the supplied DLL">fixtures/Atlas.dll</listing>
+<p>Use only the original course sample for this exercise. Check its <a href="SHA256SUMS.txt">SHA-256 digest</a> against the downloaded copy. In Command Prompt run <code>certutil -hashfile fixtures\Atlas.dll SHA256</code>. In PowerShell 7 run <code>Get-FileHash -Algorithm SHA256 -LiteralPath './fixtures/Atlas.dll'</code>. In Git Bash run <code>sha256sum ./fixtures/Atlas.dll</code>. Each program labels its output differently. Compare the 64 hexadecimal digits in each result with the Atlas.dll entry, ignoring letter case. A match establishes agreement with the listed bytes. It neither identifies the publisher independently nor establishes that arbitrary DLLs are safe. Microsoft <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.portableexecutable.pereader?view=net-10.0">limits the underlying reader to trusted input</a>.</p>
+<p>Place <code>AssemblyMetadata.cs</code> beside <code>Program.cs</code> in <code>Server</code>. Either <a href="AssemblyMetadata.cs" download="AssemblyMetadata.cs">download the C# file</a> to that location or create a blank C# file there and paste the listing below. Choose one route. If the editor generated an empty class, replace all of it. Save the file. The standard project includes C# files in the project folder automatically.</p>
+<details><summary>Open the complete metadata reader to copy it</summary>
+<listing action="helper" file="Server/AssemblyMetadata.cs" id="helper" lang="csharp" caption="Supplied file · Server/AssemblyMetadata.cs" />
+</details>
+<p>You can close the listing now. What matters for this course is its public interface. The operation <code>Search</code> accepts a readable stream and a fragment of a name. It returns a collection of declarations. Each declaration has a <code>DeclaringType</code>, a <code>Name</code> and a <code>Signature</code>. The name alone will be identical for our two overloads. The signature shows the parameters that distinguish them.</p>
+
+<h2 id="call">5.4 Write the call yourself</h2>
+<p>Replace the entire contents of <code>Server/Program.cs</code> with the following lines. <code>Inspection</code> is the namespace in the source you just added. The first <code>using</code> lets us refer to its types by their short names. The second has a different purpose. It arranges for the open file to be closed when execution leaves this scope, even when an exception interrupts the search.</p>
+<listing action="replace" file="Server/Program.cs" id="open" lang="csharp" caption="Replace the generated greeting in Server/Program.cs">using Inspection;
+
+// This local experiment reads only the known course sample.
+using var assembly = File.OpenRead("fixtures/Atlas.dll");</listing>
+<p>The compiler can already build these lines, but they would open and close a file without telling us anything about it. At the end of the file add the following two lines. <code>args</code> contains the arguments supplied when you launch a console program. We choose a default when there are none. Otherwise the first argument becomes the search term.</p>
+<listing action="append" file="Server/Program.cs" id="search" lang="csharp" caption="Append the search to Server/Program.cs">var fragment = args.Length == 0 ? "ReadAsync" : args[0];
+var declarations = AssemblyMetadata.Search(assembly, fragment);</listing>
+<p><code>AssemblyMetadata</code> names a C# type. <code>Search</code> is a static method, so you call it on the type without constructing an object. Its first argument is the stream you already opened. Its second is the text to look for. The letters in <code>ReadAsync</code> are search data. Neither of the two methods called <code>ReadAsync</code> executes during this search.</p>
+<p>Now make the result visible. Append the following lines. Printing the count even for an empty collection allows us to distinguish an empty result from a program that never reached this point. We use <code>Console.Error</code> for these diagnostics because the server will reserve its standard output for messages to a client. At this stage the console may show both streams in the same window.</p>
+<listing action="append" file="Server/Program.cs" id="print" lang="csharp" caption="Append diagnostics to Server/Program.cs">Console.Error.WriteLine($"Matches: {declarations.Count}");
+foreach (var declaration in declarations)
+{
+    Console.Error.WriteLine(declaration.Signature);
+}</listing>
+
+<details><summary>Compare the completed local program with your three edits</summary>
+<listing id="compare-local" lang="csharp" join="open search print" caption="Comparison only · The local Server/Program.cs after these edits" />
+</details>
+<h2 id="run">5.5 Establish what the result proves</h2>
+<p>Save your changes. Build the solution from the workspace. The first option below prevents reuse of background build servers. The second limits MSBuild to one worker. These switches make the build easier to reproduce across machines. The resulting program behaves the same without them.</p>
+<listing action="command" id="build-local" caption="Build from the workspace">dotnet build Inspector.slnx --disable-build-servers -m:1</listing>
+<p>Check for a successful build before running the next command. Which DLL will execute? <code>Server.dll</code> contains your new program. It opens <code>fixtures/Atlas.dll</code> relative to the workspace from which you launched it. The location of the program and the working directory of its process are distinct.</p>
+<listing action="run" id="run-local" caption="Run the program with its default search term">dotnet Server/bin/Debug/net10.0/Server.dll</listing>
+<listing action="stderr" id="signatures" caption="Expected diagnostic output"><![CDATA[Matches: 2
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)
+System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)]]></listing>
+<p class="issues"><strong>Common issues</strong> · <a href="missing-fixture.html">The program cannot open Atlas.dll</a></p>
+<p>Both methods return the same kind of value. Look past the name to the parentheses. One declaration accepts a string. The other also accepts a cancellation token. The result gives you evidence about the exact file you selected. It cannot tell you whether another project compiles against a different copy of the library.</p>
+<p>Predict the output if you ask for a name that this file does not declare. Change just the last part of the launch command. No source code or rebuild is needed.</p>
+<listing action="run" id="run-empty" caption="Vary the search term on the command line">dotnet Server/bin/Debug/net10.0/Server.dll NoSuchMember</listing>
+<listing action="stderr" id="empty" caption="Expected diagnostic output">Matches: 0</listing>
+<p>There is a subtle difference between these two explanations. “The method was not found” describes a completed search with no matching declarations. “The DLL could not be opened” means the search was never performed. The second event would occur before our count statement. We will make this difference visible to the MCP client when we write the handler.</p>
+<h3>Compare the three runs</h3>
+<p>Rerun the default search in each tab and check the exit code immediately after it finishes. Enter <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 and <code>echo "$?"</code> in Git Bash. Repeat with <code>NoSuchMember</code>. For each shell record the search text, count and exit code. The default yields two signatures, the changed input yields zero, and both runs exit with code 0. What does that zero establish? The process finished successfully. The count tells you whether a declaration matched.</p>
+<p>Keep all three workspaces. When later exercises send messages to the child process, repeat each exchange with a fresh process in its corresponding tab. This will give you a way to ask whether a changed result followed a change in the request or in how a shell passed it along.</p>
+<h2 id="recap">What we have established</h2>
+<p>Your ordinary C# program can read the sample and distinguish two overloads from an empty result. It cannot yet answer a client. Next, the same search becomes the body of a tool handler. Before the server accepts a path from another program, it must limit which file the request can select. A hard-coded sample path is useful for this local experiment only.</p>
+</div>

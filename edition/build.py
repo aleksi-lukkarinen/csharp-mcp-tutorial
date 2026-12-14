@@ -1,0 +1,226 @@
+"""Build a fresh offline author proof or a five-chapter review candidate. No deployment."""
+import argparse
+import html
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import zipfile
+
+from lxml import etree
+from lxml import html as dom
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+
+from .assets import ROOT, ED, CONTROLS, FILES, data, digest, make, read, require, slug, write
+
+h = html.escape
+TITLE = "Building a C# MCP Assembly Inspector"
+OPENING = ["prerequisites", "introduction", "json-rpc", "mcp", "first-server"]
+LABELS = {"proof": "Author proof · Partial chapters · Work in progress",
+          "review": "Editorial review · Chapters 1–5 · Unpublished"}
+fmt = HtmlFormatter(nowrap=True, style="friendly")
+
+
+def select(m, mode):
+    require(mode in LABELS, "A release requires a separate, owner-approved workflow")
+    chapters, extras = m["chapters"], m["extras"]
+    require([c["number"] for c in chapters] == [*range(1, 26), None], "Unexpected chapter sequence")
+    ids = [slug(c["id"]) for c in chapters + extras]
+    require(len(ids) == len(set(ids)) and "index" not in ids, "Duplicate or reserved page ID")
+    require(ids[:5] == OPENING and ids[24:26] == ["advanced-shells", "code-mode"], "Course order changed")
+    for item in chapters:
+        for field in ("entry", "goal", "tools", "action", "summary", "title"):
+            require(item[field].strip(), "Missing course-map field " + field)
+    units = chapters[:5] + extras
+    for unit in units:
+        require(unit["status"] in ("draft","ready"), "Missing active unit " + unit["id"])
+        if mode == "review":
+            require(unit["status"] == "ready", "Incomplete " + unit["id"])
+    return units
+
+
+def page(c):
+    return c["id"] + ".html"
+
+
+def link(href, title):
+    return '<a href="'+h(href)+'">'+h(title)+'</a>'
+
+
+def anchor_names(m, units):
+    pages = {page(u) for u in units}
+    all_pages = {page(u) for u in m["chapters"]+m["extras"]}
+    require(m["aliases"].get("ch-1")=="introduction.html" and
+            m["aliases"].get("ch-2")=="prerequisites.html", "Old aliases must follow the topic")
+    for key, url in m["aliases"].items():
+        slug(key)
+        require(url.split("#")[0] in all_pages, "Unknown legacy destination "+url)
+    return {k:v for k,v in m["aliases"].items() if v.split("#")[0] in pages}
+
+
+def wrap(title, content, mode, extra=""):
+    return f"""<!doctype html>
+<html lang="en" data-reader-preference-key="csharp-mcp-stdio-course">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes">
+<title>{h(title)}</title><link rel="stylesheet" href="book.css"><script defer src="reader.js"></script></head>
+<body><a class="skip" href="#book">Skip to reading</a><header id="top">
+<div class="brand">C# <b>/</b> MCP <span>Assembly Inspector · .NET 10</span></div>
+{read(CONTROLS/'reader-controls.html')}</header>
+<main data-reader-content id="book"><p class="issued">{LABELS[mode]}</p>{content}</main>{extra}</body></html>"""
+
+
+def course_map(m, units):
+    items = []
+    for c in m["chapters"]:
+        name = f'{c["number"] or "Bonus"}. {c["title"]}'
+        name = link(page(c), name) if c in units else h(name)
+        fields = "".join(f"<dt>{k}</dt><dd>{h(c[v])}</dd>" for k,v in
+                         (("Entry","entry"),("Goal","goal"),("Tools","tools"),("Activity","action")))
+        items.append(f"<li><h3>{name}</h3><dl>{fields}</dl></li>")
+    return '<ol class="map">'+"".join(items)+"</ol>"
+
+
+def figure(item, c, n, out):
+    key, label = slug(item.attrib["id"]), item.attrib["caption"]
+    code = (item.text or "").strip("\n")
+    action = item.get("action", "read")
+    allowed = {"read","command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"}
+    require(action in allowed, "Invalid listing action")
+    require(not list(item), "Use CDATA in listing "+key)
+    require(action=="read" or c["id"]=="first-server", "Replay actions belong in Chapter 5")
+    if action == "helper":
+        require(not code, "Helper has exactly one source")
+        code = read(out/"AssemblyMetadata.cs").rstrip("\n")
+    require(code.strip(), "Missing text in "+key)
+    language = item.get("lang", "text")
+    if language == "json":
+        json.loads(code)
+    lex = get_lexer_by_name(language, stripnl=False, ensurenl=False)
+    printed = highlight(code, lex, fmt).removesuffix("\n")
+    file = item.get("file","")
+    number = str(c.get("number") or c["id"])+"."+str(n)
+    f = dom.fragment_fromstring(f'''<figure id="{key}" data-action="{action}" data-file="{h(file)}">
+<figcaption><span>Listing {number} · {h(label)}</span>
+<button hidden type="button" aria-label="Copy listing {number}">Copy</button></figcaption>
+<pre tabindex="0"><code>{printed}</code></pre></figure>''')
+    require(f.xpath('.//code')[0].text_content()==code, "Copy mismatch "+key)
+    return f
+
+
+def chapter(c, m, units, out, mode):
+    src = read(ED/"pages"/page(c))
+    require("<!DOCTYPE" not in src.upper(), "Do not include a document type")
+    body = etree.fromstring(src.encode(), parser=etree.XMLParser(resolve_entities=False,no_network=True))
+    require(body.tag=="div", "Use a div as the fragment root")
+    for t in body.xpath(".//listing[@join]"):
+        require(t.get("action","read")=="read" and not t.text, "Comparison listing must be read-only")
+        sources=[]
+        for ident in t.attrib["join"].split():
+            part=body.xpath(".//listing[@id=$name and not(@join)]",name=ident)
+            require(len(part)==1 and part[0].text, "Missing comparison source "+ident)
+            sources.append(part[0].text.strip("\n"))
+        t.text="\n".join(sources)
+    for i, t in enumerate(body.xpath(".//listing"), 1):
+        replacement = figure(t,c,i,out)
+        replacement.tail=t.tail
+        t.getparent().replace(t,replacement)
+    for t in body.xpath(".//course-map"):
+        replacement=dom.fragment_fromstring(course_map(m,units))
+        t.getparent().replace(t,replacement)
+    headings = body.xpath(".//h2")
+    require(bool(headings), "Missing sections "+c["id"])
+    links = ''.join("<li>"+link("#"+slug(t.attrib["id"]),"".join(t.itertext()))+"</li>" for t in headings)
+    local = f'<nav aria-label="Sections" class="within"><ul>{links}</ul></nav>'
+    number = c.get("number")
+    label = f"Chapter {number:02}" if number else "Common issues"
+    navigation = [link("index.html#contents", "Contents")]
+    if number:
+        i = units.index(c)
+        if i:
+            navigation.insert(0, link(page(units[i-1]), "Previous · "+units[i-1]["title"]))
+        if i<4:
+            navigation.append(link(page(units[i+1]), "Next · "+units[i+1]["title"]))
+    else:
+        require(bool(c["return_to"]), "Missing return targets")
+        for url in c["return_to"]:
+            target=next(u for u in units if page(u)==url.split("#")[0])
+            require("#" in url, "Return to a specific step")
+            navigation.append(link(url,"Resume · "+target["title"]))
+    text=etree.tostring(body, method="html",encoding="unicode")
+    return wrap(c["title"], f'<article id="{c["id"]}"><p class="kicker">{label}</p><h1>{h(c["title"])}</h1>'
+                +local+text+"<footer>"+" ".join(navigation)+"</footer></article>",mode)
+
+
+def index(m, units, mode):
+    def group(group):
+        return "<ol>"+''.join(f'<li><span>{c.get("number","•")}</span><div>{link(page(c),c["title"])}'
+                              +f'<p>{h(c["summary"])}</p></div></li>' for c in group)+"</ol>"
+    aliases = anchor_names(m,units)
+    legacy = "".join(f'<p class="alias" id="{h(k)}">{link(url,"Continue to this topic")}</p>'
+                     for k,url in aliases.items())
+    # Use only already checked, static hrefs, with a working fallback for readers without JS.
+    script = """<script>
+function followBookmark(){
+ const el=document.getElementById(location.hash.slice(1));
+ if(el && el.classList.contains('alias')) location.replace(el.firstElementChild.href);
+}
+addEventListener('hashchange',followBookmark); followBookmark();
+</script>"""
+    intro = ("These are draft passages. The practical sequence currently ends at a local C# search."
+             if mode=="proof" else "The first five chapters are available for editorial review.")
+    downloads=' '.join(f'<a href="{name}" download>{name}</a>' for name in
+                       (*FILES, "SHA256SUMS.txt","Atlas-NOTICE.txt"))
+    content = (f'{legacy}<section class="cover"><p class="kicker">Model Context Protocol</p><h1>{TITLE}</h1>'
+               +f'<p class="lead">{intro}</p></section><nav id="contents" aria-label="Contents">'
+               +'<h2>Chapters</h2>'+group(units[:5])+'<h2>Common issues</h2>'+group(units[5:])+'</nav>'
+               +'<h2 id="files">Files for Chapter 5</h2><nav class="downloads">'+downloads+'</nav>')
+    return wrap(TITLE,content,mode,script)
+
+
+def shared():
+    return {"book.css":"\n".join([read(CONTROLS/"reader-controls.css"),fmt.get_style_defs("pre"),
+                                  read(ROOT/"publishing/book.css"),read(ED/"layout.css")]),
+            "reader.js":read(CONTROLS/"reader-controls.js")+"\n"+read(ROOT/"publishing/book.js")}
+
+
+def render(out, m, mode):
+    units=select(m,mode)
+    for unit in units:
+        write(out/page(unit), chapter(unit,m,units,out,mode))
+    write(out/"index.html",index(m,units,mode))
+    for name,value in shared().items():
+        write(out/name,value)
+    write(out/"inventory.json",json.dumps({"mode":mode,"files":{p.name:digest(p) for p in sorted(out.iterdir())
+                                                                if p.name!="inventory.json"}},indent=2)+"\n")
+
+
+def build(name, mode):
+    from .verify import verify
+    m=data(ED/"manifest.json")
+    select(m,mode)
+    base=ROOT/"artifacts"
+    require(not base.is_symlink(),"Unsafe output directory")
+    base.mkdir(exist_ok=True)
+    target=base/slug(name)
+    require(not target.exists() and not target.is_symlink(), "Choose a fresh --name. Existing outputs are preserved.")
+    with TemporaryDirectory(dir=base) as tmp:
+        work=Path(tmp)/"candidate"
+        out=work/"site"
+        out.mkdir(parents=True)
+        make(out)
+        render(out,m,mode)
+        verify(out)
+        with zipfile.ZipFile(work/"reading-copy.zip","w",zipfile.ZIP_DEFLATED) as z:
+            for file in sorted(out.iterdir()):
+                z.write(file,file.name)
+        work.rename(target)
+    print(target/"reading-copy.zip")
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--mode",choices=LABELS,default="proof")
+    cli.add_argument("--name",required=True)
+    args=cli.parse_args()
+    build(args.name,args.mode)

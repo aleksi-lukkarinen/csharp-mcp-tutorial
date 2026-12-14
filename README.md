@@ -1,3 +1,9 @@
+# Revised textbook edition
+
+Use the [current plan](edition/PLAN.md) and [authoring workflow](edition/WORK.md). The text below records the previous pilot. Its chapter order, starter and publisher are historical.
+
+---
+
 # Run the Assembly Inspector tutorial pilot
 
 This repository seed contains the approved course plan, SDK selection, project instructions, two ready-to-paste prompts and an acceptance checklist. It is designed for a new private tutorial repository. The pilot produces the first runnable lesson and its two short follow-on exercises.

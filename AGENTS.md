@@ -1,15 +1,25 @@
-# Assembly Inspector tutorial pilot
+# Assembly Inspector textbook edition
 
-Use the repository's `$create-programming-tutorials` skill for this pilot. Its entry point is `.agents/skills/create-programming-tutorials/SKILL.md`. The course plan defines what to teach. Use the skill to design and inspect how a reader learns it. Invoke it explicitly in the author and reviewer briefs. Open the references needed for the assigned work.
+Read edition/PLAN.md, edition/WORK.md and edition/REVIEW.md before making changes.
+They govern this edition. The pilot, old HTML plan, book/, legacy publishing
+scripts and checkpoint numbers are historical. Never build this edition with
+publishing/build.py or verify it with verification/reconstruct.py.
 
-The implementation author supplies reconstructable code checkpoints, fixtures and evidence for the reader's first debugging exercise. The tutorial author uses the progression, prerequisites and editorial references to write and replay the lesson and applies the reader-controls guidance when producing HTML. The reviewer independently checks the entry state, what the reader must predict or explain, missing edits and the transition to the following chapter. Keep review evidence in the pilot report. Reader-facing prose should teach MCP.
+Use the current personal tutorial guidance privately if available. The older
+repository copy provides supporting references and reader controls. Combine
+those with the explicit requirements in edition/ rather than assuming that a
+new private version is installed. Disclose which guidance was available.
+Never commit private skills, personal paths, prompt logs or credentials.
 
-Read `course/assembly-inspector-course-plan.html` for the teaching sequence, contracts, product surfaces, version table, and official sources. Start with Chapters 2–5. Read `pilot/acceptance.md` before editing. The pilot opens with one genuine tool, `search_api(path, nameContains)`. The reader first builds and calls the server, then writes a request by hand, then writes the first C# client.
+The immediate deliverable is five complete, separate review chapters.
+Start from the author's source files in edition/pages/. They are partial drafts.
+The reader begins practical work in an empty folder with only Atlas.dll
+and AssemblyMetadata.cs supplied. No starter solution or supplied MCP code.
+Keep the historical code and evidence available for authors without making
+their use a reader requirement.
 
-Use .NET 10, C# 14 and ModelContextProtocol.Core 2.4.1 as the sole directly referenced MCP SDK package in each peer. Construct dependencies explicitly. Use MSTest 4 with Microsoft.Testing.Platform. Global.json pins the SDK and runner. Put diagnostic output on stderr. Use the official stable MCP 2026-07-28 specification and versioned SDK references for wire and API claims. Record the protocol revision actually used for each exercise.
+Every reader completes each command-line exercise in Command Prompt, PowerShell 7 and Git Bash, using Windows Terminal as the host. A common command can be printed once with an explicit instruction to run it in all three tabs. Where syntax differs, show all three spellings. Keep the fixture, arguments, expected results and failure cases identical. Give each shell a fresh process, session or working folder when an operation changes state. Install each workstation product once. GUI exercises remain in the named application.
 
-Work from source-controlled checkpoints. For the reader's starter, supply a locally buildable fixture with two public ReadAsync overloads, the metadata adapter and the access policy from the course plan. Keep assembly inspection mechanics in the supplied adapter. Scope reads to the configured roots and read the authorized open handle. Keep domain tests hermetic. Identify real child-process, native file-policy and GUI checks separately.
-
-Write a continuous chapter with an introduction, worked and commented code, exact UI actions, observed outputs, interpretation, a summary and a transition. Keep prerequisites explicit. Credit official sources next to the claims they support. Explain conventional terminology and preserve the course plan's chapter order. Keep troubleshooting in standalone entries with small links from the main text. Cite only UI actions observed in the named host as executed.
-
-Record commit IDs, runtime versions, command lines, exit statuses and assertions. Use relative repository paths in evidence where possible. Give each author a disjoint set of files and integrate dependent work in order. Never insert an approval token, an authenticated Inspector URL, or credentials into the repository or evidence. The pilot deliverable is a reviewable branch or patch and a verdict. Production site publication is a separate task.
+Preserve the order and separate editorial decisions from technical evidence.
+Complete the first five chapters before seeking human editorial review.
+Do not start Chapter 6, merge or publish until the owner explicitly agrees.

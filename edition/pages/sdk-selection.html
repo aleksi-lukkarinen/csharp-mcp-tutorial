@@ -1,0 +1,12 @@
+<div>
+<h2 id="symptom">Which check failed?</h2>
+<p>On Windows, <code>dotnet --list-sdks</code> may fail to show SDK 10.0.405. A second possible symptom is that <code>dotnet --version</code> works in your user directory but reports a different SDK or a selection failure inside a project. The first check concerns installed copies. The second also depends on the directory in which you run the command.</p>
+<h2 id="repair">Find the active copy</h2>
+<ol>
+<li>Open a fresh Command Prompt from Start or select Command Prompt in Windows Terminal. Enter <code>where.exe dotnet</code>. If nothing is found, check Installed apps for a .NET SDK. If an SDK exists, repair its installation or ask your administrator to check command discovery and architecture.</li>
+<li>Run <code>dotnet --list-sdks</code>. If 10.0.405 is missing, install the matching Windows SDK from the <a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0">official downloads</a> or request it through your managed software channel. Leave other versions installed.</li>
+<li>Open a new window and repeat the list command. Repeat <code>dotnet --list-sdks</code> in fresh Command Prompt, PowerShell 7 and Git Bash tabs. If only one tab differs, compare <code>where.exe dotnet</code>, <code>(Get-Command dotnet).Source</code> and <code>type -a dotnet</code> in their respective tabs. If you have no project yet, seeing 10.0.405 in all three finishes this check. Resume preparation below.</li>
+<li>If you already made the practice folder, use <code>cd /d "C:\Users\Ada\AssemblyLab\CmdLab"</code> with your actual path. Enter <code>dir global.json</code>. If the file is absent, check the folder and whether the file was saved with an extra extension. Verify the SDK version entry in that file. Do not edit unrelated projects.</li>
+<li>Enter <code>dotnet --version</code> here. You should see 10.0.405. If you see a different result, run <code>dotnet --info</code> to check architecture and the selected SDK. Compare the executable locations from the first step before changing anything else. See Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/core/tools/global-json">selection rules</a>.</li>
+</ol>
+</div>

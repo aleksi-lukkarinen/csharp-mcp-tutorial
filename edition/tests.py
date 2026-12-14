@@ -1,0 +1,124 @@
+"""Negative controls and a simulated subprocess self-test of the verifier."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from lxml import html
+
+from .assets import ED, consolidate, data, slug
+from .build import OPENING, anchor_names, select
+from .peer import check, EXPECTED
+from .replay import path, command, check_dependencies
+from .review import GOALS, template, assess
+
+
+class Contracts(unittest.TestCase):
+    def setUp(self):
+        self.m=data(ED/"manifest.json")
+
+    def test_order(self):
+        self.assertEqual([u["id"] for u in select(self.m,"proof")[:5]],OPENING)
+
+    def test_no_release(self):
+        with self.assertRaises(ValueError):
+            select(self.m,"release")
+
+    def test_incomplete(self):
+        self.m["chapters"][3]["status"]="draft"
+        with self.assertRaisesRegex(ValueError,"Incomplete"):
+            select(self.m,"review")
+
+    def test_direct_mcp_dependencies(self):
+        names={"ModelContextProtocol.Core":{}}
+        data={"project":{"frameworks":{"net10.0":{"dependencies":names}}},
+              "libraries":{"ModelContextProtocol.Core/2.4.1":{},"Microsoft.Extensions.DependencyInjection/10.0.0":{}}}
+        check_dependencies(data)
+        names["ModelContextProtocol"]={}
+        with self.assertRaisesRegex(ValueError,"only the Core"):
+            check_dependencies(data)
+
+    def test_bad_path(self):
+        for name in ("../a","a/../b","c:/file","/tmp/x"):
+            with self.assertRaises(ValueError):
+                path(Path("."),name)
+
+    def test_device_name(self):
+        with self.assertRaises(ValueError):
+            slug("con")
+
+    def test_command(self):
+        with self.assertRaises(ValueError):
+            command("dotnet build A.slnx && echo hi","command")
+
+    def test_legacy_topic(self):
+        self.m["aliases"]["ch-1"]="prerequisites.html"
+        with self.assertRaises(ValueError):
+            anchor_names(self.m,select(self.m,"proof"))
+
+    def test_helper(self):
+        for marker in ("namespace Inspection;","class TypeNames","record AssemblyIdentity("):
+            self.assertEqual(consolidate().count(marker),1)
+
+    def test_review(self):
+        docs={p+".html":html.fromstring('<div><h2 id="one">Example</h2><p>The field is required.</p></div>')
+              for p in GOALS}
+        record=template("test")
+        record.update(decision="recommend review",author="writer",reviewer="editor")
+        for entry in record["observations"]:
+            entry.update(section="one",passage="The field is required.",question_or_action="Omit it.",
+                         answer_and_evidence="The input is invalid.",outside_knowledge="none",
+                         decision="supported")
+        assess(record,docs,"test")
+        with self.assertRaisesRegex(ValueError,"another edition"):
+            assess(record,docs,"other")
+        record["observations"][0]["passage"]="The reader has been taught this."
+        with self.assertRaisesRegex(ValueError,"Unsupported citation"):
+            assess(record,docs,"test")
+
+    def peer(self, defect):
+        # This little peer exercises the harness. It is not the SDK server.
+        script = """
+import sys,json
+fault=sys.argv[1]
+signatures=json.loads(sys.argv[2])
+for line in sys.stdin:
+    msg=json.loads(line)
+    ident=msg['id']
+    if ident==1:
+        result={'supportedVersions':['2026-07-28']}
+        sys.stderr.write('d'*131072)
+        sys.stderr.flush()
+    elif ident==2:
+        result={'tools':[{'name':'search_api','inputSchema':{'required':['path','nameContains']}}]}
+    elif ident==5 and fault!='allowed':
+        result={'isError':True}
+    else:
+        ds=[] if ident==4 else [{'signature':s,'declaringType':'Atlas.Reader','name':'ReadAsync'} for s in signatures]
+        result={'structuredContent':{'declarations':ds}}
+    result['resultType']='complete'
+    if fault=='noise':
+        print('Listening on stdio',flush=True)
+    print(json.dumps({'id':ident if fault!='id' else -2,'jsonrpc':'2.0','result':result}),flush=True)
+"""
+        with tempfile.TemporaryDirectory() as work:
+            check([sys.executable,"-c",script,defect,json.dumps(EXPECTED)],Path(work))
+
+    def test_good_peer(self):
+        self.peer("none")
+
+    def test_stdout_contamination(self):
+        with self.assertRaises(ValueError):
+            self.peer("noise")
+
+    def test_wrong_reply(self):
+        with self.assertRaisesRegex(ValueError,"Unexpected response"):
+            self.peer("id")
+
+    def test_forbidden_file(self):
+        with self.assertRaisesRegex(ValueError,"No refusal"):
+            self.peer("allowed")
+
+
+if __name__=="__main__":
+    unittest.main()
