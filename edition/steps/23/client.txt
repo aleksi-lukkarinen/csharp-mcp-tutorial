@@ -1,0 +1,6 @@
+    if (args is ["catalog"])
+    {
+        if (catalogLaunch) return await CatalogDemo.Run(client, limit.Token);
+        Console.Error.WriteLine("Start a fresh client with --session catalog.");
+        return 2;
+    }

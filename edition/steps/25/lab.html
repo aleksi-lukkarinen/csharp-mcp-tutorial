@@ -1,0 +1,144 @@
+<div>
+<h2 id="lab-observe">Find the decision before writing the script</h2>
+<p>Keep the compiled client and the training cache in each workspace. The commands in this chapter run the client from the folder containing <code>Inspector.slnx</code>. Use the standard account. If a folder name or rule below prevents a run, stop and check the <a href="managed-install.html#decision">managed workstation procedure</a>. A script can be subject to a separate approval or signing rule even when its individual commands already work. Keep the approved policy in place.</p>
+<p>Start from the <a href="package-history.html">package history</a>. We want the particular overload with the cancellation token in the <code>net10.0</code> asset. Give the client a version and record both its output and immediate exit status. In a command written on one line, <code>decide</code> and the version are two separate arguments.</p>
+<run expect="&quot;decision&quot;:&quot;found&quot;">decide 1.0.0</run>
+<run expect="&quot;decision&quot;:&quot;absent&quot;" exit="1">decide 1.3.0</run>
+<run expect="&quot;decision&quot;:&quot;inconclusive&quot;" exit="4">decide 1.2.0</run>
+<run expect="&quot;decision&quot;:&quot;failed&quot;" exit="2">decide invalid</run>
+<p>Four different decisions deserve different actions. We can suggest using the overload with the first tested reference. For 1.3.0 we must consider another overload or another version. For 1.2.0 we need the missing evidence. The word <code>invalid</code> deliberately fails the client’s version check before an investigation. It would be a mistake to treat all three nonzero statuses as “absent”.</p>
+<p>Leave the last status visible. Repeat the unknown-tool case from <a href="failures.html">Chapter 13</a>. Predict whether this client will produce a version record.</p>
+<run expect="Protocol error -32602" exit="2">audit protocol</run>
+<p>Both runs return 2. In the first run you have an explicit record of an invalid selection. In the second the protocol error appears on standard error and there is no decision on standard output. The negative number belongs to the JSON-RPC error. The process status is a choice our C# client made on catching the exception. Neither can tell us whether the overload exists.</p>
+<p>Which other program might return 1? The <code>dotnet</code> launcher itself can fail before the client starts. We will require the client’s matching record as well as a status. This limits the damage a bad path or broken build can do to our conclusion.</p>
+
+<h2 id="lab-capture">Capture one case by hand</h2>
+<p>In File Explorer create an unused folder called <code>First check</code> inside each workspace. The space in the name is deliberate. Do not reuse a folder from an earlier attempt. The <code>&gt;</code> operator opens a file for output and can replace its contents. <code>1&gt;</code> selects standard output and <code>2&gt;</code> selects standard error. Keep these separate so that a diagnostic cannot become a row of application data.</p>
+<p>Perform the following three versions of the exercise, one in each named tab. Work down each listing one line at a time. Capture the status before inspecting the files. A later command could overwrite it.</p>
+<listing id="lab-cap-cmd" caption="Command Prompt · save before displaying"><![CDATA[dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0 1>"First check\answer.json" 2>"First check\events.txt"
+set "rc=%ERRORLEVEL%"
+type "First check\answer.json"
+type "First check\events.txt"
+if "%rc%"=="1" echo Check the record for absence]]></listing>
+<listing id="lab-cap-pwsh" lang="powershell" caption="PowerShell 7 · retain the native process status"><![CDATA[dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0 1> 'First check/answer.json' 2> 'First check/events.txt'
+$rc = $LASTEXITCODE
+Get-Content -LiteralPath 'First check/answer.json'
+Get-Content -LiteralPath 'First check/events.txt'
+if ($rc -eq 1) { 'Check the record for absence' }]]></listing>
+<listing id="lab-cap-bash" lang="bash" caption="Git Bash · save the status of the preceding command"><![CDATA[dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0 1>"First check/answer.json" 2>"First check/events.txt"
+rc=$?
+cat "First check/answer.json"
+cat "First check/events.txt"
+if [[ $rc == 1 ]]; then printf '%s\n' 'Check the record for absence'; fi]]></listing>
+<p>Expect one line in the answer file, <code>{"version":"1.3.0","decision":"absent"}</code>. Compare the revision and server diagnostics in the other file. The conditional prints a reminder because you saved 1. A launcher failure might print the same reminder. It could not on its own supply this answer. If your managed PowerShell profile treats native nonzero codes as terminating errors, record the behavior and use the approved script route below where permitted.</p>
+
+<h2 id="lab-input">Give one process several lines</h2>
+<p>Recall the <a href="handwritten-requests.html#foreground">server reading your next line</a>. Now let <em>our client</em> read lines while it talks to the server through a separate connection. We will supply commands in the client’s own input language. The client will construct the protocol messages.</p>
+<p>First test the command-line boundary. Enter this same line in all three tabs. The double quotes keep the space inside a single argument. Expect exactly <code>Åbo lab</code> on standard output and status 0. Check the first letter as well as the space.</p>
+<listing id="lab-quote" caption="All three tabs · one argument with a space and a non-ASCII letter">dotnet Client/bin/Debug/net10.0/Client.dll label "Åbo lab"</listing>
+<p>Check the status immediately with <a href="handwritten-requests.html#finish">the command for your shell</a>.</p>
+<p>Use your editor to make <code>First check/session.txt</code> in each workspace. Save the two lines below in UTF-8 without a byte order mark, with a final newline. The session command reads the rest of the line after <code>label</code>. Quotes here would be part of the text.</p>
+<listing id="lab-session-file" caption="Contents of First check/session.txt · client input"><![CDATA[label Åbo lab
+race]]></listing>
+<p>In Command Prompt and Git Bash the <code>&lt;</code> operator supplies a file as standard input. PowerShell supplies the file’s lines through a pipeline instead. The vertical bar joins one command’s output to another command’s input. The final process exits when the input ends. A read waiting for end of input cannot complete while some writer keeps the pipe open.</p>
+<listing id="lab-in-cmd" caption="Command Prompt · redirect the file into a fresh client"><![CDATA[dotnet Client/bin/Debug/net10.0/Client.dll --session <"First check\session.txt" 1>"First check\session.out" 2>"First check\session.err"
+echo %ERRORLEVEL%]]></listing>
+<listing id="lab-in-pwsh" lang="powershell" caption="PowerShell 7 · send the two decoded lines"><![CDATA[Get-Content -Encoding utf8 -LiteralPath 'First check/session.txt' | dotnet Client/bin/Debug/net10.0/Client.dll --session 1> 'First check/session.out' 2> 'First check/session.err'
+$LASTEXITCODE]]></listing>
+<listing id="lab-in-bash" lang="bash" caption="Git Bash · redirect the same input"><![CDATA[dotnet Client/bin/Debug/net10.0/Client.dll --session <"First check/session.txt" 1>"First check/session.out" 2>"First check/session.err"
+echo "$?"]]></listing>
+<p>Open both resulting files in your editor. Expect the label intact, <code>ReadAsync=2 NoSuchMember=0</code> and exit 0. Check that the input file contains both lines before treating the exit as evidence that both ran. If the letter changed, compare the original file, the direct argument and the captured output in an editor that shows the selected encoding. A terminal font, a command interpreter’s encoding and the stored bytes are separate questions. Record the Windows build and active shell when a route differs.</p>
+<p>Now send just the second line from a producer. Use these versions in turn. In Command Prompt leave no space after <code>race</code> before the bar. In Bash save <code>PIPESTATUS</code> immediately to keep both values. In PowerShell <code>$LASTEXITCODE</code> describes the native client. Check the input side separately if a pipe delivered no data.</p>
+<listing id="lab-pipe-cmd" caption="Command Prompt · one line then EOF"><![CDATA[echo race|dotnet Client/bin/Debug/net10.0/Client.dll --session
+echo %ERRORLEVEL%]]></listing>
+<listing id="lab-pipe-pwsh" lang="powershell" caption="PowerShell 7 · one line then EOF"><![CDATA['race' | dotnet Client/bin/Debug/net10.0/Client.dll --session
+$LASTEXITCODE]]></listing>
+<listing id="lab-pipe-bash" lang="bash" caption="Git Bash · observe producer and client"><![CDATA[printf '%s\n' race | dotnet Client/bin/Debug/net10.0/Client.dll --session
+codes=("${PIPESTATUS[@]}")
+printf 'producer=%s client=%s\n' "${codes[0]}" "${codes[1]}"]]></listing>
+<p>Expect the same count pair, a returning prompt and zero for the client. A producer can accumulate bytes in a buffer before writing. A receiving line reader may also wait for a newline. In an interactive program, write a whole line and flush it before waiting for a response, as in the <a href="handwritten-requests.html#wire-test">process test</a>. For a one-way file producer, finishing the write and closing the stream supplies EOF. Sending a blank line and closing the writer are different actions.</p>
+<p>Can a failed command still leave a zero in the shell? Repeat the three pipe exercises with one change. In Command Prompt change the producer to <code>echo decide invalid</code> with the bar immediately after <code>invalid</code>. In PowerShell use <code>'decide invalid'</code>. In Git Bash use <code>printf '%s\n' 'decide invalid'</code>. Keep the same client and status checks.</p>
+<details><summary>Compare the two statuses</summary><p>Look for the JSON decision <code>failed</code> and the diagnostic <code>Status 2</code>. The session then reaches end of input normally and exits 0. That zero describes the end of the session. For our scripts we will launch one client per decision, so we can use its exit status together with the decision record.</p></details>
+<run expect="ReadAsync=2 NoSuchMember=0">race</run>
+<p>In a simultaneous search, a fast second reply could arrive first. In the <a href="first-client.html#debug">two-process debugger</a> repeat <code>race</code> with the server breakpoint on <code>var call = Interlocked.Increment(ref next);</code> in <code>TracedSearch.Run</code>. Inspect <code>request.JsonRpcRequest.Id</code> and the name fragment on both hits. Compare the two IDs and final counts. A debugger can affect scheduling, so record the order you actually observe. Detach and clear both editors’ breakpoints.</p>
+<run expect="&quot;cancelled&quot;:true">cancel</run>
+<run expect="deadline" exit="3">deadline</run>
+<p>Compare the server-side receipt of the cooperative stop with the client’s deadline outcome. The cancellation demonstration returns zero after checking that the server remains usable. A deadline is a different observation. Check for status 3. Neither event gives us grounds to print “absent”.</p>
+
+<h2 id="lab-files">Build the same check in three shell languages</h2>
+<p>Create each of the three scripts in the root of <em>each</em> workspace so that your copies stay comparable. Run each script from its intended profile. Use the <a href="first-server.html#workspace">file creation procedure</a>. Save the batch file in UTF-8 without a byte order mark using Windows line endings (CRLF). Use UTF-8 and LF for the other two. In VS Code the encoding and line ending selectors are on the status bar. Confirm the full filename including its extension.</p>
+<p>We will pass a single public version from a short list. Use only these literal inputs. Do not construct batch commands from untrusted text. Each run will create a fresh directory, save the query, keep the two streams separate and record the client and script exits. Existing directories cause a setup failure. No successful record from yesterday can answer for a failed run today.</p>
+<p>We rely on the narrow, fixed record emitted by <code>HistoryDemo.Emit</code>. Each script predicts the exact one-line serialization from the version and the client status. A mismatch is a failed check. JSON generally allows whitespace, escapes and different property orders. An equivalent serialization from another producer could fail this deliberately strict check. Never try to parse arbitrary JSON by splitting fields in a batch file.</p>
+
+<h2 id="lab-batch">Command Prompt · keep the decision outside the command block</h2>
+<p><code>setlocal</code> confines variables to this script. Clearing a variable named <code>ERRORLEVEL</code> lets the interpreter supply its dynamic status. The <code>for</code> checks the argument against the permitted values. The doubled percent sign is batch-file syntax. The tilde strips the argument’s enclosing quotes. The line with <code>mkdir</code> branches to setup failure if it cannot create a new folder. Do not run these fragments until the labels have all been added.</p>
+<source path="Investigate.cmd" end="10"/>
+<p>Save the status on the very next line, outside parentheses. Command Prompt can expand percent references in a parenthesized group before running the commands inside it. A status read that way can describe an earlier command. Exact equality checks avoid another trap. <code>if errorlevel 1</code> means “at least one”, which would also catch our 2 and 4.</p>
+<source path="Investigate.cmd" end="19"/>
+<p>Generate the expected ASCII record and use Windows <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fc">fc.exe /b</a> for a byte comparison. The expected file ends with the normal Windows line break. A different encoding, extra line or different record fails this check. <code>ver &gt;nul</code> clears a previous nonzero command status after we have saved it. <code>exit /b</code> returns to the calling prompt.</p>
+<source path="Investigate.cmd"/>
+
+<h2 id="lab-powershell">PowerShell 7 · separate a native status from a script error</h2>
+<p>The script turns PowerShell errors into exceptions it can handle. In versions supporting the <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables">native command preference</a>, the script-local setting leaves nonzero native exits available for the explicit decision below. These are error-handling choices inside this script. Leave execution policy and signing requirements intact.</p>
+<source path="Investigate.ps1" end="13"/>
+<p>A native command can return 1 deliberately. Read <code>$LASTEXITCODE</code> immediately and choose a label from the numerical value. The redirections are independent. Compare the decoded line of output because <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection">native redirection behavior</a> has changed between PowerShell releases.</p>
+<source path="Investigate.ps1" end="23"/>
+<p>The array expression <code>@(...)</code> makes the number of lines observable even when there is exactly one. <code>-cne</code> compares text with case sensitivity. An unrecognized code or a disagreement produces script exit 2. A setup error goes to the last block and does not authorize reading an old summary.</p>
+<source path="Investigate.ps1"/>
+
+<h2 id="lab-bash">Git Bash · keep each filename together</h2>
+<p>The version arrives as the first positional parameter <code>$1</code>. Count the arguments with <code>$#</code> before reading it. In <code>case</code> the vertical bars separate alternative patterns. Quotes around the folder variable keep the space inside one argument. Each <code>||</code> handles failure of the command to its left.</p>
+<source path="Investigate.sh" end="13"/>
+<p>In the false branch of this <code>if</code>, read <code>$?</code> before doing anything else. The zero case is already known. Avoid an unconditional “exit on error” rule for a program that assigns meaning to nonzero exits.</p>
+<source path="Investigate.sh" end="27"/>
+<p><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html">Bash’s mapfile</a> reads the output as an array of lines. On Windows the client can end a line with a carriage return and a line feed. After the line feed is removed, discard a final carriage return for the text comparison. The original captured file stays intact. If the values disagree, record the original native status alongside the script’s failure status.</p>
+<source path="Investigate.sh"/>
+<build/>
+<p>The solution build exercises the C# projects. The next comparison is what exercises the scripts.</p>
+<h2 id="lab-matrix">Run the same four cases from each tab</h2>
+<p>Check that the current folder contains your scripts, <code>Client</code>, <code>Server</code>, <code>fixtures</code> and <code>copies</code>. If a folder named <code>Evidence 1.0.0</code> or another target already exists, preserve it outside this exercise before beginning a new series. Run the first pair of lines from each listing and inspect the resulting files before moving on to the next version. The line after each invocation reads the script’s status.</p>
+<listing id="lab-check-cmd" caption="Command Prompt · CmdLab"><![CDATA[.\Investigate.cmd 1.0.0
+echo %ERRORLEVEL%
+.\Investigate.cmd 1.3.0
+echo %ERRORLEVEL%
+.\Investigate.cmd 1.2.0
+echo %ERRORLEVEL%
+.\Investigate.cmd invalid
+echo %ERRORLEVEL%]]></listing>
+<listing id="lab-check-ps" lang="powershell" caption="PowerShell 7 · PwshLab"><![CDATA[.\Investigate.ps1 1.0.0
+$LASTEXITCODE
+.\Investigate.ps1 1.3.0
+$LASTEXITCODE
+.\Investigate.ps1 1.2.0
+$LASTEXITCODE
+.\Investigate.ps1 invalid
+$LASTEXITCODE]]></listing>
+<listing id="lab-check-bash" lang="bash" caption="Git Bash · BashLab"><![CDATA[bash ./Investigate.sh 1.0.0
+echo "$?"
+bash ./Investigate.sh 1.3.0
+echo "$?"
+bash ./Investigate.sh 1.2.0
+echo "$?"
+bash ./Investigate.sh invalid
+echo "$?"]]></listing>
+<p>In File Explorer open <code>Evidence 1.0.0</code> in each workspace. Read <code>input.txt</code> for the query, <code>stdout.json</code> for the answer and <code>stderr.txt</code> for diagnostics. Compare <code>expected.json</code> with the answer. Finally read <code>summary.txt</code>. The first case should say <code>version=1.0.0 decision=found client=0 script=0</code>. Record the process IDs locally. They can differ. The decision must agree.</p>
+<div class="table" tabindex="0"><table><caption>Expected observations in all three script runs</caption><thead><tr><th>Version input</th><th>Decision</th><th>Client exit</th><th>Script exit</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>1.0.0</td><td>found</td><td>0</td><td>0</td><td>Exact overload in the selected asset</td></tr>
+<tr><td>1.3.0</td><td>absent</td><td>1</td><td>1</td><td>Completed search in a comparable asset</td></tr>
+<tr><td>1.2.0</td><td>inconclusive</td><td>4</td><td>4</td><td>No asset from this version in the sample</td></tr>
+<tr><td>invalid</td><td>failed</td><td>2</td><td>2</td><td>The client rejected the version input</td></tr>
+</tbody></table></div>
+<p>For a fresh variation, predict the result for 1.1.0 from the <a href="package-history.html">earlier investigation</a>. Then use the first pair of lines for each tab again, changing just <code>1.0.0</code> to <code>1.1.0</code>. Check for <code>found</code> with both statuses zero. Now deliberately repeat the original 1.0.0 pair with its folder still present. Require script exit 2, no fresh decision and an unchanged original transcript. This time a failure before launching the client must preserve the older result.</p>
+
+<h2 id="lab-parse">Read the answer as JSON and test a broken launch</h2>
+<p>Check a specific property instead of relying on the appearance of the JSON. Use <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json">ConvertFrom-Json</a> in PowerShell 7 for the same captured file in each workspace. The first and third lines start a separate approved PowerShell 7 process for that one expression. This gives Command Prompt and Git Bash a parser without asking them to interpret the braces themselves.</p>
+<listing id="lab-json-cmd" caption="Command Prompt · ask PowerShell to read CmdLab’s saved result"><![CDATA[pwsh -Command "(Get-Content -Raw -LiteralPath 'Evidence 1.3.0/stdout.json' | ConvertFrom-Json).decision"]]></listing>
+<listing id="lab-json-ps" lang="powershell" caption="PowerShell 7 · read PwshLab’s saved result"><![CDATA[(Get-Content -Raw -LiteralPath 'Evidence 1.3.0/stdout.json' | ConvertFrom-Json).decision]]></listing>
+<listing id="lab-json-bash" lang="bash" caption="Git Bash · ask PowerShell to read BashLab’s saved result"><![CDATA[pwsh -Command "(Get-Content -Raw -LiteralPath 'Evidence 1.3.0/stdout.json' | ConvertFrom-Json).decision"]]></listing>
+<p>Expect <code>absent</code> in each case. The parentheses group the pipeline. <code>-Raw</code> reads the whole text, and the final property selection reads the decoded value. If your installation restricts a PowerShell command or script, mark that route pending and request the appropriate authorization.</p>
+<p>Try one final failure without damaging a working build. In each workspace use File Explorer to create an empty folder called <code>Missing build</code>. Copy only that tab’s script into it. In Command Prompt enter <code>cd "Missing build"</code>, in PowerShell enter <code>Set-Location -LiteralPath 'Missing build'</code> and in Git Bash enter <code>cd "Missing build"</code>. Verify the folder before proceeding.</p>
+<p>Repeat the two lines for 1.3.0 from the script listing for that shell. This time there is no client DLL below the current folder. A launch failure can produce exit 1. Which observation prevents the script from concluding that the overload is absent?</p>
+<details><summary>Check the producer of the evidence</summary><p>The missing program cannot write the required version and decision pair. Even if the launcher exits 1, the output disagrees with <code>expected.json</code>. The script must report <code>failed</code> and exit 2. Compare the diagnostics and the summary with those from the working 1.3.0 run. No assertion about a member of Atlas follows from the launch failure.</p></details>
+<p>Return to each workspace root with <code>cd ..</code> in Command Prompt and Git Bash or <code>Set-Location -LiteralPath ..</code> in PowerShell 7. Check the original folder names. Close completed sessions and editors for the copied files. Keep the exercise transcripts separate from the sample directories. To repeat the work, move your practice output folders into a new private archive folder outside the workspace. Review them for identifying details before sharing anything.</p>
+<p>In separate Linux workspaces GNU Bash 5.2.37 and PowerShell 7.7.1 produced the four decisions above and found the overload in 1.1.0. Both refused to reuse an existing folder. In the missing-build trial each observed launcher exit 1 and reported failure with script exit 2. Windows Terminal, Command Prompt’s batch interpreter, native PowerShell and Git for Windows still require their own observations.</p>
+</div>

@@ -1,0 +1,7 @@
+string? presentation = args is ["discover", "eager" or "query"]
+    or ["--session", "discover", "eager" or "query"] ? args[^1] : null;
+if (presentation is not null)
+{
+    start.EnvironmentVariables ??= new Dictionary<string, string?>();
+    start.EnvironmentVariables["ATLAS_CATALOG"] = presentation;
+}

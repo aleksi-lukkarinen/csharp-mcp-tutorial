@@ -1,0 +1,5 @@
+if (catalogMode is "eager" or "query")
+{
+    var index = new ProbeIndex(tools);
+    index.Present(eager: catalogMode == "eager").Attach(options);
+}

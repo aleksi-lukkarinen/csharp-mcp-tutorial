@@ -1,0 +1,6 @@
+var catalogMode = Environment.GetEnvironmentVariable("ATLAS_CATALOG");
+if (catalogMode is "edit" or "view")
+{
+    var workshop = new PracticeCatalog(tools, canEdit: catalogMode == "edit");
+    workshop.Pages.Attach(options);
+}

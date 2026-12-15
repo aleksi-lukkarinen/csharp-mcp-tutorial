@@ -1,0 +1,105 @@
+<div>
+<h2 id="lab-many">Prepare a catalog in which one match matters</h2>
+<p>Keep the solution from the <a href="dynamic-tools.html#lab-catalog-data">small catalog experiment</a>. We will first measure what our C# client does. We will then give a host a chance to make its own decisions.</p>
+<p>The question for every trial is the same. Which public <code>ReadAsync</code> declarations can we verify in <code>fixtures/Atlas.dll</code>? Keep the expected signatures from <a href="first-client.html#found-output">the first client run</a> beside your notes. Finding the right tool contributes to the investigation. We still have to call it and check both declarations.</p>
+<p>Imagine a service that publishes one preset per member name. Instead of inventing 500 implementations, create 500 descriptors over the same implementation. Generate names from <code>op_001</code> to <code>op_500</code>. Give each one a different search term, placing <code>ReadAsync</code> at position 317. The other terms are synthetic distractors. We also need a descriptor that actually exists but is private. Keep it outside the 500 public entries.</p>
+<source path="Server/ProbeIndex.cs" end="15"/>
+<p>The format <code>D3</code> pads a small integer with leading zeroes, so the ordinal ordering of these names agrees with their numeric ordering. With 50 items per page, the first six pages will contain 300 names. Predict where we will find the useful descriptor and how many later pages will remain.</p>
+
+<h2 id="lab-query">Separate finding an operation from invoking one</h2>
+<p>For the alternative interface, start with an exact query over the public member names. The client should receive just enough information to choose an operation. It must return the operation ID and the catalog revision along with the assembly path. The revision is fixed in this controlled series. Use 0 to model a selection retained from an older catalog.</p>
+<source path="Server/ProbeIndex.cs" end="32"/>
+<p>Notice the difference between the two searches. The descriptor lookup uses an exact, case-sensitive name. After selection the original inspection service still applies its own fragment-matching rule to the assembly. A lower-case descriptor query can therefore miss a member that our original <code>search_api</code> could find. A second check at invocation protects the private operation even if a caller guesses its ID. Unknown and restricted operations receive the same public error.</p>
+<p>Now choose between two presentations of the public rows. In the first, the server binds each preset directly to a public MCP tool, exactly as we did for <code>lab_reader</code>. In the second, it binds just the lookup and invocation methods. The operation ID travels as a field in a tool result and then as an argument.</p>
+<source path="Server/ProbeIndex.cs"/>
+<source path="server.txt"/>
+<p>The server checks the same process-specific setting we introduced in Chapter 23. The value <code>eager</code> names our full-list trial. It exposes the complete catalog. A host receiving it can still defer what reaches a model. The value <code>query</code> selects a different public interface. Neither value requests access to additional files.</p>
+<p>How can we test the list beyond the first page? Collect every name into a set. Adding a repeated name to a set returns false. We can now check uniqueness and membership in the same pass.</p>
+<source path="Tests/ProbeIndexTests.cs" end="31"/>
+<p>To test authorization, use a store that raises a different exception from our declared refusals. If the rejected operation even tries to open a file, <code>Assert.ThrowsExactly</code> will fail. This test answers a question a final error message cannot answer by itself.</p>
+<source path="Tests/ProbeIndexTests.cs"/>
+<build/>
+<p>In both editors, debug <code>BothCatalogsExcludeTheRestrictedDescriptor</code> using the <a href="first-server.html#test">test runner</a>. Set a breakpoint on the line with <code>Assert.HasCount(50, page.Tools)</code>. In Watch inspect <code>page.Tools[0].Name</code> and <code>page.Tools[49].Name</code>. At the seventh stop expect <code>op_301</code> through <code>op_350</code>. Check <code>page.Tools[16].Name</code>. Array indices start at zero. Three further pages should remain. Clear the breakpoint and run both new tests again.</p>
+
+<h2 id="lab-measure">Measure a complete selection in the diagnostic client</h2>
+<p>What should we count as a list request? The SDK convenience method can follow a cursor internally. One C# method call could conceal ten MCP requests. As in <a href="dynamic-tools.html#lab-catalog-client">the stale-cursor experiment</a>, use the overload that returns one <code>ListToolsResult</code> at a time. Follow the actual cursors to exhaustion. In this experiment more than ten pages means an assumption about the data or server has failed.</p>
+<source path="Client/DiscoveryDemo.cs" end="25"/>
+<p><code>listBytes</code> will count the bytes after serializing each decoded list result again with the SDK’s default JSON options. This is a useful, repeatable measure of the definitions and accompanying result fields. It omits the request, JSON-RPC envelope, tool replies, host framing and model input. If you need transport traffic, capture the complete messages separately. If you need model usage, look in the host’s own usage report.</p>
+<p>Start a timer immediately before listing. On the full route, identify the single entry whose description matches the generated text. An exact string comparison makes the selection reproducible for this fixture. A service whose descriptions are edited or translated should give its users a more reliable identifier.</p>
+<source path="Client/DiscoveryDemo.cs" end="43"/>
+<p>In the second route send the same member name to <code>search_operations</code>. Follow the returned fields into the next input. We use <code>Single</code> to make an unexpected ambiguity visible. In a user-facing search we would give the reader a choice or explain an empty result.</p>
+<source path="Client/DiscoveryDemo.cs" end="56"/>
+<p>Both routes now call a tool with the chosen path. Stop the timer after extracting the declarations, before printing them. Keep the target name check separate from selection. If we simply chose <code>op_317</code> in advance, the program could bypass the very work we want to measure.</p>
+<source path="Client/DiscoveryDemo.cs" end="68"/>
+<p>Outside the timed loops, send three deliberately bad selections to the query interface. Use the right ID with the wrong revision, an unknown ID and a real restricted ID. Each should produce an unsuccessful tool result. The enclosing client experiment succeeds only if all three are rejected.</p>
+<source path="Client/DiscoveryDemo.cs"/>
+<p>Select the server presentation at startup, then send the requested comparison to the client’s command handler. The last argument <code>args[^1]</code> is the presentation name in both accepted command forms.</p>
+<source path="options.txt"/>
+<p>Inside the dispatcher, keep the same distinction between launch arguments and the reader’s next command. The first pattern catches any line starting with the word <code>discover</code>. Only two words with the correct presentation can reach the measurement code.</p>
+<source path="client.txt"/>
+<build/>
+<p>Run the two commands below from each workspace. Each command launches a fresh client and child. Each makes two passes over that same connection. Record both sets of figures before starting another command.</p>
+<run expect="eager repeat: pages=10 tools=500 calls=1">discover eager</run>
+<run expect="Refused op_000 revision 1">discover query</run>
+<p>For each pass check <code>Selected op_317, matches=2</code> and compare the signatures themselves. The second overload must have <code>System.Threading.CancellationToken cancellationToken</code>. At the end of the query trial expect three refusals, in order for <code>op_317</code> at revision 0, <code>op_999</code> at revision 1 and <code>op_000</code> at revision 1. Both commands should exit 0. If the tool count differs, check the selected mode and build before timing anything else.</p>
+<div class="table" tabindex="0"><table>
+<caption>Four Linux runs per presentation with the course SDK, starting the clock after connection</caption>
+<thead><tr><th>Presentation</th><th>List pages</th><th>Tools</th><th>Tool calls per pass</th><th>Reserialized list bytes per pass</th><th>First pass</th><th>Repeat</th></tr></thead>
+<tbody><tr><td>Full list</td><td>10</td><td>500</td><td>1</td><td>233,599</td><td>116.8–130.1 ms</td><td>32.5–38.8 ms</td></tr>
+<tr><td>Two tools</td><td>1</td><td>2</td><td>2</td><td>1,161</td><td>88.7–95.5 ms</td><td>2.6–3.1 ms</td></tr></tbody>
+</table></div>
+<p>Why say “reserialized”? In a separate stdio trial we counted the actual UTF-8 bytes of each complete <code>tools/list</code> response line before its line ending. With request IDs 1 through 10 the full list occupied 233,940 bytes. The two-tool response with ID 1 occupied 1,195 bytes. The JSON-RPC envelope alone adds fields around the result. Neither measurement tells us how a particular host prepared a model’s input.</p>
+<p>The first pass is cold only in the sense that this client has not listed or called these tools yet. The operating system may have cached the file, and the server has already built its catalog. The repeat is warm in the same process and still asks for every page again. Reverse the command order in a fresh trial. Record the spread across trials. The table shows the lowest and highest times across both orders in Bash and PowerShell on Linux. All sixteen passes returned both signatures. The extra call in the query route still left less work in this particular trial. A slower connection or a more expensive lookup could change the result.</p>
+<p>To test the interactive route, repeat the comparison in each workspace. Start the first line, enter <code>discover query</code> at the client prompt and look for the launch reminder and <code>Status 2</code>. The dispatcher compares your command to <code>presentation</code> before sending a request. Recover by entering <code>discover eager</code>. Check the two passes and <code>Status 0</code>, then enter <code>quit</code>. Start the second line, enter <code>discover query</code> and check the same counts, signatures and refusals as in the one-shot query run. Type <code>quit</code> to finish.</p>
+<listing id="lab-session-discover" caption="In each tab · start a separate interactive client for each presentation">dotnet Client/bin/Debug/net10.0/Client.dll --session discover eager
+dotnet Client/bin/Debug/net10.0/Client.dll --session discover query</listing>
+
+<h2 id="lab-other-clients">Compare the public surface in Inspector and Postman</h2>
+<p>Use the <a href="dynamic-tools.html#lab-catalog-hosts">Inspector and Postman procedures</a> again. Begin a new session for each mode and leave all other inputs unchanged. In Inspector replace <code>ATLAS_CATALOG=edit</code> in the launcher with <code>ATLAS_CATALOG=eager</code>. Run it in each of the three workspaces in turn. Use the same change in the permitted child environment field of Postman Web with Desktop Agent. In each host verify the course revision if visible, list the tools and locate <code>op_317</code>. Count the actual <code>tools/list</code> messages in Protocol where exposed. Look for its description on page seven. If the host combines pages, search for the name and record only the evidence available. Invoke it with <code>path</code> set to <code>fixtures/Atlas.dll</code>. Compare the two declarations. Disconnect and stop Inspector before the next launch.</p>
+<p>In Inspector Web 2.19.0 on Linux, with <strong>Paginated</strong> off, we saw <strong>Tools (500)</strong> and ten list requests in Protocol. On a smaller screen we could see only some of the message rows at once. Use <strong>Search tools...</strong> to narrow the combined list. Filtering it after retrieval still means the client received all 500 definitions.</p>
+<p>Repeat with <code>ATLAS_CATALOG=query</code>. Select <code>search_operations</code>, enter <code>ReadAsync</code> for <code>query</code> and run it. Find <code>items[0]</code> in the result. Now choose <code>invoke_operation</code> and use the exact returned ID and numeric revision with the same sample path. On the observed Inspector build we entered <code>op_317</code> in <strong>id</strong>, <code>1</code> in <strong>revision</strong> and <code>fixtures/Atlas.dll</code> in <strong>path</strong>. The revision looked like a text field. Use the arguments view to check how the client sent the value. We saw one list request, two tool calls and both declarations.</p>
+<p>Try the three bad selections above. Inspector displayed <strong>Tool Error</strong> with <code>Search again.</code> for the old revision and <code>Operation unavailable.</code> for both rejected IDs. Restore the good selection. Expect two declarations again. A client-side validation message before transmission establishes less than a server reply. Preserve the distinction in your notes. If a launch setting or paging facility is unavailable, record that limitation. Disconnect and close the practice sessions.</p>
+<p>For Postman CLI use these commands in all three tabs with the same approved <code>postman</code> or <code>postman.cmd</code> spelling as before. Read each line’s status immediately. The full catalog is lengthy. Use the terminal’s search control to find <code>op_317</code> rather than counting screenfuls. The SDK experiment already established the page count.</p>
+<listing id="lab-postman-eager" caption="Each workspace · inspect the full list and call one public tool">postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=eager -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call op_317 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=eager -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<listing id="lab-postman-query" caption="Each workspace · inspect the two public tools, select one operation and invoke it">postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call search_operations --arg query=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call invoke_operation --arg id=op_317 --arg revision=1 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>In the Linux CLI 1.97.2 trial all five commands exited 0. The lists had 500 and two entries. The search returned <code>op_317</code> at revision 1 and the two invocation results had identical declarations. This works across child processes because each one constructs the same fixed series. With the last line, try changing just the revision to 0, then restore it to 1 and try each of the IDs <code>op_999</code> and <code>op_000</code>. Expect a tool error and exit 1 each time. Restore the original line to confirm recovery.</p>
+
+<h2 id="lab-harness">Find out which definitions the model saw</h2>
+<p>The C# measurement cannot answer that question. A <em>harness</em> is the software around the model that obtains the catalog, decides how to present tools and dispatches approved calls. In this trial keep the server’s full list unchanged for the first two runs. Change only when the harness is asked to provide the definitions. In the third run switch the server to the two-tool interface.</p>
+<p>Use the approved <a href="prerequisites.html#assistants">Claude Code installation</a> and a permitted model and account. This is an optional, potentially billable host observation. The Linux 2.1.346 CLI help lists <code>--mcp-config</code>. The <a href="https://github.com/anthropics/claude-code/blob/v2.1.346/CHANGELOG.md">release history</a> documents <code>alwaysLoad</code> and changes to <code>/context</code>. Check <a href="https://code.claude.com/docs/en/mcp">current tool-search support</a> for your actual provider and model. The three live model sessions remain unverified here. If your organization disallows local server configuration, leave this comparison pending.</p>
+<p>In each workspace use a new plain text file named <code>discovery-lab.json</code> at the workspace root. Choose a different unused practice name if a server named <code>atlas-discovery</code> already exists. Replace the three example path prefixes with that workspace’s actual absolute path using forward slashes. Check <a href="prerequisites.html#registration">the local registration and trust guidance</a> before supplying this file. Keep only the public training inputs in these sessions.</p>
+<listing id="lab-claude-config" caption="Session configuration for the full list with immediate loading requested" lang="json">{
+  "mcpServers": {
+    "atlas-discovery": {
+      "command": "dotnet",
+      "args": [
+        "C:/Users/Ada/AssemblyLab/CmdLab/Server/bin/Debug/net10.0/Server.dll",
+        "--root", "C:/Users/Ada/AssemblyLab/CmdLab/fixtures",
+        "--root", "C:/Users/Ada/AssemblyLab/CmdLab/copies"
+      ],
+      "env": { "ATLAS_CATALOG": "eager" },
+      "alwaysLoad": true
+    }
+  }
+}</listing>
+<p>Use one fresh Claude Code session per row below, repeating the series for each of the three tabs. This file supplies a session configuration. Leave existing server registrations alone. Review the selected model, workspace and tool permissions before sending anything. Keep the same authorized model, provider, client version and request throughout.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Trial</th><th>ATLAS_CATALOG</th><th>alwaysLoad</th><th>What to look for</th></tr></thead><tbody>
+<tr><td>Immediate loading</td><td><code>eager</code></td><td><code>true</code></td><td>Full definitions included from the start, or a size or provider limit</td></tr>
+<tr><td>Harness deferral</td><td><code>eager</code></td><td><code>false</code></td><td>Deferred definitions and a host tool search before invocation</td></tr>
+<tr><td>Query interface</td><td><code>query</code></td><td><code>true</code></td><td>Two public tools, then an operation ID supplied as data</td></tr>
+</tbody></table></div>
+<listing id="lab-claude-start" caption="Each workspace · launch after saving one row’s settings">claude --mcp-config discovery-lab.json</listing>
+<ol>
+<li>At the Claude Code prompt open <code>/mcp</code> and check the practice server’s status. Return to the conversation and use <code>/context</code> if supported. Record the visible tool names or groups, any deferred designation and the displayed usage with its units. A connection failure and a connected server with deferred tools are different outcomes. If a setting is rejected or the host falls back to another mode, record the actual behavior.</li>
+<li>Enter the request below verbatim. Check the proposed actions before approving. Allow only the intended local metadata operations. If the host proposes reading the workspace directly, decline that action and record that the trial took a different route.</li>
+</ol>
+<blockquote><p>Use only the atlas-discovery MCP server. Find the public ReadAsync declarations in fixtures/Atlas.dll. Return the exact signatures and identify the tool and any operation ID you used. If the result is unavailable, say what prevented verification.</p></blockquote>
+<ol start="3">
+<li>Compare the tool details and returned declarations with the C# evidence. Count visible host searches separately from MCP invocations. Check <code>/context</code> again. Record elapsed time through the final reply and any available usage measurements. Label unavailable values unknown. If you changed the practice server’s name, use that same replacement in every request.</li>
+<li>Repeat the identical request once in that session. The host can see the earlier conversation. If it quotes the earlier answer without a fresh call, record reuse. End with <code>/exit</code>, change the two settings according to the next row and launch again. After the last trial, exit and leave the session file out of subsequent launches.</li>
+</ol>
+<p>For each row mark the answer correct only if both signatures agree with the verified sample. Mark separately whether a fresh call supported the answer. Where usage is available, compare like units over equivalent intervals. A smaller list, a shorter wait and a more accurate answer are three different observations. If the model or provider did not support deferral, we still have the controlled comparison of two server presentations and an open question about the third route.</p>
+</div>

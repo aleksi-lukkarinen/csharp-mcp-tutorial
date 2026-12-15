@@ -1,0 +1,14 @@
+if (catalogMode is null)
+{
+    var investigation = new Investigation(history, log);
+    options.ToolCollection!.Add(McpServerTool.Create(investigation.One, new()
+    {
+        Name = "inspect_version", UseStructuredContent = true,
+        Description = "Check one teaching version for the Atlas cancellation overload on net10.0."
+    }));
+    options.ToolCollection.Add(McpServerTool.Create(investigation.Compose, new()
+    {
+        Name = "compose_history", UseStructuredContent = true,
+        Description = "Run one to four Atlas inspections. Use mode normal outside interruption tests."
+    }));
+}

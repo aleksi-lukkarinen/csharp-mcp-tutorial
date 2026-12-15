@@ -1,0 +1,6 @@
+bool catalogLaunch = args is ["catalog"] or ["--session", "catalog"];
+if (catalogLaunch)
+{
+    start.EnvironmentVariables ??= new Dictionary<string, string?>();
+    start.EnvironmentVariables["ATLAS_CATALOG"] = "edit";
+}

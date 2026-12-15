@@ -251,7 +251,7 @@
       "goal": "Route dynamic names to fixed, authorized operations.",
       "tools": "C# SDK, Inspector, Postman and MSTest",
       "action": "Add a definition, call it, remove it and test a stale request.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "discovery",
@@ -262,7 +262,7 @@
       "goal": "Compare eager loading, harness deferral and a two-tool query interface.",
       "tools": "Claude Code, Inspector, both Postman interfaces and the C# client",
       "action": "Hold the investigation constant and compare observable selection, cost and timing.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "advanced-shells",
@@ -273,7 +273,7 @@
       "goal": "Handle input, independent output streams and process status reliably.",
       "tools": "Command Prompt, PowerShell 7 with JSON processing and Git Bash in Windows Terminal",
       "action": "Build three scripts with the same decisions for success, absence, incomplete evidence and failure. Run each case in all three shells and compare captured results and exit decisions.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "code-mode",
@@ -284,7 +284,7 @@
       "goal": "Explain the execution authority, audit trail and limits of programmatic composition.",
       "tools": "C# client, bounded evaluator and MSTest",
       "action": "Account for each operation and reconcile partial work after a failure.",
-      "status": "planned"
+      "status": "ready"
     }
   ],
   "extras": [
@@ -385,6 +385,72 @@
     "ch-6-s1": "handwritten-replies.html#hand-transport",
     "ch-6-s2": "handwritten-replies.html#catalog",
     "ch-6-s3": "handwritten-replies.html#failures",
-    "ch-6-s4": "handwritten-replies.html#restore"
+    "ch-6-s4": "handwritten-replies.html#restore",
+    "ch-3-s5": "handwritten-requests.html#wire-test",
+    "ch-4-s8": "handwritten-requests.html#recap",
+    "hosts": "host-capabilities.html",
+    "issues": "managed-install.html",
+    "references": "prerequisites.html#inventory",
+    "ch-1-listing-2": "introduction.html#overloads",
+    "ch-2-listing-1": "prerequisites.html#sdk-list",
+    "ch-2-listing-2": "first-server.html#inputs",
+    "ch-2-listing-3": "first-server.html#new-server",
+    "ch-2-listing-4": "prerequisites.html#feeds",
+    "ch-2-listing-5": "prerequisites.html#node-check",
+    "ch-3-listing-1": "first-server.html#project",
+    "ch-3-listing-2": "first-server.html#add-project",
+    "ch-3-listing-3": "first-server.html#compare-server",
+    "ch-3-listing-4": "first-server.html#build-server",
+    "ch-3-listing-5": "first-server.html#web",
+    "ch-3-listing-6": "first-server.html#signatures",
+    "ch-3-listing-7": "first-server.html#tests-project",
+    "ch-3-listing-8": "handwritten-requests.html#compare-wire",
+    "ch-3-listing-9": "handwritten-requests.html#test-wire",
+    "ch-4-listing-1": "handwritten-requests.html#raw-server",
+    "ch-4-listing-2": "handwritten-requests.html#send-1",
+    "ch-4-listing-3": "handwritten-requests.html#send-7",
+    "ch-4-listing-4": "handwritten-requests.html#send-2",
+    "ch-4-listing-5": "handwritten-requests.html#send-3",
+    "ch-4-listing-6": "handwritten-requests.html#wire-test",
+    "ch-4-listing-7": "handwritten-requests.html#wire-test",
+    "ch-4-listing-8": "handwritten-requests.html#wire-test",
+    "ch-5-listing-1": "first-client.html#project",
+    "ch-5-listing-2": "first-client.html#add-client",
+    "ch-5-listing-3": "first-client.html#compare-client",
+    "ch-5-listing-4": "first-client.html#build-client",
+    "ch-5-listing-5": "first-client.html#list-output",
+    "ch-5-listing-6": "first-client.html#vs-profile",
+    "ch-5-listing-7": "first-client.html#code-profile",
+    "ch-5-listing-8": "first-client.html#postman-0",
+    "ch-5-listing-9": "first-client.html#web-command",
+    "ch-6-listing-1": "handwritten-replies.html#compare-program",
+    "ch-6-listing-2": "handwritten-replies.html#build-hand",
+    "ch-6-listing-3": "handwritten-replies.html#hand-discover",
+    "ch-6-listing-4": "handwritten-replies.html#hand-list",
+    "ch-6-listing-5": "handwritten-replies.html#hand-true",
+    "ch-6-listing-6": "handwritten-replies.html#hand-error",
+    "hosts-listing-1": "prerequisites.html#registration",
+    "hosts-listing-2": "host-capabilities.html#comparison",
+    "hosts-listing-3": "prerequisites.html#registration",
+    "hosts-listing-4": "prerequisites.html#process-template",
+    "hosts-listing-5": "prerequisites.html#vs-template",
+    "hosts-listing-6": "prerequisites.html#assistants",
+    "hosts-listing-7": "prerequisites.html#claude-check",
+    "hosts-listing-8": "prerequisites.html#named-template",
+    "hosts-listing-9": "prerequisites.html#named-template",
+    "hosts-s1": "host-capabilities.html#comparison",
+    "hosts-s2": "prerequisites.html#registration",
+    "hosts-s3": "prerequisites.html#vs-template",
+    "hosts-s4": "prerequisites.html#assistants",
+    "hosts-s5": "prerequisites.html#claude-check",
+    "hosts-s6": "prerequisites.html#named-template",
+    "hosts-s7": "elicitation.html#host-trials",
+    "issues-s1": "sdk-selection.html",
+    "issues-s2": "prerequisites.html#inspector",
+    "issues-s3": "prerequisites.html#inspector",
+    "issues-s4": "handwritten-requests.html#foreground",
+    "issues-s5": "tracing.html",
+    "issues-s6": "first-client.html#postman-web",
+    "issues-s7": "prerequisites.html#postman"
   }
 }

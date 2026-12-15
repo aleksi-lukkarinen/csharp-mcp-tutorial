@@ -1,0 +1,7 @@
+    if (args is ["discover", ..])
+    {
+        if (args is ["discover", var requested] && requested == presentation)
+            return await DiscoveryDemo.Run(client, requested, limit.Token);
+        Console.Error.WriteLine("Match the command to --session discover eager or --session discover query.");
+        return 2;
+    }
