@@ -1,0 +1,35 @@
+Comparison archives were executed from the complete proof before the last six bookmark aliases were added.
+All 13 auxiliary files including these nine archives were byte-compared with the final edition.
+
+PASS · standalone · 922 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+PASS · reconstructed project and supplied inputs agree with atlas-stdio-v1
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · 12 live frames, advertised input and structured output schemas
+PASS · reconstructed project and supplied inputs agree with atlas-wire-v1
+PASS · eight typed messages, refusal, unsupported revision, recovery, EOF exit 0
+PASS · reconstructed project and supplied inputs agree with atlas-client-v1
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · equivalent absolute launch from another folder. Web UI untested.
+PASS · reconstructed project and supplied inputs agree with atlas-replies-v1
+PASS · manual true · exit 0
+PASS · manual fake · exit 0
+PASS · manual error · exit 2
+PASS · manual mismatch · exit 3
+PASS · first four comparison projects and their protocol cases
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 7 tests passed
+PASS · extracted atlas-scans-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 14 tests passed
+PASS · extracted atlas-evidence-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 21 tests passed
+dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+PASS · extracted atlas-hosts-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 28 tests passed
+dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+PASS · extracted assembly-inspector-final

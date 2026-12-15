@@ -1,0 +1,46 @@
+Bash build success
+Bash version=1.0.0 decision=found client=0 script=0 0
+Bash version=1.3.0 decision=absent client=1 script=1 1
+Bash version=1.2.0 decision=inconclusive client=4 script=4 4
+Bash version=invalid decision=failed client=2 script=2 2
+Bash version=1.1.0 decision=found client=0 script=0 0
+Bash repeat refused exit 2
+Bash no program version=1.3.0 decision=failed client=1 script=2 2
+PowerShell build success
+PowerShell version=1.0.0 decision=found client=0 script=0 0
+PowerShell version=1.3.0 decision=absent client=1 script=1 1
+PowerShell version=1.2.0 decision=inconclusive client=4 script=4 4
+PowerShell version=invalid decision=failed client=2 script=2 2
+PowerShell version=1.1.0 decision=found client=0 script=0 0
+PowerShell repeat refused exit 2
+PowerShell no program version=1.3.0 decision=failed client=1 script=2 2
+Bash ready
+decide 1.0.0 0 ok
+decide 1.3.0 1 ok
+decide 1.2.0 4 ok
+decide invalid 2 ok
+audit protocol 2 ok
+race 0 ok
+cancel 0 ok
+deadline 3 ok
+capture ok
+label ok
+session ok, two status zero
+pipe ok
+invalid session command, normal EOF ok
+JSON comparison ok
+PowerShell ready
+decide 1.0.0 0 ok
+decide 1.3.0 1 ok
+decide 1.2.0 4 ok
+decide invalid 2 ok
+audit protocol 2 ok
+race 0 ok
+cancel 0 ok
+deadline 3 ok
+capture ok
+label ok
+session ok, two status zero
+pipe ok
+invalid session command, normal EOF ok
+JSON comparison ok

@@ -1,0 +1,11 @@
+PASS · standalone · 928 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+PASS · 13 browser downloads from loopback
+PASS · isolated HTML with scripts off · all chapter and remedy links
+PASS · 673 exact Copy payloads
+PASS · isolated HTML with scripts on · all chapter and remedy links
+PASS · 186 layouts, keyboard, storage, copy payload, Back, aliases, print, no JS via local origin only (file URLs untested)
+Checked 66 text style/background pairs
+Text after emulated two-touch 170 27.2px
+PASS single document, emulated touch navigation, size, switch, rotation, Back and reload
+Direct file URL probes on the extracted full proof for index.html, chapters.html and elicitation.html returned ERR_BLOCKED_BY_ADMINISTRATOR.

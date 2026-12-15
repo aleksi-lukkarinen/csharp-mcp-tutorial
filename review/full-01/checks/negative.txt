@@ -1,0 +1,22 @@
+PASS · standalone · 928 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+Correctly rejected: wrong fragment - Broken local link chapters.html introduction.html#lost
+Correctly rejected: wrong previous or next link - Navigation mismatch introduction
+Correctly rejected: renumbered bookmark - Bookmark mapping changed
+Correctly rejected: hidden edit - Stale page first-server.html
+Correctly rejected: hidden request - Stale page handwritten-requests.html
+Correctly rejected: missing client - Missing or unexpected file in site
+Correctly rejected: hidden reply - Stale page handwritten-replies.html
+Correctly rejected: duplicate section - Broken local link chapters.html prerequisites.html#sdk
+Correctly rejected: missing page - Missing or unexpected file in site
+Correctly rejected: modified binary - Checkpoint drift
+Correctly rejected: broken single-file target - Stale single-file edition
+Correctly rejected: missing capstone - Missing or unexpected file in site
+Correctly rejected: missing application instructions - Missing or unexpected file in site
+Correctly rejected: unreachable listing - Stale page dynamic-tools.html
+Correctly rejected: standalone stylesheet missing - Stale single-file edition
+Correctly rejected: damaged embedded download - Stale single-file edition
+Correctly rejected: added starter - Missing or unexpected file in site
+Correctly rejected: changed comparison project - Checkpoint drift in atlas-replies-v1
+Correctly rejected: changed final project - Comparison drift assembly-inspector-final
+PASS · 19 corrupted candidates rejected
