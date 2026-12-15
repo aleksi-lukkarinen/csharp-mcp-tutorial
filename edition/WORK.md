@@ -1,8 +1,8 @@
-# Producing the eight-chapter review copy
+# Producing the full review copy
 
 ## What exists
 
-START.md records the original five-chapter assignment. The owner reviewed that sample and requested an unpublished continuation through Chapter 8. Keep review/opening-01 intact. The next reading copy includes the revised managed workstation route, the first server, a hand-written exchange, the first client and hand-entered replies. Keep Chapter 9 and all later work planned.
+START.md records the original five-chapter assignment. After the opening sample and the continuation through Chapter 8 the owner requested the complete unpublished course, including the optional Code Mode capstone. Preserve review/opening-01 and review/communication-01. The current review covers the 25 numbered chapters, capstone and four separate troubleshooting pages.
 
 The older pilot paths, commit IDs, captures and test projects remain intact. They are references for authors. The public plan in PLAN.md governs this edition. The original book and original test project cannot act as the reader’s workspace. This edition uses one ordered manifest, single-page sources and an independent output directory. It does not publish to any site.
 
@@ -41,7 +41,7 @@ python -m edition.mutations artifacts/proof-01
 python -m edition.replay artifacts/proof-01
 ~~~
 
-The code creates artifacts/proof-01/site/index.html and artifacts/proof-01/reading-copy.zip. Extract the ZIP and open index.html for offline reading. A proof is intentionally labeled on every page. The default tests exercise a simulated protocol peer, including failures. Once the practical chapter has been integrated, a proof can also replay its full construction. A proof still cannot pass the human-review gate. Only replay of a reader-built server can count as an SDK integration check.
+The code creates artifacts/proof-01/site/index.html and artifacts/proof-01/reading-copy.zip. Extract the ZIP and open index.html for offline reading. It carries the book, styles, controls and downloads in one file. For individual chapter files open chapters.html in the extracted folder. A proof is intentionally labeled on every page. The default tests exercise a simulated protocol peer, including failures. Once the practical chapter has been integrated, a proof can also replay its full construction. A proof still cannot pass the human-review gate. Only replay of a reader-built server can count as an SDK integration check.
 
 The author-side asset generator builds fixtures/Atlas in isolation with the pinned SDK and no package feeds. It generates one self-contained metadata file from the existing Inspection sources. If the sources change, inspect the consolidation, rebuild and test. No student builds or references Atlas. The fixture’s redistribution notice and SHA-256 values accompany the two files. The helper is included once as a listing in Chapter 5. The remaining original inspection sources are excluded.
 
@@ -62,7 +62,7 @@ If these optional tools are unavailable, record the missing checks, their risk a
 
 Each chapter or remedy has one XML-compatible HTML body fragment under edition/pages, enclosed in a div. Use stable IDs on every h2 and meaningful names on listings. Use ordinary paragraphs, ordered steps where appropriate, and explained answers in details elements if the reader should attempt a question first. XML-escape reserved characters or enclose code in CDATA. Use a figure with a caption for images after extending the inventory to include any local assets. Use genuine, authorized captures. Keep the manifest’s entry, goal, tools, activity and summary consistent with the body.
 
-The publisher creates headings, linked local contents, navigation, copy buttons and the full Introduction map. Only titles in the global contents are links. A remedy record in extras must have one or more exact return_to links. Match historical anchors by topic using aliases. An index fragment can redirect with JavaScript or show a working continuation link without it. Only destinations available in the preview are live. Audit all historical section and listing bookmarks against the original pages before a broader release. Do not silently drop one or send it to the same number with a new meaning.
+The publisher creates headings, linked local contents, navigation, copy buttons and the full Introduction map. Only titles in the global contents are links. A remedy record in extras must have one or more exact return_to links. Match historical anchors by topic using aliases. Both contents pages support old bookmarks. With JavaScript disabled a targeted bookmark shows a continuation link. Other fragment links work directly. Audit all historical section and listing bookmarks against the original pages before a broader release. Do not silently drop one or send it to the same number with a new meaning.
 
 Every execution step is in the printed page. The author adds an action attribute to the relevant listing. Preserve the prose preceding and following it. Explain all locations and decisions visibly. The program can replay the metadata even if the explanation is deficient, which is why there is a separate independent review.
 
@@ -110,23 +110,29 @@ For comparison at the end of Chapter 5, the review build packages a fixed allowl
 
 The next three comparison projects inherit the preceding source files and add only the named changes from edition/checkpoints. The downloads are self-contained. The reconstruction compares the exact files only after executing the work for the corresponding chapter. A separate archive check extracts each download into a different folder and exercises it. The Chapter 6 test assumes the default Debug target layout. Use the printed test command from each root.
 
-Mark each finished unit through Chapter 8 and each remedy ready in manifest.json. Keep later chapters planned. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
+The authoring files for Chapters 9–25 and the capstone are split between pages/ and steps/. Each chapter body has one practice element. Its matching steps/NN/lab.html is the ordered practical lesson. NN is 26 for the capstone. A source element prints the next lines up to an optional inclusive end line. Its next occurrence continues from there. Omit end on the final part. Every included file must be exhausted exactly once. A named insertion uses the unique visible anchor in course.SNIPPETS. Each printed instruction tells the reader where it goes. The archive follows the same edits. Recovery projects follow the four major groups. The final project also contains the separate Loopback project and scripts. Its batch file uses CRLF. Other scripts use LF.
+
+The build and run elements generate visible commands. Reproduction checks the rendered stage-write, stage-append, stage-replace and stage-insert contents in order. It executes stage-build, stage-loopback, stage-test and stage-run, then compares source and fixture bytes with each available recovery archive. The Chapter 9 directory copies and Chapter 18 extraction are the file operations demonstrated in the book. Later command checks require a printed exit and output marker. A matching marker alone cannot establish that every row is correct. Compare both signatures, version rows, incomplete evidence and auditable stop reasons separately.
+
+Use the inventory and the visible exercises to track checks outside automatic reconstruction. These include optional clients, sessions with typed input, manual script comparisons, the loopback listener itself, application windows, native path behavior and both IDEs. For the finished client, repeat the earlier calls and negative controls with a fresh process per trial and the same three workspaces. Recheck the two scripts on Unix as additional evidence. Keep platform limits explicit.
+
+Mark each finished unit and each remedy ready in manifest.json. A review build rejects omitted or unfinished units. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
 
 ~~~text
-python -m edition.build --mode review --name communication-01
-python -m edition.verify artifacts/communication-01
-python -m edition.mutations artifacts/communication-01
-python -m edition.replay artifacts/communication-01 --evidence artifacts/communication-01/direct
-python -m edition.schema artifacts/communication-01 artifacts/schema.json
-python -m edition.check_archive artifacts/communication-01 artifacts/schema.json --evidence artifacts/communication-01/messages
-python -m edition.browser artifacts/communication-01
-python -m edition.review artifacts/communication-01 artifacts/communication-01/editorial.json --template
+python -m edition.build --mode review --name full-01
+python -m edition.verify artifacts/full-01
+python -m edition.mutations artifacts/full-01
+python -m edition.replay artifacts/full-01 --evidence artifacts/full-01/direct
+python -m edition.schema artifacts/full-01 artifacts/schema.json
+python -m edition.check_archive artifacts/full-01 artifacts/schema.json --evidence artifacts/full-01/messages
+python -m edition.browser artifacts/full-01
+python -m edition.review artifacts/full-01 artifacts/full-01/editorial.json --template
 ~~~
 
 To check the downloaded bytes independently, extract reading-copy.zip to a fresh candidate directory under site/ with a copy of the exact ZIP beside site/. Run verify, schema, browser, replay and check_archive on this extracted candidate. Use fresh destinations for evidence. Direct replay checks both helper routes. The optional CLI check runs the installed Postman executable against the local server. It never uses an account or a saved request. For example, on a Unix author host with GNU Bash and PowerShell 7 installed, run the following from the repository root.
 
 ~~~text
-python -m edition.replay artifacts/communication-01 --portable-shells --postman --evidence artifacts/communication-01/unix
+python -m edition.replay artifacts/full-01 --portable-shells --postman --evidence artifacts/full-01/unix
 ~~~
 
 These are supplemental Linux checks. They do not establish native Windows behavior. Keep the executable version and shell versions with the evidence. Check the actual Postman Web field and Desktop Agent separately. Matching the JSON options with a working absolute command only tests their argument values.
@@ -138,20 +144,20 @@ The optional check_archive command verifies the comparison download separately. 
 Follow REVIEW.md for the independent review. An empty template must fail. After review, run the following command. It checks decisions and supporting quotations and repeats both execution routes.
 
 ~~~text
-python -m edition.review artifacts/communication-01 artifacts/communication-01/editorial.json
+python -m edition.review artifacts/full-01 artifacts/full-01/editorial.json --evidence artifacts/full-01/review-replay
 ~~~
 
 Use a new name after each repair. A changed inventory invalidates the editorial record. The inventory is a consistency check, not a signature, a security control or an automatic judgment of the writing. Do not assign success to a native host solely on the basis of a different client. Report every remaining limitation.
 
 ## Save a durable, reviewable result
 
-The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP and a sanitized review record into review/communication-01 with a short report of verification results, exits, environments and remaining limitations. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
+The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP, the final assembly-inspector-final.zip extracted from it and a sanitized review record into review/full-01 with a short report of verification results, exits, environments and remaining limitations. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
 
 On the authorized review branch commit the changed chapter sources, scripts, manifest, evidence and ZIP. Before each push verify the expected repository and compare the latest remote branch with the local history. Use a normal push to that branch only. Stop on divergence or denied access. Give the user a patch and exact recovery instructions if a push is blocked. Confirm the remote SHA and link directly to the pinned commit and review ZIP. GitHub may show raw HTML as source. Ask the owner to download the ZIP, extract it, and open index.html. Wait for human evaluation before further work.
 
 ## Limits of this infrastructure
 
-Both modes deliberately handle the first eight chapters and independent remedies only. There is no full-course release command, merge, CI-triggered publication, secret transfer or site replacement. Extending to the remaining chapters, final solution ZIP, additional input media and a topic-complete alias inventory belongs to later work after editorial approval. Content generation and offline reconstruction are separate from checking that the reader understands the material.
+Both modes handle the full course. Only review mode supplies the recovery projects. The proof still includes the public example version data. Neither builds a release or publishes a site. Content verification and reconstruction cannot establish how a person understands a lesson. Keep the final editorial decision with the owner.
 
 ## Checking the Windows command-line exercises
 

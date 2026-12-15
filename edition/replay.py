@@ -1,5 +1,6 @@
 """Reproduce the rendered practical chapters in an empty directory. Run only trusted source."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -252,21 +253,27 @@ def run(candidate, shells=(), postman=False, evidence=None):
     docs=verify(site,candidate/"reading-copy.zip")
     if evidence:
         evidence.mkdir()
-    for shell in shells or [None]:
+    def reproduce(pair):
+        shell, route = pair
         label = shell[0] if shell else "direct"
-        for route in ("copy","download"):
-            with tempfile.TemporaryDirectory(prefix="MCP reader ") as folder:
-                base = Path(folder)
-                served = replay(site, docs["first-server.html"], route, base, shell)
-                require(served, "Need a working server")
-                info = continue_lesson(site, docs, base, shell, postman)
-                info["chapters"] = complete(site,docs,base,shell)
-                if evidence:
-                    info.update(shell=label, helper=route, inventory_sha256=digest(site/"inventory.json"))
-                    file = label.replace(" ", "-").lower() + "-" + route + ".json"
-                    write(evidence/file, json.dumps(info, indent=2) + "\n")
-            print(f"PASS · {label} · {route} · through stage {len(ACTIVE)} · real server restored")
-    return served
+        with tempfile.TemporaryDirectory(prefix="MCP reader ") as folder:
+            base = Path(folder)
+            served = replay(site, docs["first-server.html"], route, base, shell)
+            require(served, "Need a working server")
+            info = continue_lesson(site, docs, base, shell, postman)
+            info["chapters"] = complete(site,docs,base,shell)
+            if evidence:
+                info.update(shell=label, helper=route, inventory_sha256=digest(site/"inventory.json"))
+                file = label.replace(" ", "-").lower() + "-" + route + ".json"
+                write(evidence/file, json.dumps(info, indent=2) + "\n")
+        print(f"PASS · {label} · {route} · through stage {len(ACTIVE)} · real server restored")
+        return served
+
+    pairs = [(shell, route) for shell in shells or [None] for route in ("copy", "download")]
+    # Independent temporary workspaces let us run the two direct builds together.
+    # Avoid concurrent host sessions for the shell or external CLI checks.
+    with ThreadPoolExecutor(max_workers=1 if shells or postman else 2) as pool:
+        return all(pool.map(reproduce, pairs))
 
 
 if __name__=="__main__":

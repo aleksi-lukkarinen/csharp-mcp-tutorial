@@ -42,3 +42,17 @@ The owner requested the next review through Chapter 8. Use a fresh inventory and
 - In Chapter 8, did the reader follow the actual outgoing IDs, distinguish fabricated data from a genuine search, recognize a correlated error and wait a bounded time for a mismatched reply? Revisit the real server and verify the original signature. Check both editors and every shell independently where available.
 
 Use only reader-visible materials on the first attempt at each new unit. Recheck all repairs and the assembled navigation on the final extraction. An earlier review decision does not carry over to a different inventory.
+
+## Full-course editorial review
+
+The owner continued the unpublished edition through Chapter 25 and the optional capstone. Judge the full sequence from the latest extraction. Recheck any changed opening goals. Keep the earlier inventories separate. The 82 observations in the current form include the opening, the revised managed workstation route and the following comparisons.
+
+| Chapters | Test of the explanation |
+| --- | --- |
+| 9–13 | Can a reader distinguish a path from an identity, updates from completed work, cancellation from disconnection, and an empty answer from a failed investigation? Trace one changed case to the correct decision point. |
+| 14–18 | Ask what makes a report usable, how a prompt differs from a result, and which of a choice, its title and its ticket goes where. Compare controls for the same fields. Use an unseen version and an unavailable target to test what a negative result means. |
+| 19–22 | Follow one invocation and a sequence of commands in one child. Identify the defect each test can catch. Separate host behavior, extension support, HTTP transport semantics, file policy and downstream identity. |
+| 23–25 | Remove a tool and test an old name. Compare catalog pages with what the model can see. Check equivalent status, message and transcript handling in three workspaces. Include a launch failure with an exit status that can be mistaken for absence. |
+| Capstone | Explain who chooses operations and who checks them. Compare all four evidence rows and audit events for separate and composed trials. Explain partial work and why a finished program can still leave an open investigation. |
+
+For the standalone reader, deny requests for all neighboring files. Try both settings of JavaScript. Check contents, old bookmarks, sections, previous and next links, example controls, image alternatives and downloads. Repeat on the separately extracted pages. Record any operating-system block on direct file access independently. A passing test on a loopback origin cannot establish local-file permissions.

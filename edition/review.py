@@ -83,7 +83,7 @@ def assess(record,docs,checksum):
     require(not required,"Missing assessment "+str(required))
 
 
-def main(candidate,record,draft):
+def main(candidate,record,draft,evidence=None):
     site=candidate/"site"
     docs=verify(site,candidate/"reading-copy.zip")
     checksum=digest(site/"inventory.json")
@@ -93,7 +93,7 @@ def main(candidate,record,draft):
         return
     require(data(site/"inventory.json")["mode"]=="review", "A partial proof cannot pass")
     assess(data(record),docs,checksum)
-    require(run(candidate), "Real server check required")
+    require(run(candidate,evidence=evidence), "Real server check required")
     print("Record and evidence locations checked. Human assessment pending. Publication disabled.")
 
 
@@ -102,5 +102,6 @@ if __name__=="__main__":
     cli.add_argument("candidate",type=Path)
     cli.add_argument("record",type=Path)
     cli.add_argument("--template",action="store_true")
+    cli.add_argument("--evidence",type=Path,help="New directory for both direct reconstruction reports")
     args=cli.parse_args()
-    main(args.candidate,args.record,args.template)
+    main(args.candidate,args.record,args.template,args.evidence)

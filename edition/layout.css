@@ -30,10 +30,10 @@ pre[class],figure pre{background:#f9faff}
 article :is(h2,h3,figure){scroll-margin-top:1.25rem}
 article :is(ol,ul) li+li{margin-block-start:.5em}
 figure figcaption span{flex:1 1 15em;min-width:0}
-pre .w,pre .c1,pre .cm,pre .cp,pre .cs{color:#375958}
-pre .nn{color:#005a81}
+pre .ch,pre .w,pre .c1,pre .cm,pre .cp,pre .cs{color:#375958}
+pre .no,pre .nn{color:#005a81}
 pre .il,pre .se,pre .sr,pre .si{color:#7d2d17}
-pre .kc,pre .kr,pre .ow,pre .kp{color:#522f85}
+pre .nv,pre .kc,pre .kr,pre .ow,pre .kp{color:#522f85}
 @media print{
   .table{overflow:visible}
   .table td,.table th{min-width:0;padding:.38em;font-size:9pt}

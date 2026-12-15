@@ -23,9 +23,16 @@ def main(candidate):
         ("missing page","first-server.html",None,None),
         ("modified binary","Atlas.dll",None,None),
         ("broken single-file target","index.html",'href="#unit-introduction"','href="#missing"'),
+        ("missing capstone","code-mode.html",None,None),
+        ("missing application instructions","host-capabilities.html",None,None),
+        ("unreachable listing","dynamic-tools.html",'data-action="stage-insert"','data-action="read"'),
+        ("standalone stylesheet missing","index.html","<style>","<style media=print>"),
+        ("damaged embedded download","index.html","octet-stream;base64,","octet-stream;base64,x"),
         ("added starter","START.zip",None,None)]
     if (candidate/"site/atlas-replies-v1.zip").exists():
         tests.append(("changed comparison project", "atlas-replies-v1.zip", None, None))
+    if (candidate/"site/assembly-inspector-final.zip").exists():
+        tests.append(("changed final project", "assembly-inspector-final.zip", None, None))
     for label,file,old,new in tests:
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/"site"

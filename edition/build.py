@@ -36,6 +36,7 @@ fmt = HtmlFormatter(nowrap=True, style="friendly")
 def select(m, mode):
     require(mode in LABELS, "A release requires a separate, owner-approved workflow")
     chapters, extras = m["chapters"], m["extras"]
+    require(len(ACTIVE) == len(chapters), "Every planned unit must be included")
     require([c["number"] for c in chapters] == [*range(1, 26), None], "Unexpected chapter sequence")
     ids = [slug(c["id"]) for c in chapters + extras]
     require(len(ids) == len(set(ids)) and "index" not in ids, "Duplicate or reserved page ID")
@@ -155,6 +156,12 @@ def chapter(c, m, units, out, mode):
         t.getparent().replace(t,replacement)
     headings = body.xpath(".//h2")
     require(bool(headings), "Missing sections "+c["id"])
+    if 9 <= course.number(c) <= 25:
+        for index, heading in enumerate(headings, 1):
+            prefix = f"{course.number(c)}.{index} "
+            if not (heading.text or "").startswith(prefix):
+                require(not (heading.text or "")[:1].isdigit(), "Section order in "+c["id"])
+                heading.text = prefix + (heading.text or "")
     links = ''.join("<li>"+link("#"+slug(t.attrib["id"]),"".join(t.itertext()))+"</li>" for t in headings)
     local = f'<nav aria-label="Sections" class="within"><ul>{links}</ul></nav>'
     number = course.number(c)

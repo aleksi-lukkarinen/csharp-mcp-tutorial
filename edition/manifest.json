@@ -451,6 +451,12 @@
     "issues-s4": "handwritten-requests.html#foreground",
     "issues-s5": "tracing.html",
     "issues-s6": "first-client.html#postman-web",
-    "issues-s7": "prerequisites.html#postman"
+    "issues-s7": "prerequisites.html#postman",
+    "npm-script": "prerequisites.html#inspector",
+    "inspector-fetch": "prerequisites.html#inspector",
+    "stdio-waits": "handwritten-requests.html#foreground",
+    "stdout-diagnostics": "tracing.html",
+    "postman-agent": "first-client.html#postman-web",
+    "postman-target": "prerequisites.html#postman-target"
   }
 }

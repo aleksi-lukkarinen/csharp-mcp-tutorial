@@ -76,6 +76,25 @@ def check_isolated(browser, site, docs):
             require(tab.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "Single-file overflow")
             tab.select_option("#reader-text-size","100")
             tab.locator("details").evaluate_all("ds=>ds.forEach(d=>d.open=true)")
+            # Test the payload delivered by every Copy button, including code hidden in answers.
+            count = tab.evaluate("""async () => {
+                let sent = null
+                Object.defineProperty(navigator, 'clipboard', {configurable: true,
+                    value: {writeText: async text => {sent = text}}})
+                const blocks = document.querySelectorAll('figure[data-action]')
+                for (const block of blocks) {
+                    const button = block.querySelector('button')
+                    sent = null
+                    button.click()
+                    await Promise.resolve()
+                    if (button.hidden || sent !== block.querySelector('pre code').textContent)
+                        throw new Error('Bad clipboard text from ' + block.id)
+                }
+                return blocks.length
+            }""")
+            require(count==sum(len(d.xpath('//figure[@data-action]')) for d in docs.values()),
+                    "Missing controls in the self-contained reader")
+            print("PASS ·",count,"exact Copy payloads")
             tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined})")
             tab.locator("#unit-first-server--helper button").click()
             selection=tab.locator("#unit-first-server--helper textarea").evaluate(
