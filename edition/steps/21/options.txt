@@ -1,0 +1,6 @@
+if (args is ["http", "ReadAsync" or "NoSuchMember"])
+{
+    try { return await HttpDemo.Run(args[1]); }
+    catch (OperationCanceledException) { log.Error("HTTP deadline."); return 3; }
+    catch (Exception) { log.Error("Check the local listener and protocol."); return 2; }
+}

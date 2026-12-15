@@ -1,0 +1,30 @@
+<div>
+<h2 id="lab-baseline">Establish the file decision first</h2>
+<p>Stop the optional HTTP listener. In File Explorer check that both sample paths below exist and contain the public fixture. Use your three ordinary tabs and keep the same account. Predict the result of the second line before you run the first.</p>
+<run expect="Matches: 2">ReadAsync fixtures/Atlas.dll</run>
+<run expect="Tool failed for search_api" exit="1">ReadAsync fixtures-other/Atlas.dll</run>
+<p>Look for the handler’s <code>failed before return</code> event. Revisit the lookup in <code>DirectoryStore.OpenRead</code>. The supplied key never reaches the file open. A different sign-in to the assistant cannot put it into this process’s list.</p>
+<h2 id="lab-note">Make a second decision visible</h2>
+<p>The following experiment runs entirely in the training project. Suppose a service holds a note about the assembly. Simulate the service with a function that knows only three answers. The two strings in the exercise are public test data. No network service is involved. Never substitute a real credential. Make the edits for the continuing project. Run the synthetic launch cases only where permitted.</p>
+<source path="Server/NoteService.cs"/>
+<p>The server reads one training setting for this adapter at startup. The tool has no credential parameter. The adapter returns a public message. The file store never receives the setting.</p>
+<source path="server.txt"/>
+<p>Test the smallest part first. An empty value is still a value in this function. Only a null input follows the missing branch. The adapter can be tested without setting an environment variable or starting a child.</p>
+<source path="Tests/NoteTests.cs"/>
+<build/>
+<p>Next let the client set a value in the launch options of just one child. A null value removes the setting for that launch with the SDK we are using. The shell’s own settings stay unchanged. Choose the trial before the transport is created.</p>
+<source path="options.txt"/>
+<p>Our comparison has three observations. First check the note. For an unexpected reply, return a failure without printing it. We print only an exact match to the public message.</p>
+<source path="Client/IdentityDemo.cs" end="17"/>
+<p>Then ask the same child about two file paths. The positive case needs two records. In the second case require the known refusal text as well as a tool error. A missing tool or a crashed server is a different result.</p>
+<source path="Client/IdentityDemo.cs"/>
+<p>Make the comparison a single-invocation command. A session cannot retroactively set the environment of the server it started.</p>
+<source path="client.txt"/>
+<build/>
+<h2 id="lab-cross">Check each prediction with one fresh process</h2>
+<run expect="missing | public 2 | sibling refused">identity missing</run>
+<run expect="rejected | public 2 | sibling refused">identity invalid</run>
+<run expect="accepted: compare both declarations | public 2 | sibling refused">identity valid</run>
+<p>Only the note changes. All three invocations exit successfully because the expected refusals were part of the test. Check the two call numbers and the two different request IDs under one process number per trial. Inspect the ordinary diagnostic lines. We should see the public file decision and a redacted path for the sibling. Share just the three outcomes.</p>
+<p>To investigate an unexpected result, attach in each editor as in <a href="first-server.html#attach">Chapter 5</a> using the public server with the two roots and no setting. Break at the <code>Lookup</code> expression. In Inspector run <code>lookup_note</code> with no arguments. Expect the missing branch. Continue and call the ordinary search. Place another breakpoint on the store’s lookup to verify where the sibling request ends. Avoid expanding the process environment. A debugger that local policy blocks leaves this check open.</p>
+</div>

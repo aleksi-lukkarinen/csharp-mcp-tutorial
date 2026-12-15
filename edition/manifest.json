@@ -128,7 +128,7 @@
       "summary": "Observe one call from the choice of tool to the returned evidence.",
       "entry": "A known-good call and its request ID",
       "goal": "Separate host decisions, process diagnostics and protocol evidence.",
-      "tools": "VS Code Agents window and Editor, Visual Studio Copilot Chat, Serilog and Inspector",
+      "tools": "VS Code Agents window and Editor, Visual Studio Copilot Chat, Serilog and the diagnostic client",
       "action": "Compare detailed agent and server logs with a debugger observation.",
       "status": "ready"
     },
@@ -172,8 +172,8 @@
       "summary": "Request additional input when more than one declaration fits.",
       "entry": "Two candidate signatures and client capabilities",
       "goal": "Distinguish tool approval from a request for user input during a call.",
-      "tools": "Visual Studio, VS Code, Claude Code CLI, Copilot CLI and the C# reference client",
-      "action": "Compare the same selection, refusal and cancellation across available interfaces.",
+      "tools": "Inspector Web and terminal, Postman, C# client, both editors, Claude Code and Copilot CLI",
+      "action": "Compare a choice, survey, empty confirmation and URL request. Follow a continuation and test a missing capability.",
       "status": "ready"
     },
     {
@@ -205,9 +205,9 @@
       "summary": "Integrate the operations and establish what each test actually covers.",
       "entry": "The core features developed so far",
       "goal": "Separate handler, protocol and process defects.",
-      "tools": "MSTest 4, Microsoft.Testing.Platform, both editors and Inspector CLI",
+      "tools": "MSTest 4, Microsoft.Testing.Platform, both editors and the C# client",
       "action": "Debug a broken contract and identify the tests that would miss it.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "host-capabilities",
@@ -217,8 +217,8 @@
       "entry": "A tested diagnostic client",
       "goal": "Distinguish core capabilities, extensions and host restrictions.",
       "tools": "All named clients, Inspector and optional extension fixtures",
-      "action": "Build a capability table and reproduce a hidden operation through C#.",
-      "status": "planned"
+      "action": "Compare the same search, record host capabilities and try a separate Apps and Events fixture.",
+      "status": "ready"
     },
     {
       "id": "transport",
@@ -226,10 +226,10 @@
       "title": "Comparing Stdio with Streamable HTTP",
       "summary": "Follow a familiar call through two transports.",
       "entry": "The stdio transcript and capability table",
-      "goal": "Locate transport-specific presence of headers, cancellation and authorization.",
+      "goal": "Compare framing, request headers and cancellation, then trace a protected request on paper.",
       "tools": "Isolated loopback fixture, Postman, Inspector and browser",
       "action": "Annotate both traces and identify which observations transfer to stdio.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "identity",
@@ -240,7 +240,7 @@
       "goal": "Identify which principal or component controls each decision.",
       "tools": "Local client, synthetic credentials and a fake downstream service",
       "action": "Separate host login, process identity, application policy and downstream access.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "dynamic-tools",
@@ -260,7 +260,7 @@
       "summary": "Separate what the server advertises from what reaches the model.",
       "entry": "A runtime tool catalog",
       "goal": "Compare eager loading, harness deferral and a two-tool query interface.",
-      "tools": "Claude Code, Inspector and the C# client",
+      "tools": "Claude Code, Inspector, both Postman interfaces and the C# client",
       "action": "Hold the investigation constant and compare observable selection, cost and timing.",
       "status": "planned"
     },
@@ -271,7 +271,7 @@
       "summary": "Automate the investigation and make decisions from the captured evidence.",
       "entry": "The diagnostic client’s error and exit contracts",
       "goal": "Handle input, independent output streams and process status reliably.",
-      "tools": "Command Prompt, PowerShell 7, Git Bash, Windows Terminal and optional jq",
+      "tools": "Command Prompt, PowerShell 7 with JSON processing and Git Bash in Windows Terminal",
       "action": "Build three scripts with the same decisions for success, absence, incomplete evidence and failure. Run each case in all three shells and compare captured results and exit decisions.",
       "status": "planned"
     },
@@ -282,7 +282,7 @@
       "summary": "Compose a bounded program and compare it with individual tool calls.",
       "entry": "Package history, dynamic discovery and scripting",
       "goal": "Explain the execution authority, audit trail and limits of programmatic composition.",
-      "tools": "C# client, restricted evaluator, Claude Code, Inspector and tests",
+      "tools": "C# client, bounded evaluator and MSTest",
       "action": "Account for each operation and reconcile partial work after a failure.",
       "status": "planned"
     }

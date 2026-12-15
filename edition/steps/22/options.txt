@@ -1,0 +1,10 @@
+if (args is ["identity", "missing" or "invalid" or "valid"])
+{
+    start.EnvironmentVariables ??= new Dictionary<string, string?>();
+    start.EnvironmentVariables["ATLAS_TRAINING_NOTE"] = args[1] switch
+    {
+        "valid" => "sample-accepted",
+        "invalid" => "sample-refused",
+        _ => null
+    };
+}

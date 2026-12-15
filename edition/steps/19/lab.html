@@ -1,0 +1,61 @@
+<div>
+<h2 id="lab-parallel">Give the client two checks with distinct outcomes</h2>
+<p>Keep the project you built. First add two commands we will use again from a script. In the first, predict the two individual counts. Start the calls together, then use the fact that <a href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task.whenall?view=net-10.0">Task.WhenAll</a> returns results in the order of its input tasks. The SDK correlates the replies. An error contributes −1 so it cannot impersonate the expected empty result.</p>
+<source path="Client/ParallelChecks.cs" end="29"/>
+<p>The second command starts a scan that would wait for us to release it. Leave it waiting. Give the <em>local</em> operation a one-second deadline. Reserve status 3 for the cancellation of that wait. With no receipt we cannot tell from this command alone when the server stopped. Keep the <a href="cancellation.html#lab-request">earlier independent check</a> for that question.</p>
+<source path="Client/ParallelChecks.cs"/>
+<h2 id="lab-loop">Choose the lifetime of the client</h2>
+<p>Save a copy of your current <code>Client/Program.cs</code> outside the solution for comparison. We will move nearly every existing command into one local function. Here is the full replacement in order. The first part preserves the two roots and the hand-operated transport. UTF-8 keeps text like <code>Åbo</code> intact when we pipe a file into the program. The new session advertises support for questions before opening the connection.</p>
+<source path="Client/Program.cs" end="40"/>
+<p>There is only one call to <code>CreateAsync</code>. Find where the curly braces of its containing block end. Every iteration can use that client. Leaving the block disposes of it. Standard error carries the prompt and status so a script can collect just the answers on standard output. We split words at ordinary spaces. Only <code>label</code> keeps the rest of the line together. This little prompt does no shell expansion or quote processing.</p>
+<source path="Client/Program.cs" end="87"/>
+<p>A command can fail while the session remains useful. We handle two expected failures inside the loop, and let unexpected failures surface. A fresh request for a non-existent report gives a protocol error. A fifth save exceeds the shelf capacity and the report helper rejects the result. Both leave the prompt available.</p>
+<source path="Client/Program.cs" end="120"/>
+<p>The first branches handle the two new checks, save a report or read a resource. For a binary resource we report its size. Restrict demonstrations that assume a fresh shelf or a different advertised capability to one-shot use. Next move the existing command bodies into the same function.</p>
+<source path="Client/Program.cs" end="155"/>
+<p>Here the function’s parameter <code>args</code> holds the words of one command. Check how a progress request or a cancellation reaches the same method you tested earlier. Keep the report, prompt, question and history commands in this function too.</p>
+<source path="Client/Program.cs" end="172"/>
+<p>Finally keep the original catalog lookup and two-argument search. A session recognizes the three sample search words. One-shot searches still accept a custom fragment. The lookup also handles a catalog with no search tool, a case we will meet again.</p>
+<source path="Client/Program.cs"/>
+<build/>
+<run expect="ReadAsync=2 NoSuchMember=0">race</run>
+<run expect="Local deadline reached." exit="3">deadline</run>
+<p>Check for two different request IDs on the first run. Success tells us where the two results went. We have no guarantee of reverse arrival yet. On the second run, a status of 1 deserves investigation. A quick failure before reaching the hold point could have ended the call.</p>
+<h2 id="lab-prompt">Keep a report alive for the next command</h2>
+<p>Here <code>--session</code> just keeps our program open. A resource read still needs an explicit URI. Adding a report changes what the server offers to every caller that can reach it. The single held scan and last receipt from our earlier experiments are test instruments for one operator. In a shared service each operation that spans calls needs an explicit identifier and an access check. The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic">protocol rules for statelessness</a> apply even on a long-lived connection.</p>
+<p>Start the following program in each of the three practice tabs. Wait for <code>atlas&gt;</code>. From here to <code>quit</code> enter one line at a time into the client. The shell will receive control again only at the end.</p>
+<listing id="lab-session" caption="Start the diagnostic prompt in each workspace">dotnet Client/bin/Debug/net10.0/Client.dll --session</listing>
+<listing id="lab-dialogue" caption="At the client prompt, answer the question before continuing">save ReadAsync
+read atlas://reports/1
+read atlas://digest
+read atlas://reports/99
+history Atlas net10.0
+label Åbo lab
+ask interactive
+token
+race
+quit</listing>
+<p>Find the URI ending in <code>/1</code> and both signatures. The digest has 32 bytes. Requesting report 99 produces <code>-32602</code> with status 2. Compare that with the history, which has a valid table and status 4. Check the accent in the label. Wait for the overload question before typing <code>token</code>. The selected signature contains a cancellation token. Then the paired search returns 2 and 0. Check the process status after <code>quit</code>. Expect 0. The order of diagnostic and result lines can differ.</p>
+<run expect="-32602" exit="2">read atlas://reports/1</run>
+<p>Why has a perfectly good URI failed? Compare the process number with the session you just ended. Start another session in each tab, repeat the first two prompt lines and quit. A new report with the same spelling can exist in this new child.</p>
+<h2 id="lab-in-memory">Force the second reply to arrive first</h2>
+<p>Open the test project file and add a reference to the client as well as the server. This lets us call client code directly in later tests. The project still uses the MSTest SDK selected in Chapter 5.</p>
+<source path="Tests/Tests.csproj"/>
+<p>Build a tiny test peer in the test itself. A <code>Pipe</code> gives us a writer and a reader. Use one pipe in each direction. The first signal says the Åbo request has arrived. The second lets that request finish. A deadline turns an unexpected wait into a failed test.</p>
+<source path="Tests/PeerTests.cs" end="32"/>
+<p>Follow the ends of the pipes carefully. The client writes requests and reads replies. The server sees them in the other direction. Give the server just one echo tool. Start its receive loop without waiting for it to finish.</p>
+<source path="Tests/PeerTests.cs" end="45"/>
+<p>Send the second value only after we know the first is waiting. The assertion on <code>IsCompleted</code> would fail if delivery of the second reply accidentally completed the first task. After disposing of the client, complete our own request writer. Omitting that last step can leave the server waiting for another message until the test times out.</p>
+<source path="Tests/PeerTests.cs" end="63"/>
+<p>Change the peer for the next test. Wait for the opening request, write one broken line and end the stream. If creating a client succeeds, fail the test. If the safety timer expires, let the test fail too. We allow a parsing, transport or protocol failure because this exercise combines malformed text with an early end of input. It cannot tell us which of those events alone would have stopped the exchange.</p>
+<source path="Tests/PeerTests.cs" end="86"/>
+<h2 id="lab-pipes">Move the checks across the process boundary</h2>
+<p>Add a launch option to the real server. This test mode emits a quarter of a mebibyte of harmless diagnostics before handling input. Pipe capacity varies. The test proves the observed transfer size, without assuming that every system would deadlock at that size.</p>
+<source path="early.txt"/>
+<p>Append our process test. Compare it with <code>WireTests.cs</code>. The code starts reading diagnostics immediately, waits for a complete message, closes input, then checks the exit and diagnostic length. A failed assertion still takes the cleanup path.</p>
+<source path="Tests/PeerTests.cs" end="134"/>
+<p>One more test uses a real file created solely for this test. Change its length after the directory has been examined. Our memory store cannot model this. Predict which exception the caller gets when reading a previously listed key and which exception a new directory scan sees. Both should refuse the oversize file. The temporary file contains no assembly to execute.</p>
+<source path="Tests/PeerTests.cs"/>
+<build/>
+<p>Look for 18 passing tests, including the four in <code>PeerTests</code>. A blocked temporary directory or denied child launch needs a separate record. Stop at the managed workstation procedure. Do not grant the test runner additional rights. A pass here still leaves platform-specific checks such as a directory junction and an access change during a read for an approved native test environment.</p>
+</div>

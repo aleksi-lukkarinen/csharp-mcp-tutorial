@@ -1,0 +1,6 @@
+var notes = new NoteService(Environment.GetEnvironmentVariable(NoteService.Setting));
+options.ToolCollection!.Add(McpServerTool.Create(notes.Lookup, new()
+{
+    Name = "lookup_note",
+    Description = "Ask the local training adapter for its sample note."
+}));

@@ -1,0 +1,5 @@
+    if (args is ["identity", "missing" or "invalid" or "valid"])
+    {
+        if (session) return 2; // The process environment is set at launch.
+        return await IdentityDemo.Compare(client, args[1], limit.Token);
+    }

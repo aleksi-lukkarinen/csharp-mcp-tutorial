@@ -1,0 +1,136 @@
+<div>
+<h2 id="lab-choice">Keep the experiment local</h2>
+<p>Keep the same question about <code>ReadAsync</code>. We will lend the search handler to a second executable. That gives us a useful control. The handler and sample bytes stay the same even though the client no longer starts a server process.</p>
+<p>Use an approved test account on a controlled machine with the public course fixtures only. The client will identify itself as <code>atlas-reader-demo</code>. Anyone able to reach the listener from this machine can use it without credentials. A process on the computer can send a request without a browser’s Origin header. Use this experiment only where that is acceptable. Keep the fixture tree free of concurrent writers. Never forward the port, enable sharing, change firewall rules or enter a password. If policy, a privilege prompt or a port conflict prevents the exercise, use the <a href="#lab-recording">recorded exchange</a> below. It contains the same evidence for the comparison.</p>
+<p>In Windows Terminal keep <code>CmdLab</code> for Command Prompt, <code>PwshLab</code> for PowerShell 7 and <code>BashLab</code> for Git Bash. Make the same edits and run every command in each workspace. The port is shared across the computer. Finish one workspace’s live trial and stop its listener before starting the next. Commands use the workspace root throughout.</p>
+
+<h2 id="lab-project">Create a separate web project</h2>
+<p>In File Explorer make a new empty folder called <code>Loopback</code> beside <code>Server</code>. Create the following file inside it, checking the extension with file name extensions visible. Leave the project out of <code>Inspector.slnx</code>. We will build it by its own name.</p>
+<source path="Loopback/Loopback.csproj"/>
+<p>The Web SDK supplies ASP.NET Core’s HTTP server, Kestrel, through the shared framework. The reference gives us the public search and store types, plus the same Core SDK and Serilog. Referencing an executable assembly does not run its entry point. There will be no stdio server reading the terminal in this process.</p>
+
+<h2 id="lab-gate">Accept a small request at one address</h2>
+<p>First choose the surface we will expose. <code>DirectoryStore</code> can see several course DLLs. The wrapper at the end of the file will allow exactly one key. We reuse <code>TracedSearch</code> so we can follow calls across requests by process and call number. We supply the listener explicitly, clear optional configuration sources and use our familiar diagnostic output.</p>
+<source path="Loopback/Program.cs" end="25"/>
+<p><code>Loopback</code> here is IPv4 address <code>127.0.0.1</code>. Port 5187 identifies our listener. A 16 KiB request body limit is ample for this search. The middleware runs before the handler, checks which authority the client addressed and, if a browser supplied an Origin, insists on an exact match including the scheme and port. Refusing an unexpected Origin helps prevent a web page at another origin from reaching a local service by changing how its hostname resolves.</p>
+<source path="Loopback/Program.cs" end="36"/>
+<p>Accept one JSON-RPC request per POST at <code>/mcp</code>. Capture <code>RequestAborted</code> at the boundary. It will tell us if the client goes away. A missing JSON media type produces HTTP 415. A request we cannot parse, or one outside this demonstration’s envelope, gets HTTP 400. Once we have a request ID we can also correlate a rejection with the caller.</p>
+<p>Our small endpoint accepts only a <code>JsonRpcRequest</code>. A notification reaches a guard here and gets HTTP 400. The HTTP 202 rule above describes a notification that a server accepts. This experiment handles only the request and response path.</p>
+<source path="Loopback/Program.cs" end="72"/>
+<p>Before reading on, compare a request for <code>tools/call</code> with one for <code>tools/list</code>. Which has a tool name? Both must carry the revision and method in headers. Only the call of those two has to mirror <code>params.name</code>. The same header mirrors a URI for a resource read. Decode an encoded value with the SDK before comparing it with the JSON string. This avoids treating different wire representations of the same name as different names.</p>
+<source path="Loopback/Program.cs" end="107"/>
+<p>Trace the order of the guards. A header can disagree with the body even when the version in the body is supported. If the versions agree we can still reject a revision we do not implement. A valid method name can also identify an operation this small peer does not provide. We log only the allowed methods, known revision and recognized public tool name. We keep the original argument restrictions inside the search path.</p>
+
+<h2 id="lab-stream">Give each POST its own response stream</h2>
+<p>Build a small SDK server per request. Advertise the one tool. On this fixed catalog we expect no change traffic. The <code>subscriptions/listen</code> method can reach the SDK, but there is no shared mutable catalog across requests. Keep the Chapter 17 notification exercise on stdio.</p>
+<source path="Loopback/Program.cs" end="124"/>
+<p>Calling <code>RunAsync</code> starts the message pump. Saving its task without immediately awaiting it lets us pass the request to that pump. If we waited here for the server to finish, who would deliver the request? Let the SDK write server-sent events (SSE) to this response body. The extra header asks compatible intermediaries to avoid buffering events. On the way out, stop and join the pump even if sending failed.</p>
+<source path="Loopback/Program.cs" end="137"/>
+<p>The outer process lives longer. Print the address only after the bind succeeds and wait for a shutdown signal. The final type narrows access even if a caller knows another valid key from the stdio lessons. Both the exact key check and the original store’s checks must succeed.</p>
+<source path="Loopback/Program.cs"/>
+<loopback/>
+<p>Expect a successful build and <code>Loopback/bin/Debug/net10.0/Loopback.dll</code>. If MSBuild cannot find the project, check that the new project sits beside the existing ones and that its name does not end in <code>.txt</code>. A missing Web SDK or shared framework belongs with the <a href="prerequisites.html">workstation checks</a>. Leave the network settings alone.</p>
+
+<h2 id="lab-caller">Make the client call the same tool over HTTP</h2>
+<p>Keep the URL fixed. Disable automatic redirects and cookies for this anonymous exercise. The test name and version identify the implementation the caller claims to run. The server has no proof of that claim. One fifteen-second budget covers discovery, listing and the call.</p>
+<source path="Client/HttpDemo.cs" end="26"/>
+<p>Now find the tool, pass the familiar arguments and read the structured declarations. This part uses MCP client operations that work on either transport. An empty array still has a length and can be a successful answer. A tool error returns 1.</p>
+<source path="Client/HttpDemo.cs"/>
+<p>Give the new route exactly two allowed trial arguments. Select it before constructing the stdio transport so that success cannot come from an accidental child process. The HTTP branch returns directly. A deadline has status 3, while a connection or response failure takes the diagnostic branch with status 2. Keep the normal search path intact.</p>
+<source path="options.txt"/>
+<build/>
+<p>The solution tests still exercise the existing application. To check the HTTP route we need the separate live process. Do both builds again after changing a shared handler. The two executable folders hold their own copies of the assemblies.</p>
+
+<h2 id="lab-live">Run one listener and three clients</h2>
+<ol>
+<li>Take the first Terminal profile and open a second tab of the same profile. In both, return to that profile’s workspace root using the <a href="first-server.html#workspace">workspace procedure</a>. Check for <code>Inspector.slnx</code>, <code>fixtures/Atlas.dll</code> and both executable folders. Use the first tab for the listener and the second for callers.</li>
+<li>In the first tab launch the listener once. Leave the terminal open while you work through the comparisons.</li>
+</ol>
+<listing id="lab-http-start" caption="First tab · start the public sample listener">dotnet Loopback/bin/Debug/net10.0/Loopback.dll</listing>
+<p>Wait for <code>Ready on http://127.0.0.1:5187/mcp</code>. If another process already owns that port, stop here. Do not send requests to an unidentified listener. Check for your own still-running trial in another tab. Otherwise use the recording.</p>
+<p>In the second tab run the next three lines separately. After each one, check the exit code using <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 or <code>echo "$?"</code> in Git Bash. Expect 0 each time.</p>
+<listing id="lab-http-found" caption="Second tab · ask for the two overloads">dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync</listing>
+<p>Expect <code>HTTP matches: 2</code> and the two signatures. One includes <code>CancellationToken</code>. In the first tab locate <code>server/discover</code>, <code>tools/list</code> and <code>tools/call</code> on three separate POSTs. Note the PID and the call number on the search line.</p>
+<listing id="lab-http-empty" caption="Second tab · change only the search term">dotnet Client/bin/Debug/net10.0/Client.dll http NoSuchMember</listing>
+<p>Expect <code>HTTP matches: 0</code> and no signatures. Check the first tab for a new call number with the same PID. A new client can reuse a JSON-RPC ID from a completed exchange.</p>
+<listing id="lab-http-recover" caption="Second tab · check the first query again">dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync</listing>
+<p>The count should return to two. If the client fails, start with the first tab. No ready line points to startup. A ready line but no POST log can mean a transport problem or a rejection before the log line. A completed call with the expected count shifts attention to the response stream and the client’s decoding. Inspect only the sample fields. Never capture unrestricted headers.</p>
+
+<h2 id="lab-products">Compare three views of the same listener</h2>
+<p>Keep the first tab running. In the second tab launch Inspector Web as a Streamable HTTP client. Use the same approved Node setup as earlier. For a Windows npm installation use <code>npx.cmd</code>. Do not paste the launch URL containing Inspector’s private session details into a report.</p>
+<listing id="lab-http-inspector" caption="Second tab · point Inspector at the running server">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern --transport http --server-url http://127.0.0.1:5187/mcp</listing>
+<ol>
+<li>Open Inspector’s private local launch link in your own browser. Check the server card for <strong>Streamable HTTP</strong> and the loopback address. Turn on the connection switch. Look for <code>atlas-local-demo</code> and revision <code>2026-07-28</code>.</li>
+<li>Choose <strong>Tools → search_api</strong>. Enter <code>fixtures/Atlas.dll</code> in <strong>path</strong> and <code>ReadAsync</code> in <strong>nameContains</strong>. Choose <strong>Execute Tool</strong>. Compare the two declarations in <strong>Structured Output</strong> with the C# signatures. Change just the search term to <code>NoSuchMember</code> and execute again.</li>
+<li>In <strong>Protocol</strong> find the two <code>tools/call</code> requests. Switch to <strong>Network</strong> and match the last two POSTs by order and time. On Linux, Inspector Web 2.19.0 in Chromium showed HTTP 200 for both calls, with two declarations and then an empty array. Extra list requests are possible. Select <strong>Disconnect from server</strong>, close the Inspector page and stop its launcher in the second tab with Ctrl+C. Keep the first tab open.</li>
+</ol>
+<p>Next run <a href="first-client.html#postman-cli">Postman CLI</a> in the second tab. Use <code>postman.cmd</code> throughout for its Windows npm distribution. We supply a URL in place of a process command. The explicit <code>--no-login</code> keeps this anonymous comparison from opening a sign-in flow.</p>
+<listing id="lab-http-postman" caption="Second tab · send the same pair through Postman CLI">postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --url http://127.0.0.1:5187/mcp --no-login
+postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=NoSuchMember --json --protocol-version 2026-07-28 --url http://127.0.0.1:5187/mcp --no-login</listing>
+<p>On Linux with Postman CLI 1.97.2 both calls exited 0. Check <code>structuredContent.declarations</code> for two entries and then none. A command that invokes the tool directly may leave a shorter trace than the C# program, which explicitly lists tools first.</p>
+<p>In <a href="finding-assemblies.html#lab-postman">Postman Web with Desktop Agent</a> open a new MCP request. Where the product offers Streamable HTTP, select it. Use the local Desktop Agent, enter <code>http://127.0.0.1:5187/mcp</code> and keep authorization off. Connect and examine the protocol version and tool list. If the modern peer is supported, select <code>search_api</code> and send the same two argument pairs as in Inspector. Compare the structured arrays and correlate each request with the first tab. Record an unavailable control, revision mismatch or rejected Origin separately. A remote agent’s loopback points to its own machine. Do not expose this service to reach it. Disconnect without saving a shared request. This Web route and the native Windows runs require local checks.</p>
+<p>Finally press Ctrl+C in the first tab. Wait for the shell prompt. Repeat the entire live comparison from the next profile’s own workspace with a fresh listener. Keep each run’s call counts and observations separate.</p>
+
+<h2 id="lab-recording">Read the exchange without opening a port</h2>
+<p>This is a separate recording from Linux against the same executable. A test sender submitted a single public call directly. Its request ID was 3. Header spelling and JSON spacing are normalized for reading. Transport details such as byte counts are omitted. Treat these as trace excerpts. You do not need a capture tool.</p>
+<listing id="lab-trace-request" caption="Selected request fields and the JSON-RPC body"><![CDATA[POST /mcp HTTP/1.1
+Host: 127.0.0.1:5187
+Accept: application/json, text/event-stream
+Content-Type: application/json
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: search_api
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "atlas-reader-demo",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "search_api",
+    "arguments": {
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync"
+    }
+  }
+}]]></listing>
+<p>Find the revision, method and tool name twice each. Then find the path. Our tool’s schema requests no custom parameter headers, so the path occurs only in the arguments. The Accept line offers two response types. Which did Kestrel send?</p>
+<listing id="lab-trace-response" caption="Response framing · the ellipsis stands for the result fields"><![CDATA[HTTP/1.1 200 OK
+Content-Type: text/event-stream
+
+event: message
+data: {"result":{…},"id":3,"jsonrpc":"2.0"}
+[blank line]
+]]></listing>
+<p>The marker at the bottom represents the empty line that ends the event. In the actual data line the result contained both a text block and structured content. Below is the decoded <code>result.structuredContent</code> from that event, with the escaped angle brackets restored.</p>
+<listing id="lab-trace-rows" caption="Structured content of the completed call" lang="json"><![CDATA[{
+  "declarations": [
+    {
+      "declaringType": "Atlas.Reader",
+      "name": "ReadAsync",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+    },
+    {
+      "declaringType": "Atlas.Reader",
+      "name": "ReadAsync",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+    }
+  ]
+}]]></listing>
+<p>Match the reply to request 3 and compare these rows with your <a href="tracing.html">stdio trace</a>. Then use the table to explain why an empty search and a request rejected before dispatch need different remedies. Each row describes a separate observation with the same test listener.</p>
+<div class="table" tabindex="0"><table><caption>What changed when the test sender changed one part of the call</caption><thead><tr><th>Change</th><th>Observed HTTP and MCP outcome</th><th>First place to look</th></tr></thead><tbody>
+<tr><td>Search term <code>NoSuchMember</code></td><td>200, SSE reply, empty declarations</td><td>Search term and sample</td></tr>
+<tr><td>Only the <code>Mcp-Name</code> header became <code>different</code></td><td>400, JSON error <code>-32020</code> for ID 3</td><td>How the name was copied to the header</td></tr>
+<tr><td>Origin set to <code>https://example.invalid</code></td><td>403, empty body</td><td>Which application sent the request and from where</td></tr>
+<tr><td>Both revision fields set to a synthetic unsupported value</td><td>400, JSON error <code>-32022</code> listing <code>2026-07-28</code></td><td>Versions both peers implement</td></tr>
+<tr><td>Well-formed request for <code>example/unknown</code></td><td>404, JSON error <code>-32601</code></td><td>Available methods on this endpoint</td></tr>
+</tbody></table></div>
+<p>Which of these errors could you distinguish by HTTP status alone? The two 400 responses require reading the JSON error. A generic web server could also return 404 for a misspelled path. The matching ID and <code>-32601</code> give us stronger evidence about what our service understood.</p>
+</div>

@@ -86,7 +86,7 @@ def step(n,doc,site,base,shell):
             for k in z.namelist():
                 if k.endswith("Atlas-NOTICE.txt"): continue
                 require((base/k).read_bytes()==z.read(k) or
-                        (k.endswith((".csproj",".slnx")) and read(base/k)==z.read(k).decode("utf-8-sig").replace("\r\n","\n")),
+                        (k.endswith((".csproj",".slnx",".cmd")) and read(base/k)==z.read(k).decode("utf-8-sig").replace("\r\n","\n")),
                         f"Comparison mismatch at {n} for {k}")
     print("PASS · rendered edits, build and cases ·",n,flush=True)
     return rows

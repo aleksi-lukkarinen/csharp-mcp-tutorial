@@ -1,0 +1,5 @@
+if (args is ["--pressure"])
+{
+    Console.Error.WriteLine(new string('x', 256 * 1024));
+    args = ["--root", "fixtures"];
+}

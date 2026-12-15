@@ -17,6 +17,8 @@ TEST = "dotnet test --project Tests/Tests.csproj"
 LAUNCH = "dotnet Client/bin/Debug/net10.0/Client.dll"
 GROUPS = {13:"atlas-scans-v1", 18:"atlas-evidence-v1", 22:"atlas-hosts-v1", 26:"assembly-inspector-final"}
 PICTURES = {
+    "inspector-app":("An MCP App showing the observed count",
+        "ReadAsync matches: 2 above an expanded explanation of the count."),
     "inspector-form":("The completed survey before submission",
         "Inspector shows the chosen overload, five text fields, two numeric controls, a checked box, "
         "a style selector and removable chips for the two multiple-choice answers."),
@@ -53,7 +55,7 @@ def state(n):
 
 
 def package(out,n):
-    files = {k:v.encode() for k,v in state(n).items()}
+    files = {k:(v.replace("\n","\r\n") if k.endswith(".cmd") else v).encode() for k,v in state(n).items()}
     files.update({k:(out/f).read_bytes() for k,f in SUPPLIED.items()})
     for sub in ("outside","copies","fixtures-other"):
         files[sub+"/Atlas.dll"]=(out/"Atlas.dll").read_bytes()

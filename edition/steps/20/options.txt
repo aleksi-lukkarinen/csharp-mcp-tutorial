@@ -1,0 +1,17 @@
+if (args is ["exhibit", "count" or "gap" or "invalid"])
+{
+    try
+    {
+        return await ExhibitDemo.Run(args[1]);
+    }
+    catch (ModelContextProtocol.McpProtocolException ex)
+    {
+        log.Error("Exhibit protocol error {Code}", (int)ex.ErrorCode);
+        return 2;
+    }
+    catch (OperationCanceledException)
+    {
+        log.Error("Exhibit timed out.");
+        return 3;
+    }
+}

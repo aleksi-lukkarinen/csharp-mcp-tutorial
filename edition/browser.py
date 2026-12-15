@@ -27,6 +27,7 @@ def check_downloads(browser, site):
                     "Missing chapter downloads")
             for link in links:
                 name = link.get_attribute("href")
+                page.wait_for_timeout(250)  # Space user gestures below Chromium’s burst limit.
                 with page.expect_download() as event:
                     link.click()
                 download = event.value
@@ -82,6 +83,7 @@ def check_isolated(browser, site, docs):
             require(selection==read(site/"AssemblyMetadata.cs"),"Manual Copy lost the last newline")
             for link in tab.locator('#book a[download]').all():
                 print("Embedded download", link.get_attribute("download"),flush=True)
+                tab.wait_for_timeout(250)
                 with tab.expect_download(timeout=6000) as event:
                     link.click()
                 download=event.value
