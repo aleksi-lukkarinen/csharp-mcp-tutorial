@@ -12,9 +12,9 @@ from .verify import verify
 def main(candidate):
     verify(candidate/"site", candidate/"reading-copy.zip")
     tests=[
-        ("wrong fragment", "index.html","introduction.html#participants","introduction.html#lost"),
+        ("wrong fragment", "chapters.html","introduction.html#participants","introduction.html#lost"),
         ("wrong previous or next link","introduction.html",'href="json-rpc.html">Next','href="mcp.html">Next'),
-        ("renumbered bookmark","index.html",'id="ch-1"><a href="introduction','id="ch-1"><a href="prerequisites'),
+        ("renumbered bookmark","chapters.html",'id="ch-1"><a href="introduction','id="ch-1"><a href="prerequisites'),
         ("hidden edit","first-server.html",'data-action="append"','data-action="read"'),
         ("hidden request", "handwritten-requests.html",'data-action="send"','data-action="read"'),
         ("missing client", "first-client.html",None,None),
@@ -22,6 +22,7 @@ def main(candidate):
         ("duplicate section","prerequisites.html",'id="sdk"','id="terminal"'),
         ("missing page","first-server.html",None,None),
         ("modified binary","Atlas.dll",None,None),
+        ("broken single-file target","index.html",'href="#unit-introduction"','href="#missing"'),
         ("added starter","START.zip",None,None)]
     if (candidate/"site/atlas-replies-v1.zip").exists():
         tests.append(("changed comparison project", "atlas-replies-v1.zip", None, None))

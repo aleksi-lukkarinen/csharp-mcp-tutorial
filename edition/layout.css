@@ -55,3 +55,8 @@ caption{text-align:left;font:600 1rem/1.45 system-ui,sans-serif;padding:.6em 0}
   .cover .kicker{grid-column:1/-1}
   .cover .lead{margin-block:0 .7em}
 }
+figure textarea{width:100%;height:6rem;color:var(--ink);background:white;font:1rem/1.45 monospace}
+article img{max-width:100%;height:auto;display:block;margin:auto}
+article[id^="unit-"]{border-top:1px solid var(--hair);margin-top:3rem}
+article:target,.within a:focus-visible{scroll-margin-block-start:1rem}
+@media print{figure textarea{display:none}article[id^="unit-"]{break-before:page}}

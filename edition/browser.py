@@ -21,7 +21,7 @@ def check_downloads(browser, site):
         thread.start()
         try:
             page = browser.new_page()
-            page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
+            page.goto(f"http://127.0.0.1:{server.server_port}/chapters.html")
             links = page.locator("a[download]").all()
             require(len(links) == (8 if (site/"atlas-stdio-v1.zip").exists() else 4),
                     "Missing chapter downloads")
@@ -38,6 +38,58 @@ def check_downloads(browser, site):
         finally:
             server.shutdown()
             thread.join()
+
+
+def check_isolated(browser, site, docs):
+    # The reader received an index file without its siblings. Recreate that exact
+    # condition. Every other request, including a request for CSS or a script, fails.
+    from .offline import target
+    root = "https://isolated.test/index.html"
+    for enabled in (False, True):
+        blocked = []
+        ctx = browser.new_context(java_script_enabled=enabled, viewport={"width":360,"height":800})
+        def only(route):
+            if route.request.url.split("#")[0] == root:
+                route.fulfill(path=site/"index.html")
+            else:
+                blocked.append(route.request.resource_type)
+                route.abort()
+        ctx.route("**/*", only)
+        tab = ctx.new_page()
+        tab.goto(root)
+        require(tab.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(255, 254, 250)",
+                "Standalone style failed")
+        require(not tab.locator(".alias").first.is_visible(),"Legacy bookmarks obscure the book")
+        require(tab.locator("#reader-text-size").is_visible()==enabled, "Script availability")
+        for name in sorted(set(docs)-{"chapters.html"}):
+            ref = "#" + target(name)
+            tab.locator(f'#contents a[href="{ref}"]').click()
+            tab.wait_for_url(root + ref)
+            require(tab.locator(ref + ' > h1').inner_text()==docs[name].xpath("//h1")[0].text_content(),
+                    "Wrong chapter loaded "+name)
+            tab.locator(ref+' footer a[href="#contents"]').click()
+            tab.wait_for_url(root+"#contents")
+        require(not blocked,"Unexpected requests in isolated file")
+        if enabled:
+            tab.select_option("#reader-text-size","300")
+            require(tab.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), "Single-file overflow")
+            tab.select_option("#reader-text-size","100")
+            tab.locator("details").evaluate_all("ds=>ds.forEach(d=>d.open=true)")
+            tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined})")
+            tab.locator("#unit-first-server--helper button").click()
+            selection=tab.locator("#unit-first-server--helper textarea").evaluate(
+                "e=>e.value.substring(e.selectionStart,e.selectionEnd)")
+            require(selection==read(site/"AssemblyMetadata.cs"),"Manual Copy lost the last newline")
+            for link in tab.locator('#book a[download]').all():
+                print("Embedded download", link.get_attribute("download"),flush=True)
+                with tab.expect_download(timeout=6000) as event:
+                    link.click()
+                download=event.value
+                name=link.get_attribute('download')
+                require(download.suggested_filename==name and download.path().read_bytes()==(site/name).read_bytes(),
+                        "Embedded download mismatch "+name)
+        ctx.close()
+        print("PASS · isolated HTML with scripts", "on" if enabled else "off", "· all chapter and remedy links")
 
 
 def main(candidate, exe, local_origin_only=False):
@@ -57,7 +109,7 @@ def main(candidate, exe, local_origin_only=False):
         ctx.route("**/*",serve)
         tab=ctx.new_page()
         root="https://textbook.test/"
-        tab.goto(root+"index.html")
+        tab.goto(root+"chapters.html")
         require(tab.locator("#reader-text-size").input_value()=="100", "Initial size")
         pinch=tab.locator("#reader-pinch-text")
         require(not pinch.is_checked(), "Pinch must start off")
@@ -81,7 +133,7 @@ def main(candidate, exe, local_origin_only=False):
                         (['auto','scroll'].includes(getComputedStyle(e).overflowX)
                           && e.tabIndex >= 0))"""), "Unreachable content in "+name)
                     count+=1
-        tab.goto(root+"index.html")
+        tab.goto(root+"chapters.html")
         tab.select_option("#reader-text-size","125")
         tab.locator('#contents a[href="first-server.html"]').click()
         require(tab.locator("#reader-text-size").input_value()=="125","Lost preference on same origin")
@@ -92,7 +144,7 @@ def main(candidate, exe, local_origin_only=False):
         tab.locator("#helper button").click()
         require(tab.evaluate("window.copied")==read(site/"AssemblyMetadata.cs"),"Wrong copy payload")
         tab.go_back()
-        require(tab.url==root+"index.html","Back did not return to contents")
+        require(tab.url==root+"chapters.html","Back did not return to contents")
         for name in ("handwritten-requests.html", "handwritten-replies.html"):
             tab.goto(root+name)
             tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
@@ -102,7 +154,7 @@ def main(candidate, exe, local_origin_only=False):
                 copied = tab.evaluate("window.copied")
                 require(copied == block.locator("code").text_content() and len(copied.splitlines()) == 1
                         and not copied.endswith("\n"), "Clipboard did not receive a single input line")
-        tab.goto(root+"index.html#ch-1")
+        tab.goto(root+"chapters.html#ch-1")
         tab.wait_for_url("**/introduction.html",timeout=6000)
         tab.emulate_media(media="print")
         require(not tab.locator("#reader-text-size").is_visible(),"Reader controls visible in print")
@@ -121,11 +173,12 @@ def main(candidate, exe, local_origin_only=False):
                 "Controls failed without storage")
         denied.close()
         check_downloads(browser, site)
+        check_isolated(browser, site, docs)
         off=browser.new_context(java_script_enabled=False)
         tab=off.new_page()
         if local_origin_only:
             off.route("**/*",serve)
-        start=root+"index.html" if local_origin_only else (site/"index.html").as_uri()
+        start=root+"chapters.html" if local_origin_only else (site/"chapters.html").as_uri()
         tab.goto(start+"#ch-2")
         tab.locator("#ch-2 a").click()
         require("prerequisites.html" in tab.url,"Broken offline old link")
