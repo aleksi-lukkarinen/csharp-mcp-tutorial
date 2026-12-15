@@ -152,7 +152,7 @@
       "goal": "Read a resource URI or template and explain snapshot lifetime.",
       "tools": "Inspector, Postman and C# client",
       "action": "Follow a link, inspect its contents and restart the child.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "prompts",
@@ -163,7 +163,7 @@
       "goal": "Separate completion, prompt retrieval and model execution.",
       "tools": "Inspector, both Postman routes and supported assistant hosts",
       "action": "Examine suggested values and messages, then check an answer against its evidence.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "elicitation",
@@ -174,7 +174,7 @@
       "goal": "Distinguish tool approval from a request for user input during a call.",
       "tools": "Visual Studio, VS Code, Claude Code CLI, Copilot CLI and the C# reference client",
       "action": "Compare the same selection, refusal and cancellation across available interfaces.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "changes",
@@ -184,8 +184,8 @@
       "entry": "Report snapshots and an active connection",
       "goal": "Distinguish page position, freshness and notification identity.",
       "tools": "C# client, Inspector and controlled time",
-      "action": "Change a report and compare subscribed and unsubscribed clients.",
-      "status": "planned"
+      "action": "Add a report and compare subscribed and unsubscribed clients.",
+      "status": "ready"
     },
     {
       "id": "package-history",
@@ -194,9 +194,9 @@
       "summary": "Determine which observed versions contain a particular overload.",
       "entry": "Root policy, overload selection and partial results",
       "goal": "Distinguish absence in a comparable asset from missing evidence.",
-      "tools": "Local NuGet cache, C# client, Copilot and Claude desktop and CLI clients",
+      "tools": "Supplied package cache example, C# client, Copilot and Claude desktop and CLI clients",
       "action": "Identify a gap and give the strongest conclusion the available versions support.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "diagnostic-client",

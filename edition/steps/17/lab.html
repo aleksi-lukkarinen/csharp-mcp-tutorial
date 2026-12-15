@@ -1,0 +1,56 @@
+<div>
+<h2 id="lab-revision">Finish yesterday’s list after today’s report arrives</h2>
+<p>Keep the same three workspaces. In each, add a small component to the server that takes one reading of the resource catalog. Sort the entries by URI, split them into groups of two and keep the continuations on the server. Each cursor here is an unpredictable label for one saved page. Only the server knows which page the label names.</p>
+<source path="Server/ReportPages.cs" end="29"/>
+<p>Why build the pages backwards? Trace six entries on paper. The final pair needs no cursor. Save that pair under a key. The middle pair can now include the key for reaching the final pair. Save the middle pair under a second key and return that second key with the first two entries. A four-entry reading uses only one key.</p>
+<p>The arrays preserve this revision’s membership and order. The shelf adds descriptions without editing earlier descriptions, so we can retain their references. If the application mutated those objects, the arrays alone would give a misleading snapshot. The queue retains only the most recent sixteen continuation pages. Eviction or a restart can invalidate a cursor even when the caller returned the exact string.</p>
+<source path="Server/ReportPages.cs"/>
+<p>The new <em>filter</em> sits around the SDK operation. Its <code>next</code> delegate represents the work it wraps. When there is no cursor, run the usual handler to gather all entries, then page the result. For a continuation, look up the earlier page directly. Calling the live handler again would risk mixing revisions. An unknown key tells the caller to restart the list.</p>
+<p>Test just the page boundary before attaching the filter to the server. Add a fifth entry after taking the first page. If the test observes a third page for the original reading, the implementation has lost the boundary.</p>
+<source path="Tests/PageTests.cs"/>
+<build/>
+<p>Debug <code>AContinuationStillDescribesTheOriginalList</code> in both IDEs. Pause at <code>var old =</code>. Inspect <code>rows.Count</code> and <code>first.NextCursor</code>. Step over and look at the names and next cursor in <code>old</code>. The input now has five entries while the saved second page still ends at Report 4. We have checked the component in isolation. We still need the same experiment through the protocol.</p>
+<source path="Client/PageDemo.cs"/>
+<p>Compare the two overloads of <code>ListResourcesAsync</code>. Passing a <code>ListResourcesRequestParams</code> object asks the SDK for a single page and exposes its cursor. Omitting that object asks the SDK to follow the pages for us. Our explicit two-page check depends on the known fixture. A general client cannot assume the same number of pages.</p>
+
+<h2 id="lab-expiry">Expire the whole reading when its first page goes stale</h2>
+<p>Prepare a second filter. It will run outside our paging filter, so it can label both an initial page and a continuation. Every page is private to this experiment’s caller. We give it five seconds of freshness. The wire value is <code>ttlMs</code> measured in milliseconds. C# uses a <code>TimeSpan</code>.</p>
+<source path="Server/ReportLifetime.cs"/>
+<source path="server.txt"/>
+<p>Now give one client a cache for exactly one question, the complete list of resource URIs on this connection for this caller. The method below returns the count so we can trace when it actually reloads. Preserve only a complete traversal. If one request fails, abandon the attempted fetch. Even a peer that returns cursors indefinitely cannot keep this loop going past six requests. Six would allow one entry per page for the largest shelf we built.</p>
+<source path="Client/ReportCache.cs" end="37"/>
+<p>Our narrow policy accepts only an explicit private hint with a positive lifetime. It is safe to fetch more often than requested. The earliest page expiry controls the combined view. At the exact expiry instant <code>clock() &lt; freshUntil</code> is false. Increment <code>Fetches</code> once per completed traversal, even if it took several requests.</p>
+<p>The client can now advance time by changing a variable. After one save it loads three entries, then saves another report. We will deliberately leave the cached list alone until its expiry to model a reader who missed the change. A client making the change for its own use could also invalidate the list immediately.</p>
+<source path="Client/ReportCache.cs"/>
+
+<h2 id="lab-watch">Receive a notice before time can advance</h2>
+<p>For the third experiment pin the test clock to zero. Open an independent subscription after counting the first three entries. A client with a stale list can now recover only by invalidating it. We will listen for changes to <em>membership</em>, so saving a new numbered reading will be our controlled update.</p>
+<p>The SDK’s <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerImpl.cs">built-in listen handler</a> tracks opted-in changes to the resource collection. The server already adds entries to that collection. On the client, reuse the channel idea from Chapter 8. The callback will post a short message to our local queue only if the notification carries our listen ID. An acknowledgment must explicitly grant the requested filter.</p>
+<source path="Client/ReportWatch.cs" end="32"/>
+<p>Install both callbacks <em>before</em> sending the request. The client must be ready for an acknowledgment as soon as the server receives the subscription. We use a fresh string ID so the test cannot collide with the SDK’s numbered calls. Keep the pending task without awaiting its result yet. Awaiting it here would wait for the subscription to end before making the change.</p>
+<source path="Client/ReportWatch.cs" end="52"/>
+<p>Read the acknowledgment from the queue. Add the second report only after the filter is active. The notice can arrive while the save is still running. It will remain queued until the client reads it. Invalidate the cached URIs and list again. A notice carries no replacement list.</p>
+<source path="Client/ReportWatch.cs"/>
+<p>The real twenty-second deadline bounds the wait for notifications independently of the frozen freshness clock. In <code>finally</code> we cancel the long-running request and observe its completion. The SDK can send <code>notifications/cancelled</code> for this request on stdio. Disposing the two registrations releases the local callbacks. On a replacement connection a client must make a new subscription.</p>
+
+<h2 id="lab-runs">Separate the three observations</h2>
+<p>Add the four entry points. Build both programs, then run each line as a new process in each of the three Terminal tabs. Starting a new client also resets the shelf, so the numbers below are reproducible.</p>
+<source path="client.txt"/>
+<build/>
+<run expect="New list: 5 entries">pages</run>
+<p>Expect <code>First: Fingerprint, Guide</code> and <code>Second: Report 1, Report 2</code>. The third save ran between those requests. The final fresh traversal sees five entries. It includes Report 3. The old second page still ends with Report 2.</p>
+<run expect="-32602" exit="2">bad-cursor</run>
+<p>This controlled negative test deliberately supplies an unknown string. Expect “Restart the resource list.” and client status 2. In ordinary use retain the exact cursor from the peer, and if it fails, restart from the beginning with a fresh results buffer.</p>
+<run expect="3, 3, 4. Fetches: 2">cache</run>
+<p>No subscription is open. At four seconds we still see three entries. At five we fetch and see four. If the fourth item appears too soon, check the TTL and scope of each page, then inspect where you set <code>freshUntil</code>.</p>
+<run expect="List changed at 0 seconds: 3 to 4">watch</run>
+<p>Expect an acknowledgment with a fresh ID and a change from three to four while the cache clock is still zero. The three successful commands exit 0. If the change is missing, inspect the requested and granted filters, the subscription ID on the notice and whether you used the same server for both saves. A deadline alone cannot tell you which part failed.</p>
+<p>In Inspector Web 2.19.0 repeat the <a href="resources.html#lab-inspector">two-root exercise</a> in each tab. After connecting, locate <code>subscriptions/listen</code> and <code>notifications/subscriptions/acknowledged</code> in Protocol. On Linux the listen entry stayed Pending. After <code>save_report</code> we could match the <code>notifications/resources/list_changed</code> subscription ID to the acknowledgment, then choose <strong>Resources → Refresh</strong> beside <strong>List updated</strong>. Compare the saved entry with the initial page.</p>
+<p>Three URIs can appear at once even though our server returns at most two per page. Look for consecutive <code>resources/list</code> entries in Protocol, expand them and compare the first reply’s <code>nextCursor</code> with the following request’s <code>cursor</code> where visible. The <strong>Paginated</strong> switch can be misleading here. Our read-only launch reported “Failed to save pagination setting” on Linux. Keep that session read-only. For a direct check, break at the first line of <code>Continue</code> in the server during a refresh and look up <code>cursor</code> in <code>saved</code>. Inspect the resource names there, resume promptly and detach. Disconnect and stop Inspector before the next run.</p>
+
+<h2 id="lab-test">Catch a client that forgot to invalidate</h2>
+<p>In a disposable copy, predict what would happen if the <code>cache.Invalidate()</code> line were absent. This is worth testing across both processes. Launch the Debug client twice from the test, once per mode. Drain both streams as in Chapter 6 and require success as well as a matching observation.</p>
+<source path="Tests/FreshnessTests.cs"/>
+<build/>
+<p>Both modes should pass. To check the prediction, use a separate copy of the workspace in each shell. Comment out only <code>cache.Invalidate();</code> in that copy, rebuild the solution and rerun the tests there. Expect the subscription test to fail because the count remains three. Restore the line, rebuild and verify both modes pass. If a debug stop consumes the notification deadline, repeat without pausing. Keep these timing checks separate from the deliberately stopped process.</p>
+</div>

@@ -1,0 +1,2 @@
+new ReportPages().Attach(options);
+ReportLifetime.Attach(options);

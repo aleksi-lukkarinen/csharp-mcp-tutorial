@@ -1,0 +1,2 @@
+    if (args is ["history", _, _] or ["decide", _])
+        return await HistoryDemo.Run(client, args, limit.Token);

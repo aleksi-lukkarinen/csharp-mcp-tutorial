@@ -1,0 +1,7 @@
+var history = new History(store);
+options.ToolCollection!.Add(McpServerTool.Create(history.Find, new()
+{
+    Name = "find_api_in_cached_versions",
+    Description = "Check the Atlas cancellation overload across the local teaching series.",
+    UseStructuredContent = true
+}));

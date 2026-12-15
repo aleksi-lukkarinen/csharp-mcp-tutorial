@@ -1,0 +1,3 @@
+    if (args is ["pages" or "bad-cursor"]) return await PageDemo.Run(client, args[0] == "bad-cursor");
+    if (args is ["cache"]) return await ReportCache.Run(client, limit.Token);
+    if (args is ["watch"]) return await ReportWatch.Run(client, limit.Token);

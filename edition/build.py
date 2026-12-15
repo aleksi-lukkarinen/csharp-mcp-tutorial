@@ -20,7 +20,7 @@ h = html.escape
 TITLE = "Building a C# MCP Assembly Inspector"
 OPENING = ["prerequisites", "introduction", "json-rpc", "mcp", "first-server"]
 PRACTICE = ["handwritten-requests", "first-client", "handwritten-replies"]
-COUNT = 13
+COUNT = 18
 ACTIVE = OPENING + PRACTICE + [c["id"] for c in data(ED/"manifest.json")["chapters"][8:COUNT]]
 ACTIONS = {
     "first-server": {"command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"},

@@ -1,0 +1,2 @@
+var shelf = new ReportShelf(store);
+ReportShelf.Register(options, shelf);

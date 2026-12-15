@@ -1,0 +1,5 @@
+var choiceDemo = new ChoiceDemo();
+if (args is ["ask", _] and not ["ask", "incapable"])
+{
+    choiceDemo.Configure(options);
+}

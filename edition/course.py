@@ -129,7 +129,7 @@ def expand(body, c, out):
             block(command,"Run in each workspace · expect exit "+status,"stage-run")
             p=text("Check for ")
             xml.SubElement(p,"code").text=want
-            p[-1].tail=". Check the status immediately with the "
+            p[-1].tail=(" " if want.endswith(".") else ". ")+"Check the status immediately with the "
             xml.SubElement(p,"a",href="handwritten-requests.html#finish").text="command for your shell"
             p[-1].tail="."
         elif tag.tag=="copies":

@@ -27,7 +27,7 @@ public sealed class TracedSearch(SearchTools tools, ILogger log)
         try
         {
             var result = tools.SearchApi(path, nameContains);
-            log.Information("Call {Call} returned {Count} declarations", call, result.Declarations.Count);
+            log.Information("Call {Call} returned, declarations = {Count}", call, result.Declarations.Count);
             return result;
         }
         catch

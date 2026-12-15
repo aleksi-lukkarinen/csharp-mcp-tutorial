@@ -1,0 +1,4 @@
+    if (args is ["ask", var choiceTrial])
+    {
+        return await choiceDemo.Run(client, choiceTrial);
+    }

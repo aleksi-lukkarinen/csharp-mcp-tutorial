@@ -1,0 +1,196 @@
+<div>
+<h2 id="lab-choice">Make one choice distinguish the signatures</h2>
+<p>Use a fresh client for each trial and supply the same answers in each workspace. Begin by checking the question against the actual data.</p>
+<run expect="Matches: 2">ReadAsync fixtures/Atlas.dll</run>
+<p>Compare the parameter lists. The first takes a path. The second takes a path and a cancellation token. We can offer two short labels and carry much shorter values in the reply. An answer of <code>token</code> will mean “the overload with a cancellation token.” We need no actual cancellation token, path from the user or private data.</p>
+<p>The new tool, <code>resolve_overload</code>, accepts a single string argument called <code>mode</code>. This argument chooses a teaching exercise. Within the exercise the <a href="https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation">MCP elicitation mode</a> has a narrower meaning. It tells a client whether to display a form or offer a URL.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Tool argument</th><th>MCP mode</th><th>Question</th></tr></thead><tbody>
+<tr><td><code>choice</code></td><td>form</td><td>Which of two overloads?</td></tr>
+<tr><td><code>survey</code></td><td>form</td><td>The same question with eleven optional examples of other controls</td></tr>
+<tr><td><code>confirm</code></td><td>form</td><td>End the exercise with no selection? There are no fields.</td></tr>
+<tr><td><code>expired</code></td><td>form</td><td>The original question with an intentionally expired continuation</td></tr>
+<tr><td><code>url</code></td><td>url</td><td>Review an address without opening it</td></tr>
+</tbody></table></div>
+
+<h2 id="lab-form">Describe a question once for several clients</h2>
+<p>Start with the two special cases. The <code>using Q =</code> line gives us a short name for a type containing several other type definitions. In the first branch a URL replaces the form. We use a reserved <code>.invalid</code> address. No website is required. In the second branch a form carries a message and an empty collection of fields. Watch for clients that give this a separate confirmation screen.</p>
+<source path="Server/OverloadQuestions.cs" end="24"/>
+<p>For the ordinary question, give each option a display title and a constant value. A client may translate or abbreviate a title. The server will recognize the constant. Put <code>choice</code> in the required list so the user must select an overload to submit this form. A required field still leaves the user free to refuse the whole question.</p>
+<source path="Server/OverloadQuestions.cs" end="47"/>
+<p>Now vary the data a client is asked to collect. A string can have length bounds or a format. A number can allow fractions or require a whole number. A Boolean admits true or false. Look for an initial label of Atlas and a limit of 2. A missing default and a default of false have different meanings.</p>
+<source path="Server/OverloadQuestions.cs" end="65"/>
+<p>Finish with three variations on the choice. A plain <code>enum</code> supplies the possible strings directly. When several selections are allowed the answer becomes an array of strings. Its <code>items</code> describes the allowed values of each entry. With titles, each entry matches an option in <code>anyOf</code>. Compare that with the <code>oneOf</code> in the original single choice. Select Original and Duplicate together and expect two values, <code>["a","b"]</code>, allowing for a different order.</p>
+<source path="Server/OverloadQuestions.cs"/>
+<p>This is the full set of current field shapes and string formats in the <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/schema/2026-07-28/schema.json">tagged schema</a>. A general nested object, a free list of arbitrary entries and a password field are outside that set. An older title convention used parallel <code>enum</code> and <code>enumNames</code> arrays. If you see it in a trace, read corresponding entries together. Our code keeps a title with its value using the current forms. Never put sensitive information into an elicitation form.</p>
+
+<h2 id="lab-state">Know which question an answer belongs to</h2>
+<p>Suppose the first call has finished by the time the reader chooses an overload. Where can the second call find the earlier question? This local example permits one unanswered question for one user in a dedicated server process. We will retain the exercise name, a random identifier and an expiry time. This is application state, like a report in our shelf. Restarting the process loses it.</p>
+<source path="Server/OverloadTool.cs" end="19"/>
+<p>The field holds a reference to a small immutable record. <code>Interlocked.Exchange</code> replaces the reference in one operation. Beginning another question supersedes the first. On the way back, read the current reference and check the identifier and exercise. A second request could intervene just after that check. Use <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.interlocked.compareexchange">CompareExchange</a> to clear the field only if it still refers to the same ticket. The method returns what was there immediately before the attempted change. A different ticket or an empty field means we lost the race.</p>
+<source path="Server/OverloadTool.cs" end="34"/>
+<p>The check consumes a matching ticket even when the answer comes too late. Someone with an old reply cannot reuse it. Keep this process private to its local caller. A shared service would also need authenticated ownership checks and separate, bounded records for concurrent callers. An advertised client name cannot prove who the user is.</p>
+<p>Read the capability information from <code>request.Server</code> each time. The SDK calls a multi-round-trip request an <em>MRTR</em>. The property <code>IsMrtrSupported</code> checks the availability of that mechanism. The client must also have offered the particular mode on this request. A form-only client cannot be sent a URL question. We keep only known example client names and numeric request IDs in our diagnostic. A different host or a string ID is recorded as <code>other</code>.</p>
+<source path="Server/OverloadTool.cs" end="63"/>
+<p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic">request metadata rules</a> require a specific response when the requested capability is missing. The SDK translates <code>MissingRequiredClientCapabilityException</code> into JSON-RPC error <code>-32021</code>. Specify only what this operation needs in <code>error.data.requiredCapabilities</code>. A client can then see whether form or URL support is missing before it considers another attempt.</p>
+<p>The first call should bring neither a continuation nor answers. Give the question a local key, <code>overload</code>. The SDK recognizes <code>InputRequiredException</code> and produces a result with <code>resultType</code> equal to <code>input_required</code>. This special exception lets us finish the first invocation immediately. No thread has to wait while somebody reads a form. For a controlled expiry trial give the ticket zero lifetime.</p>
+<source path="Server/OverloadTool.cs" end="77"/>
+<p>The retry must bring back the same opaque <code>requestState</code> and an answer under that same key. The server alone assigns meaning to the state. Read the answer with the SDK’s JSON type information, then handle a refusal or dismissal before looking for data. An accepted empty form ends the exercise. URL mode supplies no form content. Our reserved address has no service behind it, so even an apparent acceptance there cannot establish a choice.</p>
+<source path="Server/OverloadTool.cs" end="99"/>
+<p>Open the known sample through the same admission policy as before. Look up the declaration afresh using the one field that affects the operation. For these two signatures, checking for the cancellation parameter distinguishes the overloads. <code>Single</code> expects exactly one match. A library with a third overload might require a much richer key. A missing field, a title in place of a constant, or a number in place of a string must fail before we open the assembly.</p>
+<source path="Server/OverloadTool.cs"/>
+<p>The eleven survey fields are display probes. Our handler discards them. Its successful result cannot certify their formats, bounds or even their presence. A tool that uses any of them must check its type and constraints on the server. An attractive form is no guarantee about the bytes another client can send.</p>
+<p>Create one tool instance when building the catalog. Creating it inside each call would lose the pending ticket between requests.</p>
+<source path="server.txt"/>
+<build/>
+<p>At this point the server can ask. Before adding a handler to the client, predict what would happen if its request advertised an empty set of capabilities. We will preserve that case as a separate exercise.</p>
+
+<h2 id="lab-response">Let the SDK retry a single tool call</h2>
+<p>We want to compare repeatable, scripted answers with one answer you type. Register a callback on a client that advertises both modes. Keep <code>scenario</code> separate from the tool argument. For example, the accept and decline trials should send identical initial questions. Check the <a href="https://github.com/modelcontextprotocol/csharp-sdk/tree/v2.4.1/src/ModelContextProtocol.Core/Client">client API for this SDK build</a> against the names in the listing.</p>
+<source path="Client/ChoiceDemo.cs" end="24"/>
+<p>Make one C# call. While it is awaiting the response, the SDK can invoke the answer callback and retry the operation. Print the final text block. Our tool produces exactly one. A tool failure returns exit 1. We clear the trial in a <code>finally</code> block even if a call fails. Keep these teaching trials sequential. Sharing this one mutable field among simultaneous conversations would mix up which answer to send.</p>
+<source path="Client/ChoiceDemo.cs" end="41"/>
+<p>The callback receives the question and a cancellation token. Write the question and each field definition to standard error. These are the public training schemas of the server you just built. In URL mode display the destination and cancel without opening a browser. For other servers you would need to verify the source, constrain untrusted display text and get explicit user consent. Never apply these scripted responses to an unrelated tool.</p>
+<source path="Client/ChoiceDemo.cs" end="57"/>
+<p>A decline and a cancellation carry no field values. Accepting the empty confirmation carries an empty object. Reject irrelevant questions. In the interactive trial give the user the four possible words. The deliberate failure called <code>broken</code> sends a value the server never offered.</p>
+<source path="Client/ChoiceDemo.cs" end="81"/>
+<p>Build the accepted content using <code>JsonElement</code> values. Look at <code>limit</code>, <code>details</code> and <code>columns</code>. After serialization we want a number, a Boolean and an array. Converting everything to text would erase information the server is entitled to rely on. The survey’s extra examples contain only public, invented data.</p>
+<source path="Client/ChoiceDemo.cs"/>
+<p>Prepare the callback <em>before</em> the SDK opens the connection. For <code>ask incapable</code> leave the client without the elicitation capability. Dispatch the command <em>after</em> connecting.</p>
+<source path="options.txt"/>
+<source path="client.txt"/>
+<build/>
+<p>Return to your three workspaces. In each, run the following command and read the diagnostic lines as well as the final signature.</p>
+<run expect="CancellationToken cancellationToken">ask accept</run>
+<p>In a fresh run here, discovery took ID 1. The first tool call carried ID 2 and the server logged <code>retry False</code>. The question appeared, then a second tool call carried ID 3 and the server logged <code>retry True</code>. The process returned the cancellation-token overload and exit 0. Communication and log display can run at different speeds. Match by ID and stage instead of assuming adjacent lines were written together.</p>
+
+<h2 id="lab-wire">Find the two different kinds of correlation</h2>
+<p>Here are the important parts of a captured SDK exchange. Read these as excerpts. <code>same-state</code> stands in for the same private continuation in both directions. Never log or edit the actual continuation. Each call’s <code>params._meta</code> included these entries.</p>
+<listing id="lab-capabilities" lang="json" caption="Request metadata in both calls · selected entries">{
+  "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+  "io.modelcontextprotocol/clientCapabilities": {
+    "elicitation": { "form": {}, "url": {} }
+  }
+}</listing>
+<p>The reply to request 2 finished that JSON-RPC exchange. The operation still required a decision. Expand <code>result.inputRequests.overload</code>. Which name must the client repeat to identify the question?</p>
+<listing id="lab-input" lang="json" caption="Result for ID 2 · server information omitted">{
+  "resultType": "input_required",
+  "requestState": "same-state",
+  "inputRequests": {
+    "overload": {
+      "method": "elicitation/create",
+      "params": {
+        "mode": "form",
+        "message": "Choose one Atlas overload. Use only example data in optional fields.",
+        "requestedSchema": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string",
+              "title": "ReadAsync overload",
+              "oneOf": [
+                { "const": "path", "title": "Path only" },
+                { "const": "token", "title": "Path and cancellation token" }
+              ]
+            }
+          },
+          "required": ["choice"]
+        }
+      }
+    }
+  }
+}</listing>
+<p>Look again for the word <code>overload</code> in the next call. The SDK repeats the tool name and the original arguments. It adds the state and the answer. The next excerpt is from <code>params</code> on request 3.</p>
+<listing id="lab-return" lang="json" caption="Request ID 3 · parameters apart from the metadata shown above">{
+  "name": "resolve_overload",
+  "arguments": { "mode": "choice" },
+  "requestState": "same-state",
+  "inputResponses": {
+    "overload": { "action": "accept", "content": { "choice": "token" } }
+  }
+}</listing>
+<p>The final result has <code>resultType</code> equal to <code>complete</code>. Its response ID is 3. If a reader sees only the C# source line <code>await client.CallToolAsync(...)</code>, how many network or process messages can they infer?</p>
+<details><summary>Count what crossed the process boundary</summary><p>The single call in this run produced two request and response pairs over stdio. The response ID matched each request independently. The repeated state linked the two calls. The key <code>overload</code> associated the answer with its question and <code>choice</code> identified a field inside that answer. Another call could finish without asking, or require more than one round. The source line alone cannot give a message count.</p></details>
+
+<h2 id="lab-trials">Vary the answer and check the outcome</h2>
+<p>Try a choice yourself. Run the next line from each workspace root. When the client prints <code>Type path, token, decline or cancel.</code>, enter <code>path</code> and press Enter. Wait for your shell prompt before entering another command. Expect the declaration ending in <code>ReadAsync(System.String path)</code> and exit 0. If you enter an unrecognized word or close the input stream, this exercise treats it as a cancellation.</p>
+<listing id="lab-interactive" caption="Each tab · wait for the client before typing your choice">dotnet Client/bin/Debug/net10.0/Client.dll ask interactive</listing>
+<p>For the next pair we supply the responses automatically. Which result would tell a colleague that the reader actively refused?</p>
+<run expect="No selection: decline">ask decline</run>
+<run expect="No selection: cancel">ask cancel</run>
+<p>Only <code>decline</code> records that refusal. Both operations finish successfully with exit 0. The callback’s <code>cancel</code> reports a dismissed question. It is an answer in a retry. There is no need to send the request cancellation notification from <a href="cancellation.html">Chapter 11</a>.</p>
+<p>Now remove the capability, expire the ticket and give an invalid answer in separate trials. Check the exit status immediately after each command as in <a href="handwritten-requests.html#finish">Chapter 6</a>.</p>
+<run expect="Protocol error -32021" exit="2">ask incapable</run>
+<p>In this run the client offered no elicitation. The server received one call and sent no question. Look for <code>Required elicitation mode unavailable.</code> in the diagnostic. The client prints the error code and message. Here is the relevant part of the underlying error object.</p>
+<listing id="lab-missing-mode" lang="json" caption="Missing capability · selected properties of error">{
+  "code": -32021,
+  "data": { "requiredCapabilities": { "elicitation": { "form": {} } } }
+}</listing>
+<p>Now let the client offer the mode again. Both of the next requests can reach a second round.</p>
+<run expect="Choice expired." exit="1">ask expired</run>
+<run expect="Choose path or token." exit="1">ask broken</run>
+<p>These two tool failures should exit 1. Compare them with exit 2 for the protocol error. Count the calls that reached the tool. The expiry trial reached the second call before failing the time check. The broken trial carried a valid continuation with an invalid choice, <code>missing</code>. It reached the answer check. A generic message such as “selection failed” would conceal three different places to look.</p>
+<p>Recover in a fresh client. Check the return of both request stages and the two-parameter signature. Run the survey, the empty form and the URL trial too. For the survey our diagnostic client prints each field as a line of schema, then supplies a typed example. No extra typing is required.</p>
+<run expect="CancellationToken cancellationToken">ask accept</run>
+<run expect="CancellationToken cancellationToken">ask survey</run>
+<run expect="Confirmed empty form.">ask confirm</run>
+<run expect="No selection: cancel">ask url</run>
+<p>The last run should display <code>https://atlas.invalid/preview</code> and cancel without opening it. Sending a URI in a text field would be ordinary data entry. URL mode asks about a separate external interaction. Our exercise makes no network request to that address.</p>
+
+<h2 id="lab-checks">Catch a second use of the same ticket</h2>
+<p>What if a caller sends a successful answer again? A retry with an unknown continuation ticket should leave the real question alone. Once the ticket and mode match, we consume the ticket before looking for the answer named <code>overload</code>. A different answer key gives <code>Missing answer.</code> Retrying with the correct key on that same ticket gives <code>Unknown continuation.</code> Start a fresh question. Our single slot also means that a new question supersedes an older pending one. Test these separately from a UI’s ability to display the question. Then submit a title in place of its constant. It should fail even though a human reader recognizes it.</p>
+<source path="Tests/ChoiceTests.cs" end="22"/>
+<p>Keep the same answer object in the next test. Change one entry at a time and observe how the handler would classify the selection.</p>
+<source path="Tests/ChoiceTests.cs"/>
+<build/>
+<p>Find both new passing tests. Follow <a href="first-server.html#test">the test debugging procedure</a> in Visual Studio with CmdLab and in VS Code Editor with PwshLab. In <code>Tests/ChoiceTests.cs</code> press F9 on the unwrapped call <code>pending.Take(ticketId, "choice");</code>. In Visual Studio open <strong>Test → Test Explorer</strong> and debug <code>StateMatchesOneQuestionOnceAndCanExpire</code>. In VS Code choose <strong>Testing</strong>, locate that method and choose <strong>Debug Test</strong>. In each debugger step into the method with F11 and watch <code>current</code> before and after the compare-and-exchange. Expect an occupied slot and then a null reference. Continue through the expected exceptions and check that the test passes. Remove the breakpoint.</p>
+<p>For an observation at the other boundary, repeat the <a href="first-client.html#debug">client debugging exercise</a> with arguments <code>ask interactive</code>. In Visual Studio set <code>commandLineArgs</code> to <code>"ask interactive"</code>. In VS Code set <code>args</code> to <code>["ask","interactive"]</code> with <code>console</code> set to <code>"integratedTerminal"</code>. Set F9 inside <code>Answer</code> on the line reading the answer. Start the Client project in each editor in turn. At the stop expand <code>question.RequestedSchema.Properties</code> in Locals and find <code>choice</code>. Continue and supply <code>path</code> in the program’s console. Compare the returned signature with your first run. If you stop for five minutes the same ticket can expire while you inspect it. Restart instead of replaying the old answer. Restore the original launch settings.</p>
+
+<h2 id="lab-inspector">Put the same form in a browser and a terminal</h2>
+<p>A field definition such as <code>{"type":"boolean","default":false}</code> leaves room for very different ways to answer. We will compare two interfaces of MCP Inspector 2.19.0 with the C# client, then check what another implementation would do. The observations here came from Linux. Check the actual Windows Terminal profiles independently. Keep the two Inspector launches separate. Close the first before starting the second.</p>
+<p>In each of your three workspaces in turn start the Web interface with the same two roots. Use the approved <a href="prerequisites.html#inspector">Inspector installation route</a>. Keep the temporary session link private. The <code>modern</code> option selects the protocol era we need.</p>
+<listing id="lab-web-ask" caption="All three tabs, one at a time · start Inspector Web">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<ol>
+<li>Connect to the stdio entry as in <a href="first-server.html#inspector">Chapter 5</a>. Check for <code>2026-07-28</code>. Open <strong>Tools</strong>, choose <strong>resolve_overload</strong>, enter <code>survey</code> in <strong>mode</strong> and choose <strong>Execute Tool</strong>. Look for <strong>Elicitation Request</strong>. Keep <strong>Edit as JSON</strong> off for this first comparison.</li>
+<li>Before choosing anything, find the required marker by <strong>ReadAsync overload</strong>. Try to locate <strong>Submit</strong>. In the observed build it was disabled until we selected an overload. Choose <strong>Path and cancellation token</strong>. Use the <a href="#comparison">public example values</a> for the other fields. Open each multiple-choice control twice and check that the first selection survives adding the second. Use only the invented email and address. Leave addresses unopened.</li>
+<li>Check the host and server information and choose <strong>Submit</strong>. Expect the original two-parameter signature. In the observed run Inspector showed two rounds and a successful result. In <strong>Protocol → Messages</strong> compare the IDs of the two calls where visible. The observed client identified itself as <code>mcp-inspector</code> 2.19.0 and offered both form and URL modes. Check for these capabilities again on the individual request. Keep the continuation out of your notes.</li>
+</ol>
+<image-note key="inspector-form"/>
+<p>The capture shows an extra experiment with <code>1.25</code> in <strong>weight</strong>. Our main trial uses <code>1</code>. Why keep the whole-number example? The <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/schema/2026-07-28/schema.json">2026-07-28 JSON schema file</a> allows <code>number</code> as a requested field, but its <code>ElicitResult.content</code> definition lists <code>integer</code> as the only scalar numeric alternative. In separate validation, 1 passed both schemas. The value 1.25 passed this form’s schema and failed that general reply definition. Inspector let us submit the fractional entry and the tool returned a signature. This illustrates why a successful tool run and conformance of every optional field are different checks.</p>
+<p>Start a new call with <code>confirm</code>. There should be no fields. Compare the warning with the first form. In Inspector Web, Submit was enabled immediately and returned <code>Confirmed empty form.</code> after two rounds. No overload was selected.</p>
+<image-note key="inspector-confirm"/>
+<p>Now call with <code>url</code>. Identify the destination as <code>atlas.invalid</code>. Select <strong>Cancel</strong>. In this build the other controls were <strong>Copy URL</strong> and <strong>Open in Browser</strong>. Leave them alone. The result was <code>No selection: cancel</code>. Disconnect and stop the launcher as in Chapter 5.</p>
+<p>Repeat the comparison in the terminal user interface, or TUI. Here the application draws an interactive screen in your tab and handles the keys until you leave it. Start it in each workspace in turn. If the screen is crowded, enlarge the window. The observed session had 124 columns and 37 rows.</p>
+<listing id="lab-tui-ask" caption="All three tabs, one at a time · only the Inspector interface option changes">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --tui --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<ol>
+<li>Press <kbd>c</kbd> and wait for the connection. Press <kbd>t</kbd> for Tools, then Tab to focus the list. Use the arrow keys to select <code>resolve_overload</code> and press Enter to open <strong>Test Tool</strong>.</li>
+<li>Move down to <strong>mode</strong>. Press Enter, type <code>survey</code>, press Enter, move down to <strong>Submit form</strong> and press Enter again. That submission starts the tool. The next screen asks for information needed by the running operation.</li>
+<li>At <strong>Elicitation request</strong> move down to a field and press Enter to edit it. Use the same values as in the browser. Confirm each edited value with Enter. Compare what you can see before opening a field with what appears inside its editor. If a form times out during comparison, begin a new operation.</li>
+<li>After inspecting the fields press Esc and choose <kbd>d</kbd> for decline. Check for <code>No selection: decline</code>. Press Esc to leave the result. Repeat the trial, this time using Esc followed by <kbd>c</kbd> for cancel while editing a field. Check for <code>No selection: cancel</code>. Both outcomes were observed. From the result press Esc, then <kbd>d</kbd> to disconnect and Esc to exit. Wait for the shell prompt.</li>
+</ol>
+
+<h2 id="lab-typed-controls">Compare the controls, the values and the missing questions</h2>
+<p>The browser and terminal columns below summarize observed Inspector behavior. The C# survey printed the schema of every field and supplied the values shown in the <a href="#comparison">exercise table</a>. Its interactive branch instead let us type the overload value. Those are two deliberate choices by our client. Neither the SDK nor the protocol creates a particular widget.</p>
+<div class="table" tabindex="0"><table><caption>One schema in two live interfaces and one source inspection</caption><thead><tr><th>Property</th><th>Inspector Web 2.19.0 in Chromium 156</th><th>Inspector TUI 2.19.0</th><th>VS Code 1.150.0 workbench chat, from source only</th></tr></thead><tbody>
+<tr><td><code>choice</code></td><td>Required list showing titles</td><td>Arrow-key list of titles</td><td>Single-selection list with values and titles</td></tr>
+<tr><td><code>note</code></td><td>Text box with enlarge control, default Atlas and length hint</td><td>Text editor, Enter to finish</td><td>Text editor with default and length rules</td></tr>
+<tr><td><code>mail</code></td><td>Enlargeable text box</td><td>Text editor</td><td>Text editor with email format rule</td></tr>
+<tr><td><code>link</code></td><td>Enlargeable text box</td><td>Text editor</td><td>Text editor with URI format rule</td></tr>
+<tr><td><code>day</code></td><td>Text box with no calendar picker</td><td>Text editor</td><td>Text editor with date format rule</td></tr>
+<tr><td><code>instant</code></td><td>Text box with no time picker</td><td>Text editor</td><td>Text editor with date-time format rule</td></tr>
+<tr><td><code>limit</code></td><td>Numeric stepper, initially 2</td><td>Up and Down change the number</td><td>Text editor with bounds and a whole-number rule</td></tr>
+<tr><td><code>weight</code></td><td>Numeric stepper, decimal entry possible</td><td>Up and Down change the number</td><td>Text editor with bounds</td></tr>
+<tr><td><code>details</code></td><td>Checkbox</td><td>Space toggles <code>[False]</code></td><td>True and False in a single-selection list</td></tr>
+<tr><td><code>style</code></td><td>List displaying short and full</td><td>Arrow-key list of values</td><td>Single-selection list of values</td></tr>
+<tr><td><code>columns</code></td><td>Multiple-choice list with removable value labels</td><td>Space toggles <code>[x]</code>, with a count and selection limits</td><td>List with checkboxes beside values</td></tr>
+<tr><td><code>copies</code></td><td>Multiple-choice list with removable titles</td><td>Space toggles titled items with a count</td><td>List with checkboxes beside values and titles</td></tr>
+</tbody></table></div>
+<p>For a concrete contrast, the Boolean in Inspector Web occupied one checkbox. In the terminal you toggled an explicit truth value. The VS Code <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L580-L706">workbench conversion code</a> builds a choice between True and False. The <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatQuestionCarouselPart.ts#L1361-L1710">question renderer</a> implements separate editors, single-choice lists and multiple-choice checkboxes. An empty form follows a <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L102-L180">confirmation path</a> with Accept and Decline. Without a chat session the implementation can fall back to a notification and a sequence of quick picks.</p>
+<p>There is a second difference that matters more than appearance. The VS Code <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L208-L232">URL question code</a> labels its negative action Cancel and returns <code>decline</code> for that choice. In our live Inspector Web trial, Cancel returned <code>cancel</code>. Read the resulting action before describing the user’s intent.</p>
+<p>Why rely on source for the VS Code column? Its native workbench <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/common/mcpServerRequestHandler.ts#L105-L146">request handler</a> uses an earlier connection sequence and <a href="https://github.com/microsoft/vscode/blob/1.150.0/src/vs/platform/mcp/common/modelContextProtocol.ts#L43">declares 2025-11-25</a>. That route cannot establish a live 2026-07-28 retry with this implementation. A different agent session may use another client. Check its actual capabilities and revision separately.</p>
+
+<h2 id="lab-auto">When a refusal does not come from a person</h2>
+<p>In all three tabs repeat the survey using <a href="first-client.html#postman-cli">Postman CLI</a>. Substitute <code>postman.cmd</code> for the npm distribution on Windows. The operation takes no private information.</p>
+<listing id="lab-cli-ask" caption="All three workspaces · local Postman CLI survey">postman mcp tools call resolve_overload --arg mode=survey --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>In GNU Bash and PowerShell 7 on Linux, Postman CLI 1.97.2 made two calls with IDs 1 and 2. It reported <code>Declined an elicitation request from the server: postman mcp cannot answer server requests.</code> The tool returned <code>No selection: decline</code> and the CLI exited with status 0. Nobody was asked. The same action as an explicit refusal in the terminal interface had a different cause. An audit needs to identify the client and the interaction it actually offered.</p>
+<p>For the separate <a href="first-client.html#postman-web">Web and Desktop Agent exercise</a>, reuse the <a href="finding-assemblies.html#lab-postman">two-root launch</a> if approved. If the connection supports this revision, select <code>resolve_overload</code>, set <code>mode</code> to <code>survey</code> and invoke it. Compare the same values and check for a visible question, automatic handling or a final error. Disconnect. The CLI result tells us nothing about the live Web controls. If no capability is offered, the refusal should occur at the first call as in <code>ask incapable</code>.</p>
+</div>

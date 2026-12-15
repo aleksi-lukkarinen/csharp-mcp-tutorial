@@ -1,0 +1,1 @@
+new ApiPrompts(store, shelf).Register(options);

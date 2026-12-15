@@ -1,0 +1,61 @@
+<div>
+<h2 id="lab-shelf">Give the server something it can read twice</h2>
+<p>Keep the two approved directories and the tests that passed at the end of Chapter 13. Work through every command in your three Windows Terminal workspaces. Stop old practice servers before rebuilding. We will compare an address that works in every new process with one that acquires a meaning only after a search in a particular process.</p>
+<p>First create the two entries the shelf can offer even before anyone has run a search. Both use a reading function.</p>
+<source path="Server/ReportShelf.cs" end="35"/>
+<p>The collection holds descriptions and reading functions. A function such as <code>() =&gt; Guide</code> takes no arguments and returns a string when called. <code>GuideHash</code> returns an explicit result with a binary item. The <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerResource.cs">SDK resource adapter</a> accepts both forms. Neither call interprets a URI as a filename.</p>
+<p>Our next operation will have a side effect. Ask for the same search twice and you will occupy two places on the shelf. Keep the tool small by admitting just the two queries we have practiced. Even with the filename fixed, the store must still admit the stream. Before keeping a result, check the declaration limit and a separate limit on the length of the report.</p>
+<source path="Server/ReportShelf.cs" end="47"/>
+<p>Two requests could finish their searches at the same time. A <code>lock</code> lets only one of them at a time check the remaining space, choose a number and add its entry. We keep at most four snapshots in one server. We never replace their text. The lambda for a new entry captures the local <code>text</code> value from this invocation, so reading the resource later will return that value without reopening the assembly.</p>
+<source path="Server/ReportShelf.cs" end="75"/>
+<p>Trace <code>uri</code> into both blocks of <code>Content</code>. Which block contains the only copy of <code>text</code> sent in this reply? Keep your prediction for the Inspector exercise.</p>
+<p>We will publish the available resources by their exact URIs. The template describes how to form a candidate URI, and a fallback handler rejects any address left unmatched by the collection. This gives exactly the same error for an unpublished number and a private address. We need not disclose whether any private report exists.</p>
+<source path="Server/ReportShelf.cs"/>
+<p>Connect the shelf to the same store as the other tools. All the registrations must be in place before creating the server.</p>
+<source path="server.txt"/>
+<build/>
+
+<h2 id="lab-read">Follow a link while its owner is alive</h2>
+<p>First give the client a way to read a single text item. This is deliberately specific to the resources we chose. For a tool call, select each block by its type, follow the link over the same connection and compare the text and URI. If the server instead returns a tool error, there is no link to follow.</p>
+<source path="Client/ReportDemo.cs" end="24"/>
+<p>In the ordinary run verify the digest using the SDK’s decoded bytes. Next ask for the template, save a report and print it. In the two other runs start with a read, without creating any reports. Those runs should reach the protocol exception handler you already wrote.</p>
+<source path="Client/ReportDemo.cs"/>
+<source path="client.txt"/>
+<build/>
+<run expect="Digest verified.">reports</run>
+<p>Expect the sentence, <code>Digest verified.</code>, the template <code>atlas://reports/{id}</code> and the concrete address <code>atlas://reports/1</code>. Compare the two declarations below that address with the results from Chapter 5. This run exits 0 only after the linked copy agrees with the embedded text. Record the server PID from the diagnostic stream. Keep the printed URI and try to read it again.</p>
+<run expect="-32602" exit="2">missing</run>
+<run expect="-32602" exit="2">forbidden</run>
+<p>In each run check for a fresh server start, <code>Resource unavailable.</code>, error −32602 and client exit 2. A new process starts with no reports. The first request asked for a possible but unallocated ID. The second asked for <code>atlas://private/1</code>, outside the published set. Neither read obtained a resource. Run the positive case again to recover.</p>
+<run expect="2 matches">reports</run>
+<p>The same literal URI can now identify a different snapshot in a different process. Keep a copy of the contents and their provenance when you need evidence to survive a restart.</p>
+
+<h2 id="lab-inspector">Watch Inspector distinguish a link from an embedded report</h2>
+<p>In each Terminal workspace launch <a href="first-server.html#inspector">Inspector Web</a> as before, one workspace at a time. This time explicitly include both roots. Use the approved launcher and keep the session address private.</p>
+<listing id="lab-inspector-command" caption="Each workspace · start Inspector with both directories">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<ol>
+<li>Connect the dotnet entry in <strong>Servers</strong>. Verify the revision. In <strong>Resources → URIs</strong>, select <strong>Guide</strong>, then <strong>Fingerprint</strong>. Compare the media types. Use the corresponding <strong>Protocol</strong> entries for <code>resources/read</code> to locate the <code>text</code> and <code>blob</code> fields.</li>
+<li>Under <strong>Templates</strong> select <strong>Saved report</strong>. Enter <code>1</code> in <strong>id</strong> and choose <strong>Read Resource</strong>. Expect a read error. Keep this connection open.</li>
+<li>In <strong>Tools → save_report</strong> set <strong>member</strong> to <code>ReadAsync</code>. Choose <strong>Execute Tool</strong>. Locate the URI under <strong>Resource Links</strong> and the two embedded signatures. Expand the <code>tools/call</code> message. Compare the two block types and find the annotations.</li>
+<li>Return to <strong>Resources</strong>. If you see <strong>List updated</strong>, choose the <strong>Refresh</strong> beside it. Select <strong>Guide</strong> and then <strong>Report 1</strong>. In Inspector 2.19.0 on Linux the list refreshed while a previous read error remained in the preview. Changing selection produced a new <code>resources/read</code>. Check for that new operation before interpreting a stale panel.</li>
+<li>Repeat the tool call with <code>NoSuchMember</code>. Compare Report 2 with Report 1. Report 2 should contain <code>0 matches</code>. Report 1 should still describe two declarations. If the report numbers differ, inspect the PID and history for a restart or an extra invocation. Disconnect, stop the launcher and repeat in the next tab.</li>
+</ol>
+<p>To observe the access decision, attach both debuggers in turn using the <a href="first-server.html#attach">server attachment procedure</a>. Set F9 on <code>Published.Add</code> and inspect <code>uri</code>, <code>count</code> and <code>text</code> before continuing the save. Read the resulting URI again. A read should never stop at the addition. Clear the breakpoint and detach.</p>
+
+<h2 id="lab-postman">Ask which process owns the URI</h2>
+<p>In <a href="finding-assemblies.html#lab-postman">Postman Web with Desktop Agent</a> use the two-root launch, keeping the same connection open. In its resource view, where available, select and read <code>atlas://guide</code> and <code>atlas://digest</code>. Invoke <code>save_report</code> with <code>member</code> set to <code>ReadAsync</code>. Compare the embedded content with the resource at the returned URI. Disconnect, reconnect, then request the old URI and <code>atlas://private/1</code> if arbitrary URI entry is available. If Web only permits listed entries, record which reads you could actually send. A missing control says nothing about the server’s decision. Confirm the current Web labels and supported operations locally.</p>
+<p>Now compare the <a href="first-client.html#postman-cli">CLI</a>. In each tab use the following lines one at a time. Substitute <code>postman.cmd</code> throughout for the Windows npm distribution. Predict what the fifth command will do before running it.</p>
+<listing id="lab-resource-cli" caption="Three tabs · a new child for each Postman CLI command">postman mcp resources list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp resources read atlas://guide --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp resources read atlas://digest --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call save_report --arg member=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp resources read atlas://reports/1 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp resources read atlas://private/1 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>With Postman CLI 1.97.2 on Linux each successful command exited 0. The readable text and binary fields were present, as were the tool’s two content blocks. The last two commands exited 1. The fifth reported the server’s unavailable message. The sixth instead included Postman’s <code>resource_not_found</code> label. A client can check a URI against the catalog and template itself. The last output alone cannot establish that the server ever saw the read. Compare it with the direct C# result.</p>
+
+<h2 id="lab-bound">Check the limit without filling a disk</h2>
+<p>Give the Chapter 9 in-memory store the same trusted fixture bytes the live server used. One shelf should grow, while an independently constructed one should begin with just the two fixed resources. Then test the fifth attempted addition to the first shelf.</p>
+<source path="Tests/ReportTests.cs"/>
+<build/>
+<p>Run <code>ANewShelfDoesNotInheritPublishedReports</code> from Test Explorer in Visual Studio and Testing in VS Code. Put a breakpoint on the final assertion. The count should be six, including the two fixed items. The failed addition consumed no slot. The live client exercised a different property, the equality of the report bodies across two requests.</p>
+</div>

@@ -1,0 +1,4 @@
+    if (args is ["reports" or "missing" or "forbidden"])
+    {
+        return await ReportDemo.Run(client, args[0]);
+    }

@@ -1,0 +1,4 @@
+    if (args is ["prompts", var prefix])
+    {
+        return await PromptDemo.Run(client, prefix);
+    }

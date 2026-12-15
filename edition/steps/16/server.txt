@@ -1,0 +1,6 @@
+var overloadTool = new OverloadTool(store, log);
+options.ToolCollection!.Add(McpServerTool.Create(overloadTool.Resolve, new McpServerToolCreateOptions
+{
+    Name = "resolve_overload",
+    Description = "Choose an Atlas overload. Use mode choice, survey, confirm or url."
+}));
