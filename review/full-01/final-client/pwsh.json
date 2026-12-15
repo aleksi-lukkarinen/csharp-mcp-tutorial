@@ -1,0 +1,813 @@
+[
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1",
+    "input": null,
+    "exit": 0,
+    "observed": "0 Warning(s)"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+    "input": null,
+    "exit": 0,
+    "observed": "HTTP matches: 2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll http NoSuchMember",
+    "input": null,
+    "exit": 0,
+    "observed": "HTTP matches: 0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+    "input": null,
+    "exit": 0,
+    "observed": "HTTP matches: 2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+    "input": null,
+    "exit": 2,
+    "observed": "Check the local listener and protocol."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll --session",
+    "input": "save ReadAsync\nread atlas://reports/1\nread atlas://digest\nread atlas://reports/99\nhistory Atlas net10.0\nlabel Åbo lab\nask interactive\ntoken\nrace\nquit\n",
+    "exit": 0,
+    "observed": "ReadAsync=2 NoSuchMember=0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+    "input": null,
+    "exit": 0,
+    "observed": "\"stop\":\"finished\"",
+    "evidence": {
+      "calls": 4,
+      "milliseconds": 165.3683,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.2.0",
+          "path": "fixtures/cache/atlas/1.2.0/lib/net10.0/Atlas.dll",
+          "identity": null,
+          "status": "unobserved",
+          "complete": false
+        },
+        {
+          "version": "1.3.0",
+          "path": "fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "absent",
+          "complete": true
+        }
+      ],
+      "stop": "finished"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+    "input": null,
+    "exit": 0,
+    "observed": "\"stop\":\"finished\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 111.6603,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.2.0",
+          "path": "fixtures/cache/atlas/1.2.0/lib/net10.0/Atlas.dll",
+          "identity": null,
+          "status": "unobserved",
+          "complete": false
+        },
+        {
+          "version": "1.3.0",
+          "path": "fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "absent",
+          "complete": true
+        }
+      ],
+      "stop": "finished"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+    "input": null,
+    "exit": 0,
+    "observed": "\"stop\":\"finished\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 99.2836,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.2.0",
+          "path": "fixtures/cache/atlas/1.2.0/lib/net10.0/Atlas.dll",
+          "identity": null,
+          "status": "unobserved",
+          "complete": false
+        },
+        {
+          "version": "1.3.0",
+          "path": "fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "absent",
+          "complete": true
+        }
+      ],
+      "stop": "finished"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+    "input": null,
+    "exit": 0,
+    "observed": "\"stop\":\"finished\"",
+    "evidence": {
+      "calls": 4,
+      "milliseconds": 138.2115,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.2.0",
+          "path": "fixtures/cache/atlas/1.2.0/lib/net10.0/Atlas.dll",
+          "identity": null,
+          "status": "unobserved",
+          "complete": false
+        },
+        {
+          "version": "1.3.0",
+          "path": "fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "absent",
+          "complete": true
+        }
+      ],
+      "stop": "finished"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose over-budget",
+    "input": null,
+    "exit": 4,
+    "observed": "\"stop\":\"step limit\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 116.6414,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [],
+      "stop": "step limit"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose denied",
+    "input": null,
+    "exit": 4,
+    "observed": "\"stop\":\"denied\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 127.2221,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        }
+      ],
+      "stop": "denied"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose cancelled",
+    "input": null,
+    "exit": 4,
+    "observed": "\"stop\":\"cancelled\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 114.9728,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        },
+        {
+          "version": "1.1.0",
+          "path": "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        }
+      ],
+      "stop": "cancelled"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose limited",
+    "input": null,
+    "exit": 4,
+    "observed": "\"stop\":\"row limit\"",
+    "evidence": {
+      "calls": 1,
+      "milliseconds": 123.7434,
+      "framework": "net10.0",
+      "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)",
+      "rows": [
+        {
+          "version": "1.0.0",
+          "path": "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll",
+          "identity": {
+            "name": "Atlas",
+            "assemblyVersion": "1.0.0.0",
+            "targetFramework": ".NETCoreApp,Version=v10.0"
+          },
+          "status": "found",
+          "complete": true
+        }
+      ],
+      "stop": "row limit"
+    }
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll find Atlas",
+    "input": null,
+    "exit": 0,
+    "observed": "copies/Atlas.dll"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll inspect copies/Atlas.dll",
+    "input": null,
+    "exit": 0,
+    "observed": "1.0.0.0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll inspect fixtures/Atlas.dll",
+    "input": null,
+    "exit": 0,
+    "observed": "1.0.0.0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync copies/Atlas.dll",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches: 2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures-other/Atlas.dll",
+    "input": null,
+    "exit": 1,
+    "observed": "Tool failed"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches: 2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll find Missing",
+    "input": null,
+    "exit": 0,
+    "observed": "\"paths\":[]"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress long",
+    "input": null,
+    "exit": 0,
+    "observed": "Update 1/2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress brief",
+    "input": null,
+    "exit": 0,
+    "observed": "\"matches\":4"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress silent",
+    "input": null,
+    "exit": 0,
+    "observed": "\"matches\":4"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress hold",
+    "input": null,
+    "exit": 0,
+    "observed": "Update 1/2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll cancel",
+    "input": null,
+    "exit": 0,
+    "observed": "\"cancelled\":true"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll trace",
+    "input": null,
+    "exit": 0,
+    "observed": "Client received 2 declarations"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll NoSuchMember",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches: 0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll Reader",
+    "input": null,
+    "exit": 0,
+    "observed": "name [other]"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit full",
+    "input": null,
+    "exit": 0,
+    "observed": "\"completed\":2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit empty",
+    "input": null,
+    "exit": 0,
+    "observed": "\"rows\":[]"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit invalid",
+    "input": null,
+    "exit": 1,
+    "observed": "Tool error"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit protocol",
+    "input": null,
+    "exit": 2,
+    "observed": "Protocol error -32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit refused",
+    "input": null,
+    "exit": 1,
+    "observed": "Tool error"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit read",
+    "input": null,
+    "exit": 4,
+    "observed": "\"status\":\"read-error\""
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit cut",
+    "input": null,
+    "exit": 4,
+    "observed": "\"status\":\"truncated\""
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit cancel",
+    "input": null,
+    "exit": 5,
+    "observed": "Original investigation cancelled"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll reports",
+    "input": null,
+    "exit": 0,
+    "observed": "Digest verified."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll missing",
+    "input": null,
+    "exit": 2,
+    "observed": "-32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll forbidden",
+    "input": null,
+    "exit": 2,
+    "observed": "-32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts Re",
+    "input": null,
+    "exit": 0,
+    "observed": "Suggestion: ReadAsync"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts No",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches: 0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts Z",
+    "input": null,
+    "exit": 0,
+    "observed": "No suggestions. No prompt requested."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask accept",
+    "input": null,
+    "exit": 0,
+    "observed": "CancellationToken cancellationToken"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask decline",
+    "input": null,
+    "exit": 0,
+    "observed": "No selection: decline"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask cancel",
+    "input": null,
+    "exit": 0,
+    "observed": "No selection: cancel"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask incapable",
+    "input": null,
+    "exit": 2,
+    "observed": "Protocol error -32021"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask expired",
+    "input": null,
+    "exit": 1,
+    "observed": "Choice expired."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask broken",
+    "input": null,
+    "exit": 1,
+    "observed": "Choose path or token."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask survey",
+    "input": null,
+    "exit": 0,
+    "observed": "CancellationToken cancellationToken"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask confirm",
+    "input": null,
+    "exit": 0,
+    "observed": "Confirmed empty form."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask url",
+    "input": null,
+    "exit": 0,
+    "observed": "No selection: cancel"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll pages",
+    "input": null,
+    "exit": 0,
+    "observed": "New list: 5 entries"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll bad-cursor",
+    "input": null,
+    "exit": 2,
+    "observed": "-32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll cache",
+    "input": null,
+    "exit": 0,
+    "observed": "3, 3, 4. Fetches: 2"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll watch",
+    "input": null,
+    "exit": 0,
+    "observed": "List changed at 0 seconds: 3 to 4"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0",
+    "input": null,
+    "exit": 4,
+    "observed": "unobserved"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net9.0",
+    "input": null,
+    "exit": 4,
+    "observed": "target unavailable"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.0.0",
+    "input": null,
+    "exit": 0,
+    "observed": "found"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0",
+    "input": null,
+    "exit": 1,
+    "observed": "absent"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.2.0",
+    "input": null,
+    "exit": 4,
+    "observed": "inconclusive"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide invalid",
+    "input": null,
+    "exit": 2,
+    "observed": "failed"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches: 1"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll race",
+    "input": null,
+    "exit": 0,
+    "observed": "ReadAsync=2 NoSuchMember=0"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll deadline",
+    "input": null,
+    "exit": 3,
+    "observed": "Local deadline reached."
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll read atlas://reports/1",
+    "input": null,
+    "exit": 2,
+    "observed": "-32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit count",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches in event: 2, gap: False"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit gap",
+    "input": null,
+    "exit": 0,
+    "observed": "Matches in event: 2, gap: True"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit invalid",
+    "input": null,
+    "exit": 2,
+    "observed": "Exhibit protocol error -32602"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity missing",
+    "input": null,
+    "exit": 0,
+    "observed": "missing | public 2 | sibling refused"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity invalid",
+    "input": null,
+    "exit": 0,
+    "observed": "rejected | public 2 | sibling refused"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity valid",
+    "input": null,
+    "exit": 0,
+    "observed": "accepted: compare both declarations | public 2 | sibling refused"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll catalog",
+    "input": null,
+    "exit": 0,
+    "observed": "Removed name refused (-32602)"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll discover eager",
+    "input": null,
+    "exit": 0,
+    "observed": "eager repeat: pages=10 tools=500 calls=1"
+  },
+  {
+    "shell": "PowerShell 7",
+    "command": "dotnet Client/bin/Debug/net10.0/Client.dll discover query",
+    "input": null,
+    "exit": 0,
+    "observed": "Refused op_000 revision 1"
+  }
+]

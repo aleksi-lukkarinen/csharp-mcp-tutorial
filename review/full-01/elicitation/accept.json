@@ -1,0 +1,172 @@
+[
+  {
+    "request": {
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "choice"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "inputRequests": {
+          "overload": {
+            "method": "elicitation/create",
+            "params": {
+              "mode": "form",
+              "message": "Choose one Atlas overload. Use only example data in optional fields.",
+              "requestedSchema": {
+                "type": "object",
+                "properties": {
+                  "choice": {
+                    "type": "string",
+                    "title": "ReadAsync overload",
+                    "oneOf": [
+                      {
+                        "const": "path",
+                        "title": "Path only"
+                      },
+                      {
+                        "const": "token",
+                        "title": "Path and cancellation token"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "choice"
+                ]
+              }
+            }
+          }
+        },
+        "requestState": "<same opaque state>",
+        "resultType": "input_required",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "choice"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        },
+        "inputResponses": {
+          "overload": {
+            "action": "accept",
+            "content": {
+              "choice": "token"
+            }
+          }
+        },
+        "requestState": "<same opaque state>"
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+          }
+        ],
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    }
+  }
+]

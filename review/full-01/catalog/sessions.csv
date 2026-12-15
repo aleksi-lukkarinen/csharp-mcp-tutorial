@@ -1,0 +1,9 @@
+OS,Shell,Workspace,Launch,Commands in order,Observed statuses,Process exit,Both signatures returned this many times
+Linux,GNU Bash,readE,dotnet Client/bin/Debug/net10.0/Client.dll --session catalog,catalog | catalog | quit,0 | 0,0,2
+Linux,GNU Bash,readE,dotnet Client/bin/Debug/net10.0/Client.dll --session,catalog | ReadAsync | quit,2 | 0,0,1
+Linux,GNU Bash,readE,dotnet Client/bin/Debug/net10.0/Client.dll --session discover eager,discover query | discover eager | quit,2 | 0,0,2
+Linux,GNU Bash,readE,dotnet Client/bin/Debug/net10.0/Client.dll --session discover query,discover query | quit,0,0,2
+Linux,PowerShell 7,readF,dotnet Client/bin/Debug/net10.0/Client.dll --session catalog,catalog | catalog | quit,0 | 0,0,2
+Linux,PowerShell 7,readF,dotnet Client/bin/Debug/net10.0/Client.dll --session,catalog | ReadAsync | quit,2 | 0,0,1
+Linux,PowerShell 7,readF,dotnet Client/bin/Debug/net10.0/Client.dll --session discover eager,discover query | discover eager | quit,2 | 0,0,2
+Linux,PowerShell 7,readF,dotnet Client/bin/Debug/net10.0/Client.dll --session discover query,discover query | quit,0,0,2

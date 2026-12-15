@@ -1,0 +1,148 @@
+[
+  {
+    "request": {
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "url"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "inputRequests": {
+          "overload": {
+            "method": "elicitation/create",
+            "params": {
+              "mode": "url",
+              "url": "https://atlas.invalid/preview",
+              "message": "Training only. Check the host. Cancel without opening."
+            }
+          }
+        },
+        "requestState": "<same opaque state>",
+        "resultType": "input_required",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "url"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        },
+        "inputResponses": {
+          "overload": {
+            "action": "cancel"
+          }
+        },
+        "requestState": "<same opaque state>"
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "No selection: cancel"
+          }
+        ],
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    }
+  }
+]

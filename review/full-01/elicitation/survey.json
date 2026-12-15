@@ -1,0 +1,269 @@
+[
+  {
+    "request": {
+      "method": "server/discover",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "supportedVersions": [
+          "2026-07-28"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": true
+          }
+        },
+        "ttlMs": 0,
+        "cacheScope": "private",
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 1,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "survey"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "inputRequests": {
+          "overload": {
+            "method": "elicitation/create",
+            "params": {
+              "mode": "form",
+              "message": "Choose one Atlas overload. Use only example data in optional fields.",
+              "requestedSchema": {
+                "type": "object",
+                "properties": {
+                  "choice": {
+                    "type": "string",
+                    "title": "ReadAsync overload",
+                    "oneOf": [
+                      {
+                        "const": "path",
+                        "title": "Path only"
+                      },
+                      {
+                        "const": "token",
+                        "title": "Path and cancellation token"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "title": "Public label",
+                    "description": "Two to eight characters",
+                    "minLength": 2,
+                    "maxLength": 8,
+                    "default": "Atlas"
+                  },
+                  "mail": {
+                    "type": "string",
+                    "title": "Example email",
+                    "format": "email"
+                  },
+                  "link": {
+                    "type": "string",
+                    "title": "Example URI",
+                    "format": "uri"
+                  },
+                  "day": {
+                    "type": "string",
+                    "title": "Review day",
+                    "format": "date"
+                  },
+                  "instant": {
+                    "type": "string",
+                    "title": "Review instant",
+                    "format": "date-time"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "default": 2
+                  },
+                  "weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "details": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "short",
+                      "full"
+                    ]
+                  },
+                  "columns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "type",
+                        "method",
+                        "args"
+                      ]
+                    }
+                  },
+                  "copies": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "a",
+                          "title": "Original"
+                        },
+                        {
+                          "const": "b",
+                          "title": "Duplicate"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "choice"
+                ]
+              }
+            }
+          }
+        },
+        "requestState": "<same opaque state>",
+        "resultType": "input_required",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 2,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "request": {
+      "method": "tools/call",
+      "params": {
+        "name": "resolve_overload",
+        "arguments": {
+          "mode": "survey"
+        },
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            "name": "Client",
+            "version": "1.0.0.0"
+          },
+          "io.modelcontextprotocol/clientCapabilities": {
+            "elicitation": {
+              "form": {},
+              "url": {}
+            }
+          }
+        },
+        "inputResponses": {
+          "overload": {
+            "action": "accept",
+            "content": {
+              "choice": "token",
+              "note": "Atlas",
+              "mail": "demo@example.invalid",
+              "link": "https://atlas.invalid/info",
+              "day": "2026-07-28",
+              "instant": "2026-07-28T12:00:00Z",
+              "limit": 2,
+              "weight": 1,
+              "details": true,
+              "style": "short",
+              "columns": [
+                "type",
+                "args"
+              ],
+              "copies": [
+                "a",
+                "b"
+              ]
+            }
+          }
+        },
+        "requestState": "<same opaque state>"
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    },
+    "response": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+          }
+        ],
+        "resultType": "complete",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        }
+      },
+      "id": 3,
+      "jsonrpc": "2.0"
+    }
+  }
+]

@@ -1,0 +1,174 @@
+External URL,Chapters or reference pages,December 15 GET outcome after redirects,Limit
+https://code.claude.com/docs/en/mcp,"discovery, prerequisites, prompts",proxy denied connection,Check on approved network
+https://code.claude.com/docs/en/setup,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/agents/reference/mcp-configuration,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/agents/run/agents-window,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/agents/run/manage-mcp-servers,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/csharp/cs-dev-kit-faq,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/csharp/debugger-settings,"first-server, handwritten-replies",proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/csharp/debugging,"first-server, prerequisites",proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/csharp/get-started,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/csharp/testing,"diagnostic-client, first-server",proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/debugtest/debugging#_multitarget-debugging,first-client,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/editing/workspaces/workspace-trust,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/docs/setup/windows,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/download,prerequisites,proxy denied connection,Check on approved network
+https://code.visualstudio.com/updates/v1_150,prerequisites,proxy denied connection,Check on approved network
+https://docs.github.com/en/copilot/get-started/quickstart-copilot-app,prerequisites,proxy denied connection,Check on approved network
+https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers,prerequisites,proxy denied connection,Check on approved network
+https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/extend-copilot-chat-with-mcp?tool=visualstudio,prerequisites,proxy denied connection,Check on approved network
+https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app,prerequisites,proxy denied connection,Check on approved network
+https://docs.npmjs.com/cli/v11/commands/npx/,prerequisites,proxy denied connection,Check on approved network
+https://dotnet.microsoft.com/en-us/download/dotnet/10.0,prerequisites,proxy denied connection,Check on approved network
+https://git-scm.com/install/windows,prerequisites,proxy denied connection,Check on approved network
+https://gitforwindows.org/git-wrapper.html,prerequisites,proxy denied connection,Check on approved network
+https://github.com/PowerShell/PowerShell/releases/tag/v7.6.11,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/PowerShell/PowerShell/releases/tag/v7.7.1,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/aleksi-lukkarinen/csharp-mcp-tutorial/blob/7af15043a64240d18b7241d37ba40de27c25fecb/fixtures/Atlas/Reader.cs,contents,HTTP 200,"Document response only, target section unverified"
+https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/anthropics/claude-code/blob/v2.1.346/CHANGELOG.md,discovery,HTTP 200,"Document response only, target section unverified"
+https://github.com/anthropics/claude-cookbooks/blob/5484c267fba9131143ec5490643ad424faba18b4/tool_use/programmatic_tool_calling_ptc.ipynb,code-mode,HTTP 200,"Document response only, target section unverified"
+https://github.com/cloudflare/agents/blob/2198c75c29ac3219d3ade1cc0fa2aacf74a9cf83/docs/codemode/index.md,code-mode,HTTP 200,"Document response only, target section unverified"
+https://github.com/cloudflare/agents/blob/2198c75c29ac3219d3ade1cc0fa2aacf74a9cf83/docs/codemode/runtime.md,code-mode,HTTP 200,"Document response only, target section unverified"
+https://github.com/dotnet/core/blob/main/release-notes/10.0/releases.json,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/dotnet/vscode-csharp/releases/tag/v11.10.7,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/github/app/releases/tag/v1.7.0,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/github/copilot-cli/releases/tag/v1.0.125,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/jqlang/jq/releases/tag/jq-1.8.2,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/azure-devops-mcp/blob/389e9756ecd3eecfe5fc6e2b2ae27b72aa8a2b54/docs/GETTINGSTARTED.md#visual-studio,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/terminal#via-github,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/terminal/releases,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/terminal/releases/tag/v1.25.3131.0,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode-docs/blob/4a7b499a600f8cce47dc8703749005c84cf3d8f6/docs/agents/agent-troubleshooting/chat-debug-view.md,tracing,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode-docs/blob/4a7b499a600f8cce47dc8703749005c84cf3d8f6/docs/agents/agent-troubleshooting/chat-debug-view.md#before-you-start,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode-docs/blob/4a7b499a600f8cce47dc8703749005c84cf3d8f6/docs/csharp/project-management.md#solution-explorer,first-server,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/platform/mcp/common/modelContextProtocol.ts#L43,"elicitation, host-capabilities, tracing",HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatQuestionCarouselPart.ts#L1361-L1710,elicitation,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L102-L180,elicitation,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L208-L232,elicitation,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L580-L706,elicitation,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/common/mcpServerRequestHandler.ts#L105-L146,"elicitation, tracing",HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/Microsoft/WindowsTerminal/1.25.3131.0/Microsoft.WindowsTerminal.installer.yaml,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/winget-pkgs/blob/master/manifests/p/Postman/PostmanAgent/0.7.0/Postman.PostmanAgent.installer.yaml,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/Anthropic/Claude/19.9903.1,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/Anthropic/ClaudeCode,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/microsoft/winget-pkgs/tree/master/manifests/p/Postman/PostmanAgent/0.7.0,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/docs/list-of-diagnostics.md,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/IClientTransport.cs,handwritten-replies,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/McpClientOptions.cs,first-client,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Client/StdioClientTransportOptions.cs,first-client,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/McpProtocolException.cs,handwritten-replies,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/McpSession.cs,progress,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Protocol/ITransport.cs,handwritten-replies,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Protocol/JsonRpcMessage.cs,handwritten-replies,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerImpl.cs,changes,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerOptions.cs,dynamic-tools,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerResource.cs,resources,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.1,"first-client, first-server, prerequisites",HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/tree/v2.4.1/src/ModelContextProtocol.Core/Client,"elicitation, first-client",HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/csharp-sdk/tree/v2.4.1/src/ModelContextProtocol.Core/Server,first-server,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/experimental-ext-tool-annotations,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/ext-apps/blob/ceb8dba531b4b381f9167b850ee30c221c806e8f/specification/2026-01-26/apps.mdx,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/ext-events/blob/537c03d0815f422ce2b347651185164d53abbd32/specification/beta/events/events.mdx,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/ext-server-card,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/inspector/blob/2.19.0/package.json,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/inspector/releases/tag/2.19.0,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/modelcontextprotocol/blob/2026-07-28/schema/2026-07-28/schema.json,elicitation,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/modelcontextprotocol/blob/583690ba12fa3fd1c30a316495151226ac37f090/docs/extensions/overview.mdx,host-capabilities,HTTP 200,"Document response only, target section unverified"
+https://github.com/modelcontextprotocol/modelcontextprotocol/releases/tag/2026-07-28,mcp,HTTP 200,"Document response only, target section unverified"
+https://github.com/postmanlabs/postman-code-examples/blob/9a31fe67cd4cef3668b367ffb47463721ee689ff/searchapi-maps-mcp/README.md,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://github.com/serilog/serilog,"first-server, tracing",HTTP 200,"Document response only, target section unverified"
+https://github.com/serilog/serilog-sinks-console,first-server,HTTP 200,"Document response only, target section unverified"
+https://json-schema.org/understanding-json-schema/reference/object,mcp,proxy denied connection,Check on approved network
+https://learn.microsoft.com/dotnet/api/system.diagnostics.processstartinfo.redirectstandarderror?view=net-10.0,diagnostic-client,proxy denied connection,Check on approved network
+https://learn.microsoft.com/dotnet/api/system.security.cryptography.sha256.hashdata?view=net-10.0,resources,proxy denied connection,Check on approved network
+https://learn.microsoft.com/dotnet/api/system.threading.tasks.task.whenall?view=net-10.0,diagnostic-client,proxy denied connection,Check on approved network
+https://learn.microsoft.com/dotnet/standard/frameworks,package-history,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo?view=net-10.0,handwritten-requests,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.io.fileattributes,finding-assemblies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.reflection.portableexecutable.pereader,finding-assemblies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.reflection.portableexecutable.pereader?view=net-10.0,"finding-assemblies, first-server",proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.createlinkedtokensource,cancellation,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.threading.interlocked.compareexchange,elicitation,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskcompletionsource,progress,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/extensions/channels,handwritten-replies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/install/how-to-detect-installed-versions,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/install/windows,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-run-and-debug,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-sdk,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/core/tools/global-json,"prerequisites, sdk-selection",proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns#list-patterns,handwritten-replies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/raw-string,handwritten-requests,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads,cancellation,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/nuget/consume-packages/package-restore,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables,advanced-shells,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection,advanced-shells,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json,advanced-shells,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/debugger/attach-to-running-processes-with-the-visual-studio-debugger,first-server,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/debugger/debug-multiple-processes,first-client,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-github-copilot-install-and-states,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/install/modify-visual-studio,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-history,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fc,advanced-shells,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/msix/app-installer/app-installer-ui-dialog,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/package-manager/winget/,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/terminal/faq,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/terminal/install,prerequisites,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getfinalpathnamebyhandlew,finding-assemblies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/en-us/windows/win32/fileio/hard-links-and-junctions,finding-assemblies,proxy denied connection,Check on approved network
+https://learn.microsoft.com/nuget/consume-packages/managing-the-global-packages-and-cache-folders,package-history,proxy denied connection,Check on approved network
+https://learn.microsoft.com/nuget/create-packages/supporting-multiple-target-frameworks,package-history,proxy denied connection,Check on approved network
+https://learn.microsoft.com/visualstudio/test/run-unit-tests-with-test-explorer,diagnostic-client,proxy denied connection,Check on approved network
+https://learn.microsoft.com/windows/win32/procthread/process-security-and-access-rights,identity,proxy denied connection,Check on approved network
+https://learning.postman.com/docs/postman-cli/postman-cli-installation/,prerequisites,proxy denied connection,Check on approved network
+https://learning.postman.com/docs/postman-cli/postman-cli-mcp,prerequisites,proxy denied connection,Check on approved network
+https://learning.postman.com/docs/use/send-requests/protocols/mcp-requests/create,"first-client, postman-desktop, prerequisites",proxy denied connection,Check on approved network
+https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit,prerequisites,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-local-servers,prerequisites,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/extensions/apps/overview,host-capabilities,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/extensions/auth/overview,host-capabilities,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/extensions/events/overview,host-capabilities,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/extensions/skills/overview,host-capabilities,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/extensions/tasks/overview,host-capabilities,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic,"diagnostic-client, elicitation, mcp",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization,"identity, transport",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery,transport,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration,transport,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation,"cancellation, transport",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr,elicitation,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress,"mcp, progress",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/subscriptions,changes,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio,"handwritten-requests, mcp, tracing, transport",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http,transport,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning,"handwritten-requests, mcp",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation,"elicitation, mcp",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/prompts,"mcp, prompts",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/resources,"mcp, resources",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/tools,"discovery, dynamic-tools, handwritten-requests, introduction, mcp, resources",proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling,failures,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching,changes,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/completion,prompts,proxy denied connection,Check on approved network
+https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/pagination,"changes, dynamic-tools",proxy denied connection,Check on approved network
+https://nodejs.org/en/download,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://support.claude.com/en/articles/10065433-install-claude-desktop,prerequisites,proxy denied connection,Check on approved network
+https://visualstudio.microsoft.com/downloads/,prerequisites,proxy denied connection,Check on approved network
+https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html,advanced-shells,proxy denied connection,Check on approved network
+https://www.jsonrpc.org/specification,json-rpc,proxy denied connection,Check on approved network
+https://www.jsonrpc.org/specification#error_object,"handwritten-replies, json-rpc",proxy denied connection,Check on approved network
+https://www.jsonrpc.org/specification#notification,json-rpc,proxy denied connection,Check on approved network
+https://www.microsoft.com/edge/download,prerequisites,proxy denied connection,Check on approved network
+https://www.npmjs.com/package/postman-cli/v/1.97.2,"first-client, prerequisites",proxy denied connection,Check on approved network
+https://www.nuget.org/packages/MSTest.Sdk/4.5.3,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://www.nuget.org/packages/Serilog.Sinks.Console/6.1.2,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://www.nuget.org/packages/Serilog/4.4.2,prerequisites,HTTP 200,"Document response only, target section unverified"
+https://www.postman.com/downloads/postman-agent/,prerequisites,proxy denied connection,Check on approved network
+https://www.rfc-editor.org/rfc/rfc6570,resources,proxy denied connection,Check on approved network
+https://www.rfc-editor.org/rfc/rfc8259,json-rpc,proxy denied connection,Check on approved network

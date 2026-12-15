@@ -1,0 +1,12 @@
+Mode,Page,Count,First,Last,Next cursor,Response bytes without newline
+eager,1,50,op_001,op_050,yes,23398
+eager,2,50,op_051,op_100,yes,23399
+eager,3,50,op_101,op_150,yes,23399
+eager,4,50,op_151,op_200,yes,23399
+eager,5,50,op_201,op_250,yes,23399
+eager,6,50,op_251,op_300,yes,23399
+eager,7,50,op_301,op_350,yes,23401
+eager,8,50,op_351,op_400,yes,23399
+eager,9,50,op_401,op_450,yes,23399
+eager,10,50,op_451,op_500,no,23348
+query,1,2,invoke_operation,search_operations,no,1195
