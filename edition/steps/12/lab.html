@@ -1,0 +1,46 @@
+<div>
+<h2 id="lab-observations">Write the observations we need</h2>
+<p>Keep the testable search from Chapter 9. We want to see when a tool request reaches that search. Put a small wrapper between the tool registration and the existing method. A wrapper receives the call, adds behavior and delegates the actual search to the original object. We will label its events without changing the parameters it passes along.</p>
+<p>Start from the few harmless values our demonstration needs. A request can contain text we did not anticipate. Compare the whole value with an approved example and give every other input a fixed label. This avoids trying to predict all possible private strings.</p>
+<source path="Server/TracedSearch.cs" end="17"/>
+<p>Assign a sequence number to each invocation. <code>Interlocked.Increment</code> returns a different number for concurrent calls on this instance. A numeric request ID from the controlled client is useful when comparing with the wire. Replace an arbitrary text ID with a marker. Two events marked <code>[text]</code> might have different original IDs. Use the process number and sequence to pair events inside this process.</p>
+<source path="Server/TracedSearch.cs"/>
+<p><code>PublicPath</code> and <code>PublicName</code> supply only the arguments to the logger. If we passed the masked strings to <code>SearchApi</code>, legitimate searches for new names would break. We also avoid supplying the original exception to the logging sink. A filesystem exception could contain a physical path. We rethrow it so the ordinary error handling still takes effect.</p>
+<source path="server.txt"/>
+<p>The new registration has the same name and structured result. The SDK supplies the request context. Check the original two public arguments by listing tools if a host seems to require a third one.</p>
+<build/>
+
+<h2 id="lab-direct">Follow the values across the connection</h2>
+<p>In the client, choose the public values explicitly. Use the logger for intent and receipt and reserve the client’s standard output for the returned declarations. Inspect <code>declaringType</code> and <code>signature</code> on each row. Neither the count nor a name like <code>ReadAsync</code> distinguishes the overloads by itself.</p>
+<source path="Client/TraceDemo.cs"/>
+<source path="client.txt"/>
+<build/>
+<run expect="Client received 2 declarations">trace</run>
+<p>In the Linux exercise, the client reported its intention, then the server’s entry line identified call 1 and numeric request 2. Compare the PID there with the server’s startup PID. The earlier diagnostics showed a search start and two matches. The new server event reported two declarations returned for call 1. The client received two declarations and printed <code>Atlas.Reader</code> with each signature. Check your observed IDs. A client that lists tools before calling can consume another ID. Two output pipes can also be displayed in a different order.</p>
+<p>Make three more runs in each workspace. The ordinary search branch will list tools first. Predict what the wrapper will log, what the handler will see and what the client will display.</p>
+<run expect="Matches: 0">NoSuchMember</run>
+<run expect="name [other]">Reader</run>
+<run expect="failed before return" exit="1">ReadAsync fixtures-other/Atlas.dll</run>
+<p>The first search completed with no matching declarations. In the second, the log concealed the input and the actual search still found one type, <code>Atlas.Reader</code>. In the third, the entry event showed <code>[other]</code> for the path. The search started but did not return a declaration count. That is consistent with refusing the stream before the read.</p>
+<p>Try a more awkward string in the label test. In the source the escape <code>\n</code> produces a newline in the input. If our guard checked only the beginning of a value, a second line could appear to be a separate event.</p>
+<source path="Tests/TraceTests.cs"/>
+<build/>
+<p>Expect six passing tests. This new test checks the label functions only. It cannot certify what a host records elsewhere. Never use confidential inputs here, even when every assertion passes.</p>
+
+<h2 id="lab-noise">Locate an extra line in a disposable copy</h2>
+<p>Now create a fault that a normal debugger inspection of <code>result</code> might miss. Start with the six passing tests. Stop all three clients and debuggers. Use File Explorer to copy each whole practice workspace to a separate sibling named <code>CmdNoise</code>, <code>PwshNoise</code> or <code>BashNoise</code>. Choose unused names. Keep the originals and avoid copying account configuration or private data. Do not register these copies with an assistant.</p>
+<p>Open the matching copy in each <a href="first-server.html#workspace">Terminal profile</a> using the same change-of-directory procedure. For the example parent folder, the three input lines below are alternatives for their respective tabs. Substitute your parent in each.</p>
+<listing id="lab-noise-cmd" caption="Command Prompt · enter the disposable copy">cd /d "C:\Users\Ada\AssemblyLab\CmdNoise"</listing>
+<listing id="lab-noise-pwsh" caption="PowerShell 7 · enter the disposable copy">Set-Location -LiteralPath 'C:\Users\Ada\AssemblyLab\PwshNoise'</listing>
+<listing id="lab-noise-bash" caption="Git Bash · enter the disposable copy">cd "/c/Users/Ada/AssemblyLab/BashNoise"</listing>
+<p>Verify the last directory name with <code>cd</code> in Command Prompt, <code>Get-Location</code> in PowerShell 7 and <code>pwd</code> in Git Bash. In each editor copy check the path of <code>Server/TracedSearch.cs</code> before changing anything. Insert this single line immediately above <code>var result = tools.SearchApi(path, nameContains);</code> in the disposable files only.</p>
+<listing id="lab-noise-line" lang="csharp" caption="Deliberate defect · disposable copies only"><![CDATA[            Console.WriteLine("Starting search_api");]]></listing>
+<p>Save each copy. In each Noise tab run the build and then the test command on separate lines, checking the exit status after each.</p>
+<listing id="lab-noise-test" caption="All three Noise folders · reproduce the failure, then repeat after the repair">dotnet build Inspector.slnx --disable-build-servers -m:1
+dotnet test --project Tests/Tests.csproj</listing>
+<p>The observed build succeeded. The test command exited 2 with five passes and one failure. <code>SearchReturnsTwoDeclarationsOverStdio</code> reported a JSON reader exception at byte zero. The first unexpected character was <code>S</code>. Why did the test see that character even though it drains diagnostics separately?</p>
+<details><summary>Identify the broken boundary</summary><p><code>Console.WriteLine</code> on the server used standard output. The first line in the reply pipe began with “Starting”. The test passed that line to the JSON parser. The diagnostic stream could still be perfectly readable and the handler could still compute a correct result.</p></details>
+<p>To see it in either editor, open the matching disposable solution, debug the failing test and break on <code>using var reply = JsonDocument.Parse(line);</code> in <code>Tests/WireTests.cs</code>. Inspect <code>line</code> in Locals and end the debugging session. If the file’s source path still points to an original workspace, rebuild the copy before debugging it.</p>
+<p>Undo just the inserted line in every copy. The existing Serilog event already records the search start. Save, rebuild and rerun the same commands in all three Noise tabs. Require six passes again. Close those solutions and return each profile to its corresponding original Lab folder using the <a href="first-server.html#workspace">workspace table</a>. Verify the folder before continuing. In each original workspace recheck the direct call.</p>
+<run expect="Client received 2 declarations">trace</run>
+</div>

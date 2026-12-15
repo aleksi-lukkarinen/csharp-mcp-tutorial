@@ -1,0 +1,10 @@
+var scans = new ScanTools(store);
+options.ToolCollection.Add(McpServerTool.Create(scans.ScanApi, new()
+{
+    Name = "scan_api", UseStructuredContent = true,
+    Description = "Count declarations in the two exercise copies. Use live for normal timing."
+}));
+options.ToolCollection.Add(McpServerTool.Create(scans.Resume, new()
+{
+    Name = "resume_scan", Description = "Release the one exercise scan held after file one."
+}));

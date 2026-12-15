@@ -1,0 +1,62 @@
+<div>
+<h2 id="lab-report">Return a record of coverage</h2>
+<p>Keep the original two copies of Atlas. A caller will ask for a maximum number of rows. Alongside the rows, return how many files we fully processed, how many we selected and where we stopped, if anywhere. This lets a caller distinguish “found two” from “found two and could not finish”.</p>
+<p>For one demonstration place a second implementation of <code>IAssemblyStore</code> in front of our store. Let the first open pass through. On the second deliberately throw an input/output exception. The original data remains untouched. Each call that asks for this controlled fault will create its own counter.</p>
+<source path="Server/AuditTools.cs" end="19"/>
+<p>Keep the keys inside the server for this two-file experiment. Let the caller select the fragment, row allowance and whether to simulate that failed open. Reject a zero allowance before scanning. There is no complete answer to report for that request.</p>
+<source path="Server/AuditTools.cs" end="33"/>
+<p>Our collection function will be useful in two settings. In the actual server the reading function closes over the requested fragment and calls <code>AssemblyMetadata.Search</code>. In a test we can give it a simpler reading function. Follow two counters as you type. A file counts as completed only after all of its matching rows have been accounted for.</p>
+<source path="Server/AuditTools.cs"/>
+<p>Look at the order of the limit check and <code>rows.Add</code>. Reaching the limit does not by itself establish truncation. We first need another matching row that cannot be added. If there are exactly two rows and we are allowed two, both can fit. If there is a third, record the path of that omitted row and stop. Even if the helper has returned a whole list for that path, we count the file as unfinished when a row was omitted.</p>
+<p>At a failed open or a recognized read error, keep rows from earlier files and return immediately. We give the caller a logical key and a status. Avoid including raw filesystem exceptions. The filter leaves cancellation to the cooperative mechanism from Chapter 11. The following registration exposes only <code>Audit</code>. Its <code>Collect</code> helper does not become an independently callable tool.</p>
+<source path="server.txt"/>
+<build/>
+
+<h2 id="lab-decision">Turn a report into a client decision</h2>
+<p>Give the new client command a small set of explicit trials. An experiment can succeed at demonstrating cancellation while the original investigation still lacks a final answer. We will give that distinction a separate process status here. Keep the existing <code>cancel</code> exercise available as well.</p>
+<source path="Client/AuditDemo.cs" end="36"/>
+<p>Most cases use <code>audit_assemblies</code>. The refused case deliberately asks <code>search_api</code> for the forbidden sibling again. For a protocol failure we will ask for a tool absent from the catalog. We already know the method <code>tools/call</code> exists. It is the tool name supplied to that method that is unknown.</p>
+<p>Read the branches from the caller’s perspective. When the SDK throws a protocol exception there may be no tool result at all. An unsuccessful tool result has <code>IsError</code> set. Only after ruling out those cases can the program inspect the report’s own status.</p>
+<source path="Client/AuditDemo.cs"/>
+<source path="client.txt"/>
+<build/>
+<p>In every workspace record the immediate status after each command, using <code>echo %ERRORLEVEL%</code> in Command Prompt, <code>$LASTEXITCODE</code> in PowerShell 7 or <code>echo "$?"</code> in Git Bash. Predict whether you will receive a report before reading the explanation.</p>
+<run expect="&quot;completed&quot;:2">audit full</run>
+<run expect="&quot;rows&quot;:[]">audit empty</run>
+<p>Expect two complete files in both reports and exit 0. There are four occurrences of <code>ReadAsync</code> across the two files. <code>NoSuchMember</code> has none. Escaped angle brackets such as <code>\u003C</code> in the displayed JSON are part of the encoding of the signatures.</p>
+<run expect="Tool error" exit="1">audit invalid</run>
+<run expect="Protocol error -32602" exit="2">audit protocol</run>
+<run expect="Tool error" exit="1">audit refused</run>
+<p>The invalid limit and the refused sibling are tool failures, both exit 1. Only the sibling case enters the <code>search_api</code> trace. The observed Core SDK response for <code>missing_tool</code> produced protocol error −32602 and exit 2. Compare the <a href="mcp.html">earlier unknown method</a> with this unknown tool. For diagnosis, preserve the code as well as which operation you tried.</p>
+<run expect="&quot;status&quot;:&quot;read-error&quot;" exit="4">audit read</run>
+<run expect="&quot;status&quot;:&quot;truncated&quot;" exit="4">audit cut</run>
+<p>Both reports describe incomplete evidence. Both client runs exit 4. In the first you should see one completed file, two rows and <code>fixtures/Atlas.dll</code> as the stopping point. In the second the single retained row comes from <code>copies/Atlas.dll</code>. The next row from that same file would exceed the allowance, so no file was fully accounted for. The count of zero in <code>completed</code> is compatible with a nonempty <code>rows</code> array.</p>
+<run expect="Original investigation cancelled" exit="5">audit cancel</run>
+<run expect="&quot;status&quot;:&quot;complete&quot;">audit full</run>
+<p>In the cancellation trial, B and the retry have their own results. The original A did not supply a complete report. The client signals that with exit 5. Finally the fresh, unrestricted demonstration run should again return all four rows with exit 0.</p>
+
+<h2 id="lab-fault">Prove that a third file stayed unopened</h2>
+<p>Our live trial had only two files. A faulty implementation that carried on after the second failed might pass it. Add a third key to the in-memory tree and give each stream a distinct byte. A tiny reader uses the byte value as the signature in a synthetic record. This time we want to know whether the collection loop stopped. The real metadata reader has already been exercised against Atlas.</p>
+<source path="Tests/AuditTests.cs"/>
+<build/>
+<p>Expect seven passing tests. In <a href="first-server.html#test">both test debuggers</a>, select <code>FailureStopsBeforeTheThirdFile</code>. Break at the <code>return new("read-error", ...)</code> line in <code>Collect</code>. Watch <code>path</code>, <code>completed</code> and <code>rows.Count</code>. Step out to inspect <code>broken.Attempts</code>. Why is the last assertion about the stopping path <code>c.dll</code> rather than <code>b.dll</code>?</p>
+<details><summary>Consider the last two calls in the test</summary><p>The first investigation stopped at <code>b.dll</code> after two attempts. The later calls removed the faulty wrapper. Three rows fit an allowance of three. An allowance of two still admits both of the first two files. Only on opening <code>c.dll</code> and discovering a third matching declaration do we learn that a row would be lost.</p></details>
+<p>Clear the breakpoints and finish the test. A changed <code>Attempts</code> count would imply a different sequence of opens even if the number of rows stayed the same.</p>
+
+<h2 id="lab-hosts">Which decision does Postman report?</h2>
+<p>Return to the <a href="finding-assemblies.html#lab-postman">two-root Postman exercise</a>. In Web choose the authorized Desktop Agent and connect as before. Use the same values for each case. The three fields of <code>audit_assemblies</code> are a string, an integer and a Boolean. For the first case enter <code>ReadAsync</code> in <code>nameContains</code>, 32 in <code>take</code> and false in <code>failSecond</code>. If the editor requests an arguments object, the corresponding value is shown below.</p>
+<listing id="lab-full" lang="json" caption="Postman Web · one complete audit">{"nameContains":"ReadAsync","take":32,"failSecond":false}</listing>
+<p>Use the remaining argument values in the CLI lines as a comparison sheet. For instance, for the failed read return to the original values and change only <code>failSecond</code> to true. For the cut restore it to false and enter 1 for <code>take</code>. Check the two stopping points in the returned report. Record a local validation error separately if Web prevents a zero limit. If the interface only offers advertised tools, you cannot select <code>missing_tool</code> there. Mark that case unavailable in that interface.</p>
+<p>For an interruption, only where Web can cancel an active request, choose <code>scan_api</code>, enter <code>ReadAsync</code> and <code>hold</code>, invoke and use the offered cancellation control once it is in flight. If a progress display exists, wait until the first file completes. Record what you can actually see. If the same process remains connected, call <code>scan_outcome</code> with no arguments and compare the receipt with the C# one. If the connection closed, a replacement child would not have the receipt. Finish with the original complete audit and disconnect.</p>
+<p>In all three Terminal tabs use the <a href="first-client.html#postman-cli">CLI procedure</a> and run each of these separately. Use the explicit <code>postman.cmd</code> spelling for the npm distribution on Windows. The penultimate line sets a client deadline of 3,000 milliseconds. This host comparison can test a timeout while the scan is held. A timeout alone cannot establish that the server observed cancellation.</p>
+<listing id="lab-postman-cases" caption="All three tabs · inspect the body and exit after each Postman CLI run">postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call audit_assemblies --arg nameContains=NoSuchMember --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=0 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call missing_tool --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call search_api --arg path=fixtures-other/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=true --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=1 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call scan_api --arg nameContains=ReadAsync --arg mode=hold --timeout-request 3000 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>Postman CLI 1.97.2 on Linux returned 0, 0, 1, 1, 1, 0, 0, 1 and 0. For the unknown tool it reported <code>tool_not_found</code> under <code>protocol</code>. The held scan produced a timeout. The failed read and truncated report each exited <em>zero</em> because Postman received a successful tool result. The C# investigation code looked inside the body and chose 4 for each. Read <code>status</code> and the counts before treating a successful exchange as a complete answer. The Windows and Web comparisons require separate observations.</p>
+</div>

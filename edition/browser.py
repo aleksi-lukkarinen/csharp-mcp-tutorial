@@ -23,7 +23,7 @@ def check_downloads(browser, site):
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/chapters.html")
             links = page.locator("a[download]").all()
-            require(len(links) == (8 if (site/"atlas-stdio-v1.zip").exists() else 4),
+            require(len(links) == 4 + len(list(site.glob("*.zip"))) - int((site/"atlas-history.zip").is_file() and not (site/"atlas-stdio-v1.zip").exists()),
                     "Missing chapter downloads")
             for link in links:
                 name = link.get_attribute("href")

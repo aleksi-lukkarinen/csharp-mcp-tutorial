@@ -1,0 +1,6 @@
+var audit = new AuditTools(store);
+options.ToolCollection.Add(McpServerTool.Create(audit.Audit, new()
+{
+    Name = "audit_assemblies", UseStructuredContent = true,
+    Description = "Check both sample assemblies. Use failSecond only in the read-error exercise."
+}));

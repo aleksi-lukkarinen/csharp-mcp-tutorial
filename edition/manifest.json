@@ -97,7 +97,7 @@
       "goal": "Reuse one path policy and read the selected assembly’s identity.",
       "tools": "Both Postman interfaces, IDE test runners and an in-memory tree",
       "action": "Choose between two similarly named candidates and reject a sibling path.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "progress",
@@ -108,7 +108,7 @@
       "goal": "Distinguish progress from final results.",
       "tools": "MCP Inspector, C# client, controlled clock and MSTest",
       "action": "Compare a long scan with a short one and a call without progress.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "cancellation",
@@ -119,7 +119,7 @@
       "goal": "Verify cooperative cancellation separately from client timeout.",
       "tools": "Raw messages, C# client and both IDEs",
       "action": "Stop A, observe its cleanup and complete B in the same child.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "tracing",
@@ -130,7 +130,7 @@
       "goal": "Separate host decisions, process diagnostics and protocol evidence.",
       "tools": "VS Code Agents window and Editor, Visual Studio Copilot Chat, Serilog and Inspector",
       "action": "Compare detailed agent and server logs with a debugger observation.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "failures",
@@ -141,7 +141,7 @@
       "goal": "Distinguish absence, incompleteness, refusal and transport failure.",
       "tools": "Postman Web and CLI, Claude Code and fault-injection tests",
       "action": "Classify a changed case and demonstrate recovery.",
-      "status": "planned"
+      "status": "ready"
     },
     {
       "id": "resources",

@@ -52,7 +52,7 @@ def check(out, pages):
     text = read(out/"index.html")
     require(text == combine(out, pages), "Stale single-file edition")
     doc = html.fromstring(text)
-    require(not doc.xpath("//@src|//link|//base") and doc.xpath("//style"), "Standalone dependency")
+    require(not doc.xpath("//@src[not(starts-with(.,'data:image/png;base64,'))]|//link|//base") and doc.xpath("//style"), "Standalone dependency")
     ids = doc.xpath("//@id")
     require(len(ids)==len(set(ids)), "Duplicate single-file ID")
     known = set(ids)

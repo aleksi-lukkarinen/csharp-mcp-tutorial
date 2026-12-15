@@ -1,0 +1,45 @@
+<div>
+<h2 id="lab-clock">Ask the clock only when there is news</h2>
+<p>Keep the pair of keys from the preceding chapter. The operation will count matching declarations in those two files, including repeated occurrences. We need a clock we can control. In a real run it measures elapsed time. In a test we can give it a series of numbers and ask the same decision at exactly the boundary.</p>
+<source path="Server/ScanTools.cs" end="20"/>
+<p><code>Func&lt;TimeSpan&gt;</code> is a function that takes no arguments and returns a duration. Each call to <code>Due</code> reads it once. The initial <code>previous</code> is zero. At 1,999 milliseconds we return false and leave it alone. At 2,000 we record that reading, so the next eligible instant is 4,000. Each request gets its own window.</p>
+<p>We also need a way to suspend one practice search without guessing when it started. A <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskcompletionsource">TaskCompletionSource</a> gives one piece of code a task to await and another piece the means to complete that task. Think of one person waiting for a colleague to signal that the observation is finished. We allow only one held search at a time in this single-user practice process.</p>
+<source path="Server/ScanTools.cs" end="31"/>
+<p><code>Volatile.Read</code> obtains the shared reference. <code>TrySetResult</code> can release the waiter once. A second attempt or an absent waiter gives a tool error. The waiting request and the request to resume it travel over the same connection. Merely launching another client would start another process with its own empty field.</p>
+<source path="Server/ScanTools.cs" end="57"/>
+<p>The SDK supplies the server, request context and cancellation token. The public arguments are <code>nameContains</code> and <code>mode</code>. Use <code>live</code> for elapsed time from a stopwatch. In the controlled cases, assume the first file took almost no time (<code>brief</code>) or a full reporting interval (<code>long</code>). Leave that simulated clock unchanged during the second read. <code>hold</code> uses the long reading and adds an actual wait between files. None of the simulated readings measures disk performance.</p>
+<p><code>Interlocked.CompareExchange</code> claims the empty slot in one indivisible operation. If another held call already owns it we stop here. <code>RunContinuationsAsynchronously</code> lets the resumed work run separately from the code giving the signal. Normal unpaused searches do not compete for the slot.</p>
+<source path="Server/ScanTools.cs" end="77"/>
+<p>Notice where the stream closes. By the time the client sees an update, the current file has been read and closed. The counters have advanced even if the request has no token. The <code>is { } token</code> pattern takes a present token out of the request. Only then do we check the interval and send <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/McpSession.cs">the SDK notification</a>. The value used for the progress bar is files completed. The message carries the last logical path and both labelled counts.</p>
+<source path="Server/ScanTools.cs"/>
+<p>The two-minute upper bound protects a forgotten exercise. We pass <code>stop</code> to the wait and check it again before each file. We will use that path deliberately in the next chapter. Whatever ends the operation, <code>finally</code> clears the slot if it still contains this operation’s gate.</p>
+<p>Register both methods on the <em>same instance</em>. Otherwise <code>Resume</code> could never find the waiting task.</p>
+<source path="server.txt"/>
+<build/>
+
+<h2 id="lab-listen">Let the client decide whether to listen</h2>
+<p>Make a receiver with two responsibilities. Print every update as a diagnostic and signal the arrival of the first one to our demonstration. Satisfying <code>IProgress</code> requires a method named <code>Report</code>. It receives the value routed by the SDK.</p>
+<source path="Client/ProgressDemo.cs" end="15"/>
+<p>The client gives a request a token and a callback together. For <code>silent</code>, send the same long-mode arguments and leave out both. This lets us isolate opt-in. The token can be reused in these separate processes. Within a process avoid reusing one while its request is outstanding.</p>
+<source path="Client/ProgressDemo.cs" end="32"/>
+<p>Observe the missing <code>await</code> on this particular call. If we immediately waited for the held scan to finish, who would send the instruction to resume it? Convert the SDK’s <code>ValueTask</code> to a <code>Task</code> so we can wait for either the update or early completion, then retrieve the result. Early completion could mean that the first read failed. In that case do not wait for an update that cannot come.</p>
+<source path="Client/ProgressDemo.cs"/>
+<p>Route the command before the ordinary declaration search.</p>
+<source path="client.txt"/>
+<build/>
+
+<h2 id="lab-cases">Compare four calls and reconcile the numbers</h2>
+<p>In each of the three Terminal workspaces run the following separately. Before starting the second run, write down the lines that should be common to all four.</p>
+<run expect="Update 1/2">progress long</run>
+<run expect="&quot;matches&quot;:4">progress brief</run>
+<run expect="&quot;matches&quot;:4">progress silent</run>
+<run expect="Update 1/2">progress hold</run>
+<p>On the first and fourth runs look on standard error for <code>Update 1/2 | copies/Atlas.dll | files 1 | matches 2</code>. On every run expect <code>{"files":2,"matches":4}</code> on standard output and exit 0. The long and held cases can give the same displayed lines. In the held case a signal can arrive before the code reaches its wait. The output alone cannot establish that the scan suspended.</p>
+<p>Use the <a href="first-client.html#debug">two-process debugging procedure</a> with <code>progress hold</code> as two client arguments. In Visual Studio set <code>commandLineArgs</code> to <code>"progress hold"</code>. In VS Code use <code>"args": ["progress","hold"]</code>. Replace the first client breakpoint with one on <code>var scan = client.CallToolAsync</code>. Attach to the logged server PID before letting the call go through. In <code>ScanTools.cs</code> stop on <code>await server.NotifyProgressAsync</code> and on <code>var gate = Volatile.Read(ref pending);</code>. At the first stop inspect <code>token</code>, <code>files</code> and <code>matches</code>. At the second, inspect <code>pending.Task.IsCompleted</code> before stepping over the release. Look for false, then true on the local <code>gate.Task</code>. This shows an unsignalled gate becoming signalled. We installed it before starting the scan. To observe when the wait is reached, also stop on <code>await gate.Task.WaitAsync</code> and check <code>gate.Task.IsCompleted</code> there. If the task is already complete the scan can continue immediately. Breakpoint order can vary between runs. Resume before the deadline. Close the practice sessions and restore your launch settings.</p>
+<p>For the Inspector comparison below choose <code>ReadAsync</code> and <code>long</code>, then change just the mode to <code>brief</code>. Use the <a href="finding-assemblies.html#lab-inspector-two">two-root Inspector launch</a> in every tab in turn and disconnect after each run. Use the C# client for the held case because it can send a second request while the first is outstanding.</p>
+<h2 id="lab-boundary">Test the interval without a timer</h2>
+<p>Advance only the variable captured by the clock function. A defect that forgets to update <code>previous</code> will become visible on the second check at the same instant.</p>
+<source path="Tests/WindowTests.cs"/>
+<build/>
+<p>Expect four passing tests. Run <code>EachReportNeedsAnotherTwoSeconds</code> under each test debugger. Step into <code>Due</code> at 1,999 milliseconds and watch <code>previous</code> across the next two calls. This test checks a timing decision. A captured notification and a displayed value test two further parts of the route.</p>
+</div>

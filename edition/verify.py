@@ -7,6 +7,7 @@ import zipfile
 from lxml import html
 
 from .offline import check as check_single
+from . import course
 from .assets import ED, FILES, data, digest, read, require, consolidate
 from .checkpoint import ARCHIVE, STAGES, bundle
 from .build import ACTIVE, LABELS, anchor_names, page, select, shared
@@ -28,6 +29,12 @@ def verify(out, archive=None):
             expected.add(path.name)
             require(path.is_file() and not path.is_symlink() and path.read_bytes() == bundle(out, number),
                     "Checkpoint drift in " + name)
+        for n,key in course.GROUPS.items():
+            if n<=len(ACTIVE):
+                expected.add(key+".zip")
+                require((out/(key+".zip")).read_bytes()==course.package(out,n),"Comparison drift "+key)
+    if len(ACTIVE)>=18:
+        expected.add("atlas-history.zip")
     actual = {f.name for f in out.iterdir()}
     require(actual == expected|{"inventory.json"}, "Missing or unexpected file in site")
     require(set(inventory["files"])==expected, "Incomplete inventory")
@@ -50,6 +57,8 @@ def verify(out, archive=None):
         require(len(doc.xpath("//h1"))==1 and doc.xpath("//p[@class='issued']/text()")==[LABELS[mode]], f)
         require(all(name in ids[f] for name in ("reader-text-size","reader-pinch-text")),f)
         for url in doc.xpath("//@href|//@src"):
+            if url.startswith("data:image/png;base64,"):
+                continue
             u = urlsplit(url)
             if u.scheme=="https" and u.hostname:
                 continue
@@ -57,7 +66,7 @@ def verify(out, archive=None):
             dest = u.path or f
             require(dest in actual and (not u.fragment or u.fragment in ids.get(dest,set())),
                     "Broken local link "+f+" "+url)
-        require(not doc.xpath("//listing | //course-map"), "Unexpanded template "+f)
+        require(not doc.xpath("//listing | //course-map | //practice | //source | //run | //build | //history"), "Unexpanded template "+f)
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
         if f not in {key+".html" for key in ACTIVE[4:]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")

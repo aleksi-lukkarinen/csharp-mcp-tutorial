@@ -1,0 +1,4 @@
+    if (args is ["audit", var trial])
+    {
+        return await AuditDemo.Run(client, trial, limit.Token);
+    }

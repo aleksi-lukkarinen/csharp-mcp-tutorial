@@ -138,7 +138,9 @@ def run(candidate, schema, evidence):
     spec = data(schema)
     records = {name: check_stage(site, docs, number, name, spec)
                for number, (name, _) in STAGES.items()}
-    print("PASS · four comparison projects and their protocol cases")
+    print("PASS · first four comparison projects and their protocol cases")
+    from .advanced import archives
+    archives(site)
     if evidence:
         evidence.mkdir()
         for name, value in (("protocol", exchange), ("dependencies", dependencies), ("exchanges", records)):

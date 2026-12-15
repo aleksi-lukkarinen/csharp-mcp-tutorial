@@ -21,7 +21,7 @@ class Contracts(unittest.TestCase):
 
     def test_order(self):
         self.assertEqual([u["id"] for u in select(self.m,"proof")[:5]],OPENING)
-        self.assertEqual([u["id"] for u in select(self.m,"review")[:8]], ACTIVE)
+        self.assertEqual([u["id"] for u in select(self.m,"review")[:len(ACTIVE)]], ACTIVE)
 
     def test_group_scope(self):
         self.m["chapters"][7]["status"] = "planned"

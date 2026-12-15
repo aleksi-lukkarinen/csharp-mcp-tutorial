@@ -1,0 +1,13 @@
+var observer = new ScanObserver(scans);
+var originalScan = options.ToolCollection.Single(t => t.ProtocolTool.Name == "scan_api");
+options.ToolCollection.Remove(originalScan);
+options.ToolCollection.Add(McpServerTool.Create(observer.Observe, new()
+{
+    Name = "scan_api", UseStructuredContent = true,
+    Description = originalScan.ProtocolTool.Description
+}));
+options.ToolCollection.Add(McpServerTool.Create(observer.Outcome, new()
+{
+    Name = "scan_outcome", UseStructuredContent = true,
+    Description = "Check how the most recent held scan left its handler."
+}));

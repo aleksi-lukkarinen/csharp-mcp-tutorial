@@ -1,4 +1,4 @@
-"""Reproduce the rendered Chapters 5–8 in an empty directory. Run only trusted source."""
+"""Reproduce the rendered practical chapters in an empty directory. Run only trusted source."""
 import argparse
 import json
 import os
@@ -12,7 +12,8 @@ from .assets import data, digest, read, require, write
 from .checkpoint import ARCHIVE, compare
 from .peer import check, EXPECTED
 from .conversation import argv, listing, manual, postman_check, raw, run_client
-from .build import PRACTICE
+from .build import PRACTICE, ACTIVE
+from .advanced import complete
 from .verify import verify
 
 
@@ -259,11 +260,12 @@ def run(candidate, shells=(), postman=False, evidence=None):
                 served = replay(site, docs["first-server.html"], route, base, shell)
                 require(served, "Need a working server")
                 info = continue_lesson(site, docs, base, shell, postman)
+                info["chapters"] = complete(site,docs,base,shell)
                 if evidence:
                     info.update(shell=label, helper=route, inventory_sha256=digest(site/"inventory.json"))
                     file = label.replace(" ", "-").lower() + "-" + route + ".json"
                     write(evidence/file, json.dumps(info, indent=2) + "\n")
-            print(f"PASS · {label} · {route} · Chapters 5–8 · real server restored")
+            print(f"PASS · {label} · {route} · through stage {len(ACTIVE)} · real server restored")
     return served
 
 

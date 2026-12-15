@@ -1,0 +1,8 @@
+var tracing = new TracedSearch(tools, log);
+var originalSearch = options.ToolCollection.Single(t => t.ProtocolTool.Name == "search_api");
+options.ToolCollection.Remove(originalSearch);
+options.ToolCollection.Add(McpServerTool.Create(tracing.Run, new()
+{
+    Name = "search_api", UseStructuredContent = true,
+    Description = originalSearch.ProtocolTool.Description
+}));

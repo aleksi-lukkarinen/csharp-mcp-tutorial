@@ -1,0 +1,4 @@
+    if (args is ["cancel"])
+    {
+        return await CancelDemo.Run(client);
+    }

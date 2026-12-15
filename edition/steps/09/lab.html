@@ -1,0 +1,77 @@
+<div>
+<h2 id="lab-roots">Arrange two candidates and a convincing wrong answer</h2>
+<p>Keep the three workspaces you built in Chapter 8. Close active debuggers and practice connections. Use only a local folder you control, containing the trusted exercise data. Do not use shared writable directories, shortcuts, junctions or a real package cache. If endpoint management prevents an operation, use the <a href="managed-install.html#decision">approved support route</a>.</p>
+<copies/>
+<p>Before starting the server, predict how many files <code>find_assemblies</code> should name. There are now several copies on disk. We will supply only <code>--root fixtures --root copies</code>. Those four words are two pairs of arguments to the server. They say which two directories the operator wants it to examine. Neither <code>fixtures-other</code> nor the earlier <code>outside</code> appears there.</p>
+
+<h2 id="lab-admit">Derive the keys before accepting a request</h2>
+<p>A handler needs two services. It can ask which keys exist, then request a stream for one key. An interface lets our test supply both services without mounting a drive. The real implementation will build a small index at startup and open the selected file on each call. Begin with the interface and the limits.</p>
+<source path="Server/AssemblyStore.cs" end="13"/>
+<p>A sorted dictionary pairs each key with a physical filename and enumerates its keys in order. <code>Ordinal</code> compares character values independently of the current regional settings. Thus a change in the directory enumeration order will leave the result unchanged. Pick unique root labels even on a case-sensitive disk. Our labels are the last parts of the directory names.</p>
+<source path="Server/AssemblyStore.cs" end="28"/>
+<p>The next block is a local function inside the constructor. At the first call, for example, <code>prefix</code> is <code>fixtures</code>. At a nested directory we extend the prefix and visit its entries in turn. We count <em>all</em> entries against a traversal limit, including files we skip. Check the extension and size before adding a candidate. If the index would exceed a limit, we fail the launch. Quietly dropping a file here could turn a later search into misleading evidence of absence.</p>
+<source path="Server/AssemblyStore.cs" end="50"/>
+<p>Before descending we check the file attributes. A <a href="https://learn.microsoft.com/en-us/dotnet/api/system.io.fileattributes">reparse point</a> can redirect a Windows operation. For this exercise we reject such entries, even if a particular one would be harmless. We also inspect the chain of parent directories. The snapshot returned by <code>List</code> contains the logical keys alone.</p>
+<source path="Server/AssemblyStore.cs" end="65"/>
+<p>Trace the next method with <code>fixtures-other/Atlas.dll</code>. The dictionary lookup fails before any file open. With the key <code>copies/Atlas.dll</code>, we get the physical name from the operator’s index. Recheck the entries, open once and enforce the limit on the opened stream. If the size check fails we must close that stream ourselves. On success the caller takes responsibility for closing it.</p>
+<source path="Server/AssemblyStore.cs"/>
+<p><strong>Limits of this design.</strong> These checks assume a stable local tree of trusted files. A file can be replaced between checking and opening, even with no change in its name. Checking attributes cannot establish the final target of an open handle, rule out hard links or establish the behavior of a mapped filesystem. Real Windows junctions, link substitution, drive mappings and final-handle validation require separate native tests. Keep this teaching program out of untrusted trees. Its file rules operate within the permissions of its user account. See also Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/api/system.reflection.portableexecutable.pereader">trusted input guidance</a>.</p>
+
+<h2 id="lab-identity">Read the selected file</h2>
+<p>The three result types answer different questions. A candidate list contains paths. A selection pairs one of those paths with metadata. A search contains declarations. Keep the earlier <code>SampleAccess.cs</code> and its test for comparison. Switch all the live handlers to the new store together.</p>
+<source path="Server/SearchTools.cs" end="25"/>
+<p><code>Path.GetFileName</code> confines the fragment match to the final name. If the folder is called <code>copies</code>, searching filenames for “copies” need not find anything. The name comparison ignores case while opening a key requires its exact spelling.</p>
+<p>The supplied reader has another operation. Pass the admitted stream, positioned at its beginning, to <code>AssemblyMetadata.ReadIdentity</code>. It reads the assembly name, the assembly version and the target framework attribute when present. It leaves the stream open. This method owns it via <code>using</code>. The record we return includes the path we selected so we can later ask which file the identity described.</p>
+<source path="Server/SearchTools.cs" end="32"/>
+<p>Keep the order of the declaration search intact. The same store opens this sample too. Put a ceiling on the number of declarations returned. The helper has already materialized the collection by then, so the count check limits the response and cannot limit the work inside the helper.</p>
+<source path="Server/SearchTools.cs"/>
+<p>At startup <code>Chunk(2)</code> presents each option and value together. An incomplete pair or missing root is a configuration error. The process reports it on standard error and exits with status 2. A failed initialization cannot advertise a partially populated catalog.</p>
+<source path="Server/Program.cs" end="34"/>
+<p>Create all three tools against this one store. Their public names are independent of their C# method names. Each record will appear as structured content.</p>
+<source path="Server/Program.cs"/>
+<build/>
+<p>The earlier wire test still starts the server with a single root. Passing it checks backward compatibility for that call. It says nothing about the order of two roots. We need another caller to see that.</p>
+
+<h2 id="lab-choose">Send a different question from the same client</h2>
+<p>First extend the launch arguments. The ordinary client starts the server with both directories in every new process. The manual mode still uses its teaching transport. Keep the timer and connection code already familiar from Chapter 8.</p>
+<source path="Client/Program.cs" end="36"/>
+<p>Give the new operations distinct first words. In C# the list pattern inside the <code>if</code> matches exactly two arguments, capturing the second as <code>value</code>. Each branch chooses one tool and one property name. Read the structured result directly so the identity and the path are visible together.</p>
+<source path="Client/Program.cs" end="55"/>
+<p>Finish with the familiar search branch and exception handlers. An ordinary fragment such as <code>ReadAsync</code> still reaches them. For a refused search, report just the tool name. Echoing a caller’s unknown path could put private information in a log. The file is ready to build after this last part.</p>
+<source path="Client/Program.cs"/>
+<build/>
+<run expect="copies/Atlas.dll">find Atlas</run>
+<p>Expect <code>{"paths":["copies/Atlas.dll","fixtures/Atlas.dll"]}</code>. Notice the order despite listing <code>fixtures</code> first on the launch line. Now compare the two files.</p>
+<run expect="1.0.0.0">inspect copies/Atlas.dll</run>
+<run expect="1.0.0.0">inspect fixtures/Atlas.dll</run>
+<p>Both identities say <code>Atlas</code>, <code>1.0.0.0</code> and <code>.NETCoreApp,Version=v10.0</code>. The paths differ. Compare the hashes if you need evidence about bytes. Next change only the requested directory in a declaration search.</p>
+<run expect="Matches: 2">ReadAsync copies/Atlas.dll</run>
+<run expect="Tool failed" exit="1">ReadAsync fixtures-other/Atlas.dll</run>
+<run expect="Matches: 2">ReadAsync fixtures/Atlas.dll</run>
+<run expect="&quot;paths&quot;:[]">find Missing</run>
+<p>The refused path points at an existing file with the same digest. The <em>lookup</em> failed. The last call completed normally and found zero filenames. If both inspections fail to connect, check the two root names and the server’s startup diagnostic first. A missing root prevents even a query for the other folder.</p>
+
+<h2 id="lab-postman">Compare both Postman routes</h2>
+<p>In <a href="first-client.html#postman-web">Postman Web with Desktop Agent</a> start from the approved single-field command. Add <code>--root</code> and the absolute path of the <code>copies</code> directory as the last two arguments. For example, with the example workspace and a field accepting a command, use the following value after substituting your own prefix.</p>
+<listing id="lab-web" caption="Postman Web · one field, two roots">dotnet C:/Users/Ada/AssemblyLab/CmdLab/Server/bin/Debug/net10.0/Server.dll --root C:/Users/Ada/AssemblyLab/CmdLab/fixtures --root C:/Users/Ada/AssemblyLab/CmdLab/copies</listing>
+<p>If the field expects the <a href="first-client.html#web-config">process object</a>, append <code>"--root"</code> and <code>"C:/Users/Ada/AssemblyLab/CmdLab/copies"</code> as separate comma-separated strings inside its <code>args</code> array. Check the example shown by that host before choosing a format. Connect and locate Tools. Compare the three advertised names with the first line’s operation, <code>tools list</code>. For the remaining lines, select the tool after <code>call</code> on each line below. Enter each <code>--arg</code> pair in its corresponding field, using only the value after the equals sign. Run each operation and compare the structured result or tool error with the preceding seven C# runs. Disconnect when finished.</p>
+<p>Now repeat all eight lines from each Windows Terminal workspace with the <a href="first-client.html#postman-cli">CLI</a>. Use <code>postman.cmd</code> for the Windows npm distribution. Run one line at a time and check the status before starting the next one.</p>
+<listing id="lab-postman-calls" caption="All three tabs · one process per Postman CLI operation">postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call find_assemblies --arg nameContains=Atlas --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call inspect_assembly --arg path=copies/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call inspect_assembly --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call search_api --arg path=copies/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call search_api --arg path=fixtures-other/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies
+postman mcp tools call find_assemblies --arg nameContains=Missing --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>Postman CLI 1.97.2 on Linux returned statuses 0, 0, 0, 0, 0, 1, 0 and 0. The sixth reply included <code>isError</code> and “Choose a listed assembly.” The last contained an empty <code>paths</code> array. Windows and the Web field still need separate checks.</p>
+
+<h2 id="lab-fake">Make the two streams distinguishable</h2>
+<p>The copies of Atlas are identical. How could a test tell if our program opened the wrong one? Give the two keys different bytes in an in-memory implementation. This test needs a stream, so a single byte will do. Never feed these artificial bytes to the metadata reader.</p>
+<source path="Tests/StoreTests.cs"/>
+<build/>
+<p>Expect three passing tests. Use the <a href="first-server.html#test">test runner exercise</a> in both editors. In Visual Studio open the CmdLab solution and select <strong>Test → Test Explorer</strong>. In VS Code Editor open PwshLab and select <strong>Testing</strong>. In each, locate <code>ListedNamesAreSortedAndTheKeyIsExact</code>, set F9 at <code>using var first</code> and choose the test’s debug action. Inspect <code>store.List()[0]</code>. Step over both opens. In Locals verify that both stream positions start at zero. Step over the first assertion and compare their positions again. Inspecting with <code>ReadByte()</code> yourself would consume the byte. Continue and verify the passing result.</p>
+<p>That test covers the in-memory implementation. To test the live choice, start Inspector once from each workspace in turn. Use the <a href="first-server.html#inspector">connection procedure from Chapter 5</a> with this revised launch. Confirm that both roots are present and record the actual child PID.</p>
+<listing id="lab-inspector-two" caption="Each Terminal tab in turn · Inspector with both trusted roots">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
+<p>Attach the appropriate debugger <a href="first-server.html#attach">as in Chapter 5</a>. Break on <code>var identity = AssemblyMetadata.ReadIdentity(assembly);</code> and invoke <code>inspect_assembly</code> with <code>copies/Atlas.dll</code>. Check the exact path and position zero. Step over once and inspect the three identity fields. Repeat with <code>fixtures-other/Atlas.dll</code>. Expect a tool error before that breakpoint. Detach, clear the breakpoints, disconnect Inspector and stop its launcher before moving to the next workspace.</p>
+</div>

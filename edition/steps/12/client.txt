@@ -1,0 +1,4 @@
+    if (args is ["trace"])
+    {
+        return await TraceDemo.Run(client, log, limit.Token);
+    }

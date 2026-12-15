@@ -1,0 +1,49 @@
+<div>
+<h2 id="lab-observer">Record how the held call left the handler</h2>
+<p>Keep the server and client from Chapter 10. Our stored observation will tell us what happened to the last <code>hold</code> call in this practice child. A fresh child has no such observation. The approach assumes one trusted learner exercises a child at a time. Never use a shared “last request” record to identify another user’s operation.</p>
+<p>The callback in the previous exercise let the client see an update. Now we need an observer around the <em>server</em> operation. It will see the token the SDK supplies to that particular invocation. Let ordinary requests run as before. For a held call, reserve a place to record how it ended.</p>
+<source path="Server/ScanObserver.cs" end="26"/>
+<p>The <code>lock</code> makes checking and reserving the slot a single decision relative to other callers using that lock. We release the lock before waiting for a scan. Otherwise a second call trying to read the observation might never get a turn. A <code>TaskCompletionSource&lt;ScanReceipt&gt;</code> represents a future value. This time the signal carries evidence.</p>
+<source path="Server/ScanObserver.cs" end="43"/>
+<p>Trace the route when A is waiting inside <code>ScanApi</code>. The SDK signals <code>stop</code>. The wait throws, the earlier <code>finally</code> releases the slot in <code>ScanTools</code> and control reaches this catch. Its condition checks that this token was signalled. We record the event and rethrow so cancellation still propagates. The outer <code>finally</code> makes the observation available after the scan has unwound. The receipt includes a display string for the request ID and a separate indication of its numeric type. On the wire the original ID keeps its original type.</p>
+<source path="Server/ScanObserver.cs"/>
+<p>This method gives <code>scan_outcome</code> its answer. It can start waiting even if the cancellation has only just been sent. An early request before any held call is a tool error. A false <code>cancelled</code> value only tells us that the catch did not establish cancellation. It does not prove a successful search.</p>
+<p>Keep the previous instance so that <code>resume_scan</code> still reaches the right waiter. Before starting the server, replace the registration for <code>scan_api</code> with the observing method and add a separate operation to obtain the receipt.</p>
+<source path="server.txt"/>
+<build/>
+
+<h2 id="lab-request">Give A a separate cancellation source</h2>
+<p>Keep the client’s overall time limit as a safety net. Create a <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.createlinkedtokensource">linked source</a> for A. When the main deadline expires it signals A as well. Cancelling just A leaves the parent source and B alone.</p>
+<source path="Client/CancelDemo.cs" end="21"/>
+<p>The first signal establishes that the first read completed. If the operation ended early, we have no useful pause to test. Next start B with the independent deadline and change the name to <code>NoSuchMember</code>. This gives B a recognizably different result. Only now signal A. Notice which source owns the token for B.</p>
+<source path="Client/CancelDemo.cs" end="35"/>
+<p>The catch on this side establishes that the client stopped waiting for A. It cannot certify what the server did. Ask for the receipt over the same connection. Keep B’s task and read its result as well. Finally retry the original query without a hold.</p>
+<source path="Client/CancelDemo.cs"/>
+<source path="client.txt"/>
+<build/>
+<run expect="&quot;cancelled&quot;:true">cancel</run>
+<p>Look for the first update, then <code>A: client stopped waiting</code>. In A’s JSON compare the process number with the server startup line. Look for <code>"cancelled":true</code>. In the observed fresh launch, the receipt had request <code>"2"</code> and <code>"numeric":true</code>. Discovery had already used the first number. Use the actual ID if the client issued other operations. B should report two files and zero matches. The retry should report two files and four matches. Exit 0 means the demonstration succeeded, even though A was cancelled.</p>
+<p>Can you tell from the order of the printed lines whether B finished before the server signalled the receipt? Try to answer before looking at the test.</p>
+<details><summary>Inspect the two awaits</summary><p>The client starts B first, obtains the receipt, then awaits the task it kept for B. That task could already have finished. The print order is a choice made by the client. A test can force a particular ordering by first requiring a reply from B while A is still held.</p></details>
+
+<h2 id="lab-wire">Make another search finish during the pause</h2>
+<p>Return to the <a href="handwritten-requests.html#wire-test">Chapter 6 process test</a>. The new one will use both roots and redirect all three streams. Let the test process create its own numbered requests so the intended target of each cancellation is visible. Keep the existing test intact.</p>
+<source path="Tests/StopTests.cs" end="24"/>
+<p>Build the messages from C# values. The <code>@</code> lets us use the reserved word <code>params</code> as a property name. Serialization emits <code>params</code>. The optional progress token belongs in the metadata for the request that needs it.</p>
+<source path="Tests/StopTests.cs" end="47"/>
+<p>Send A with numeric ID 41. Read an update for <code>scan-a</code>. Send B with ID 42 and require its answer <em>before</em> cancelling A. A server that blocked its entire request loop on the held operation would fail here.</p>
+<source path="Tests/StopTests.cs" end="62"/>
+<p>Now send <code>notifications/cancelled</code> for 41. Read the receipt via request 43. The test expects the observed SDK behavior of no reply to A during this controlled wait. It then deliberately delivers a late notification for 42. A well-behaved client normally has no reason to cancel after reading the reply. This exercise reproduces a message arriving after the work finished. Confirm that 44 still succeeds and close input.</p>
+<source path="Tests/StopTests.cs"/>
+<build/>
+<p>Expect five passing tests. If the receipt is missing, verify both root arguments, the <code>scan-a</code> spelling, numeric ID and single server process. If the test expires only while stepping, run again without breakpoints. Use the interactive client below for a longer observation window.</p>
+<h2 id="lab-break">Observe the stop at both ends</h2>
+<p>Repeat the <a href="first-client.html#debug">two-process exercise</a> in Visual Studio and in VS Code. Supply just <code>cancel</code> as the client argument. Stop first in <code>CancelDemo.Run</code> at <code>var a = client.CallToolAsync</code>. Attach to the observed child. Now set these additional breakpoints with F9 before continuing.</p>
+<ol>
+<li>On <code>stopA.Cancel()</code> in the client, look for a completed first-update task and a pending A. B may have finished. Inspect <code>stopA.IsCancellationRequested</code> before continuing.</li>
+<li>In the server’s <code>ScanTools.cs</code> stop on the cleanup line in <code>finally</code>. A different request can get there first. Check <code>mode</code> in Locals and continue until it is <code>hold</code>. Look for <code>files</code> equal to one, <code>matches</code> equal to two and <code>stop.IsCancellationRequested</code> true. No stream from that first file should still be in the using block.</li>
+<li>Stop at <code>cancelled = true</code> in the observer. Check <code>request.JsonRpcRequest.Id</code> against the receipt after continuing. Clear all breakpoints. Repeat with the ordinary release case below to check that the stop in the cancellation catch was specific to A. Close the practice sessions and restore your launch settings.</li>
+</ol>
+<run expect="&quot;matches&quot;:4">progress hold</run>
+<p>For the comparison under each debugger pass <code>progress</code> and <code>hold</code> as two arguments, attach before starting the call as in Chapter 10 and enable only the observer’s cancellation breakpoint. The scan should finish with four matches without entering that catch. Clear it afterward. The two-minute limit runs during debugger stops.</p>
+</div>

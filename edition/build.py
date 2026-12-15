@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from .offline import combine
+from . import course
 from .checkpoint import ARCHIVE, STAGES, bundle, zip_bytes
 
 from lxml import etree
@@ -19,7 +20,8 @@ h = html.escape
 TITLE = "Building a C# MCP Assembly Inspector"
 OPENING = ["prerequisites", "introduction", "json-rpc", "mcp", "first-server"]
 PRACTICE = ["handwritten-requests", "first-client", "handwritten-replies"]
-ACTIVE = OPENING + PRACTICE
+COUNT = 13
+ACTIVE = OPENING + PRACTICE + [c["id"] for c in data(ED/"manifest.json")["chapters"][8:COUNT]]
 ACTIONS = {
     "first-server": {"command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"},
     "handwritten-requests": {"raw", "send", "command", "write", "append"},
@@ -27,7 +29,7 @@ ACTIONS = {
     "handwritten-replies": {"command", "write", "replace", "append", "client", "manual", "answer"},
 }
 LABELS = {"proof": "Author proof · Partial chapters · Work in progress",
-          "review": "Editorial review · Chapters 1–8 · Unpublished"}
+          "review": f"Editorial review · {min(COUNT,25)} chapters" + (" and capstone" if COUNT==26 else "") + " · Unpublished"}
 fmt = HtmlFormatter(nowrap=True, style="friendly")
 
 
@@ -93,9 +95,11 @@ def course_map(m, units):
 
 def figure(item, c, n, out):
     key, label = slug(item.attrib["id"]), item.attrib["caption"]
-    code = (item.text or "").strip("\n")
     action = item.get("action", "read")
-    require(action == "read" or action in ACTIONS.get(c["id"], ()), "Invalid action for " + c["id"])
+    code = item.text or ""
+    if not action.startswith("stage-"):
+        code = code.strip("\n")
+    require(action == "read" or (course.number(c)>=9 and action.startswith("stage-")) or action in ACTIONS.get(c["id"], ()), "Invalid action for " + c["id"])
     require(not list(item), "Use CDATA in listing "+key)
     if action in ("send", "answer"):
         require(item.get("lang") == "json" and "\n" not in code, "Expected a single JSON line")
@@ -108,10 +112,10 @@ def figure(item, c, n, out):
         json.loads(code)
     lex = get_lexer_by_name(language, stripnl=False, ensurenl=False)
     printed = highlight(code, lex, fmt)
-    if action != "helper":
+    if not code.endswith("\n"):
         printed = printed.removesuffix("\n")
     file = item.get("file","")
-    number = str(c.get("number") or c["id"])+"."+str(n)
+    number = str(c.get("number") or ("B" if c["id"]=="code-mode" else c["id"]))+"."+str(n)
     f = dom.fragment_fromstring(f'''<figure id="{key}" data-action="{action}" data-file="{h(file)}">
 <figcaption><span>Listing {number} · {h(label)}</span>
 <button hidden type="button" aria-label="Copy listing {number}">Copy</button></figcaption>
@@ -133,6 +137,7 @@ def source_body(c):
 
 def chapter(c, m, units, out, mode):
     body = source_body(c)
+    course.expand(body,c,out)
     for t in body.xpath(".//listing[@join]"):
         require(t.get("action","read")=="read" and not t.text, "Comparison listing must be read-only")
         sources=[]
@@ -152,8 +157,8 @@ def chapter(c, m, units, out, mode):
     require(bool(headings), "Missing sections "+c["id"])
     links = ''.join("<li>"+link("#"+slug(t.attrib["id"]),"".join(t.itertext()))+"</li>" for t in headings)
     local = f'<nav aria-label="Sections" class="within"><ul>{links}</ul></nav>'
-    number = c.get("number")
-    label = f"Chapter {number:02}" if number else "Common issues"
+    number = course.number(c)
+    label = "Capstone" if number==26 else f"Chapter {number:02}" if number else "Common issues"
     navigation = [link("chapters.html#contents", "Contents")]
     if number:
         i = units.index(c)
@@ -176,7 +181,7 @@ def chapter(c, m, units, out, mode):
 
 def index(m, units, mode):
     def group(group):
-        return "<ol>"+''.join(f'<li><span>{c.get("number","•")}</span><div>{link(page(c),c["title"])}'
+        return "<ol>"+''.join(f'<li><span>{c.get("number","•") or "B"}</span><div>{link(page(c),c["title"])}'
                               +f'<p>{h(c["summary"])}</p></div></li>' for c in group)+"</ol>"
     aliases = anchor_names(m,units)
     titles = {page(u): u['title'] for u in units}
@@ -226,6 +231,17 @@ addEventListener('hashchange',followBookmark); followBookmark();
                         'repeat the chapter’s final check before comparing files.</p>')
         else:
             content += '<p>Comparison project available in the review copy.</p>'
+    if mode=="review" and COUNT>=13:
+        content += '<h2 id="projects">Later files and recovery projects</h2>'
+        if COUNT>=18:
+            content += '<p>Chapter 18 · <a href="atlas-history.zip" download>Public Atlas version data and checksums</a></p>'
+        for n,key in course.GROUPS.items():
+            if n<=COUNT:
+                name="Final solution including the capstone" if n==26 else f"After Chapter {n}"
+                content += f'<p id="after-{n}"><a href="{key}.zip" download>{name}</a></p>'
+        content += ('<p>For comparison, extract a project into a fresh folder. Open Inspector.slnx. '
+                    'Use the build and test commands at the end of the corresponding chapter. '
+                    'Keep your own workspaces separate.</p>')
     return wrap(TITLE,content+legacy,mode,script)
 
 
@@ -244,6 +260,9 @@ def render(out, m, mode):
         (out/ARCHIVE).write_bytes(bundle(out))
         for number, (name, _) in STAGES.items():
             (out/(name + ".zip")).write_bytes(bundle(out, number))
+        for n,key in course.GROUPS.items():
+            if n<=COUNT:
+                (out/(key+".zip")).write_bytes(course.package(out,n))
     write(out/"index.html",combine(out, [page(u) for u in units]))
     write(out/"inventory.json",json.dumps({"mode":mode,"files":{p.name:digest(p) for p in sorted(out.iterdir())
                                                                 if p.name!="inventory.json"}},indent=2)+"\n")
@@ -263,6 +282,9 @@ def build(name, mode):
         out=work/"site"
         out.mkdir(parents=True)
         make(out)
+        if COUNT>=18:
+            from .history import make_history
+            make_history(out)
         render(out,m,mode)
         verify(out)
         (work/"reading-copy.zip").write_bytes(zip_bytes({p.name:p.read_bytes() for p in out.iterdir()}))
