@@ -1,5 +1,7 @@
 # Building a C# MCP Assembly Inspector
 
+**16 December follow-up.** The [corrected reading ZIP and external link checks](../references-01/README.md) resolve the earlier network limits. This record and its files describe the original copy.
+
 **Unpublished editorial review · 25 chapters, optional Code Mode capstone and four troubleshooting pages**
 
 Download [reading-copy.zip](reading-copy.zip) from this folder using **Download raw file** on GitHub. Extract it to a new folder. Open **index.html** in a browser. The contents, all chapters, reader controls, images and downloads are embedded in that file. If your device gives you a choice of viewers, select a browser that can display local HTML. A repository source viewer or ZIP listing cannot display the book as intended.

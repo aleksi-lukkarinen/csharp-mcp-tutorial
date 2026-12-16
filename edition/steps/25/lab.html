@@ -91,7 +91,7 @@ printf 'producer=%s client=%s\n' "${codes[0]}" "${codes[1]}"]]></listing>
 <source path="Investigate.sh" end="13"/>
 <p>In the false branch of this <code>if</code>, read <code>$?</code> before doing anything else. The zero case is already known. Avoid an unconditional “exit on error” rule for a program that assigns meaning to nonzero exits.</p>
 <source path="Investigate.sh" end="27"/>
-<p><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html">Bash’s mapfile</a> reads the output as an array of lines. On Windows the client can end a line with a carriage return and a line feed. After the line feed is removed, discard a final carriage return for the text comparison. The original captured file stays intact. If the values disagree, record the original native status alongside the script’s failure status.</p>
+<p><a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-mapfile">Bash’s mapfile</a> reads the output as an array of lines. On Windows the client can end a line with a carriage return and a line feed. After the line feed is removed, discard a final carriage return for the text comparison. The original captured file stays intact. If the values disagree, record the original native status alongside the script’s failure status.</p>
 <source path="Investigate.sh"/>
 <build/>
 <p>The solution build exercises the C# projects. The next comparison is what exercises the scripts.</p>

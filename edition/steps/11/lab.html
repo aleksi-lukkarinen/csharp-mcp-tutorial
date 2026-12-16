@@ -13,7 +13,7 @@
 <build/>
 
 <h2 id="lab-request">Give A a separate cancellation source</h2>
-<p>Keep the client’s overall time limit as a safety net. Create a <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.createlinkedtokensource">linked source</a> for A. When the main deadline expires it signals A as well. Cancelling just A leaves the parent source and B alone.</p>
+<p>Keep the client’s overall time limit as a safety net. Create a <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtokensource.createlinkedtokensource?view=net-10.0">linked source</a> for A. When the main deadline expires it signals A as well. Cancelling just A leaves the parent source and B alone.</p>
 <source path="Client/CancelDemo.cs" end="21"/>
 <p>The first signal establishes that the first read completed. If the operation ended early, we have no useful pause to test. Next start B with the independent deadline and change the name to <code>NoSuchMember</code>. This gives B a recognizably different result. Only now signal A. Notice which source owns the token for B.</p>
 <source path="Client/CancelDemo.cs" end="35"/>

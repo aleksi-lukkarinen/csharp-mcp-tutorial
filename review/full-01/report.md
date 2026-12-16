@@ -1,5 +1,7 @@
 # Editorial review report
 
+**16 December follow-up.** The [corrected reading ZIP and external link checks](../references-01/README.md) resolve the earlier network limits. This record and its files describe the original copy.
+
 15 December 2026 · [Reading copy](reading-copy.zip) · [Final comparison project](assembly-inspector-final.zip) · [Checksums](SHA256SUMS.txt)
 
 **Ready for the owner’s editorial review.** This unpublished copy contains 25 numbered chapters, the optional Code Mode capstone and four troubleshooting pages. No site was deployed. The original book and both earlier review folders remain available.
