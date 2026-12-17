@@ -18,8 +18,8 @@ def verify(out, archive=None):
     inventory = data(out/"inventory.json")
     mode = inventory["mode"]
     units = select(m,mode)
-    pages = {"chapters.html", *(page(c) for c in units)}
-    expected = pages | set(FILES) | {"index.html", "SHA256SUMS.txt", "Atlas-NOTICE.txt"}
+    pages = {"index.html", *(page(c) for c in units)}
+    expected = pages | set(FILES) | {"chapters.html", "single-file.html", "SHA256SUMS.txt", "Atlas-NOTICE.txt"}
     if mode == "review":
         expected.add(ARCHIVE)
         require((out/ARCHIVE).is_file() and not (out/ARCHIVE).is_symlink()
@@ -70,7 +70,11 @@ def verify(out, archive=None):
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
         if f not in {key+".html" for key in ACTIVE[4:]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
-    toc=docs["chapters.html"].xpath('//*[@id="contents"]//li')
+    landing = docs["index.html"]
+    require(not landing.xpath("//article|//figure|//pre"), "The index must not contain lessons")
+    require(landing.xpath('//section[@class="cover"]//a/@href') == ["single-file.html"],
+            "Missing optional single-file edition")
+    toc=landing.xpath('//*[@id="contents"]//li')
     require(len(toc)==len(units),"TOC omissions")
     for u,li in zip(units,toc):
         require(li.xpath(".//a/@href")==[page(u)] and li.xpath(".//a/text()")==[u["title"]]
@@ -83,14 +87,17 @@ def verify(out, archive=None):
                 ["#"+x for x in chapter.xpath('//h2/@id')], "Local contents mismatch")
         if "number" in u:
             i=units.index(u)
-            targets=([page(units[i-1])] if i else [])+["chapters.html#contents"]+([page(units[i+1])] if i+1<len(ACTIVE) else [])
+            targets=([page(units[i-1])] if i else [])+["index.html#contents"]+([page(units[i+1])] if i+1<len(ACTIVE) else [])
         else:
-            targets=["chapters.html#contents",*u["return_to"]]
+            targets=["index.html#contents",*u["return_to"]]
             labels = [a.text_content() for a in chapter.xpath("//footer/a")]
             require(len(set(labels)) == len(labels), "Indistinguishable remedy links " + u["id"])
         require(chapter.xpath("//footer/a/@href")==targets, "Navigation mismatch "+u["id"])
-    live = {n.get("id"):n.xpath("./a/@href")[0] for n in docs["chapters.html"].xpath('//*[@class="alias"]')}
-    require(live==anchor_names(m,units),"Bookmark mapping changed")
+    live = {n.get("id"):n.xpath("./a/@href")[0] for n in docs["index.html"].xpath('//*[@class="alias"]')}
+    from .offline import previous_bookmarks
+    expected_aliases = anchor_names(m, units)
+    expected_aliases.update(previous_bookmarks(out, [page(u) for u in units]))
+    require(live == expected_aliases, "Bookmark mapping changed")
     map_items=docs["introduction.html"].xpath('//ol[@class="map"]/li')
     require(len(map_items)==26 and not any(li.xpath('.//dd//a') for li in map_items), "Invalid course map")
     for i,li in enumerate(map_items):
@@ -110,7 +117,8 @@ def verify(out, archive=None):
     from .build import chapter as render, index
     for u in units:
         require(read(out/page(u))==render(u,m,units,out,mode), "Stale page "+page(u))
-    require(read(out/"chapters.html")==index(m,units,mode),"Stale contents")
+    require(read(out/"index.html")==index(m,units,mode,out),"Stale contents")
+    require(read(out/"chapters.html")==read(out/"index.html"), "Stale compatibility contents")
     check_single(out, [page(u) for u in units])
     print(f"PASS · {len(pages)} pages · two learner inputs · {mode}")
     return docs

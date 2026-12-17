@@ -21,7 +21,7 @@ def check_downloads(browser, site):
         thread.start()
         try:
             page = browser.new_page()
-            page.goto(f"http://127.0.0.1:{server.server_port}/chapters.html")
+            page.goto(f"http://127.0.0.1:{server.server_port}/index.html")
             links = page.locator("a[download]").all()
             require(len(links) == 4 + len(list(site.glob("*.zip"))) - int((site/"atlas-history.zip").is_file() and not (site/"atlas-stdio-v1.zip").exists()),
                     "Missing chapter downloads")
@@ -42,16 +42,16 @@ def check_downloads(browser, site):
 
 
 def check_isolated(browser, site, docs):
-    # The reader received an index file without its siblings. Recreate that exact
+    # Open the optional continuous reader on its own. Recreate that exact
     # condition. Every other request, including a request for CSS or a script, fails.
     from .offline import target
-    root = "https://isolated.test/index.html"
+    root = "https://isolated.test/single-file.html"
     for enabled in (False, True):
         blocked = []
         ctx = browser.new_context(java_script_enabled=enabled, viewport={"width":360,"height":800})
         def only(route):
             if route.request.url.split("#")[0] == root:
-                route.fulfill(path=site/"index.html")
+                route.fulfill(path=site/"single-file.html")
             else:
                 blocked.append(route.request.resource_type)
                 route.abort()
@@ -62,7 +62,7 @@ def check_isolated(browser, site, docs):
                 "Standalone style failed")
         require(not tab.locator(".alias").first.is_visible(),"Legacy bookmarks obscure the book")
         require(tab.locator("#reader-text-size").is_visible()==enabled, "Script availability")
-        for name in sorted(set(docs)-{"chapters.html"}):
+        for name in sorted(set(docs)-{"index.html"}):
             ref = "#" + target(name)
             tab.locator(f'#contents a[href="{ref}"]').click()
             tab.wait_for_url(root + ref)
@@ -113,6 +113,44 @@ def check_isolated(browser, site, docs):
         print("PASS · isolated HTML with scripts", "on" if enabled else "off", "· all chapter and remedy links")
 
 
+def check_chapter_pages(tab, root, docs, scripts):
+    """Follow the default reading path and check the URL after every click."""
+    home = root + "index.html"
+    tab.goto(home)
+    require(tab.locator("article, figure").count() == 0, "Lesson on the landing page")
+    require(tab.locator(".alias:visible").count() == 0, "Bookmarks obscure contents")
+    names = docs["index.html"].xpath('//*[@id="contents"]//a/@href')
+    for name in names:
+        tab.locator(f'#contents a[href="{name}"]').click()
+        tab.wait_for_url(root + name)
+        require(tab.locator("article > h1").inner_text() == docs[name].findtext(".//h1"),
+                "Wrong chapter " + name)
+        tab.locator('footer a[href="index.html#contents"]').click()
+        tab.wait_for_url(home + "#contents")
+
+    chapters = docs["index.html"].xpath('//*[@id="contents"]/ol[1]//a/@href')
+    tab.locator(f'#contents a[href="{chapters[0]}"]').click()
+    for label, sequence in (("Next", chapters[1:]), ("Previous", chapters[-2::-1])):
+        for name in sequence:
+            tab.locator("footer a").filter(has_text=label + " ·").click()
+            tab.wait_for_url(root + name)
+
+    tab.locator("header a").filter(has_text="Book contents").click()
+    tab.wait_for_url(home + "#contents")
+    tab.locator('.cover a[href="single-file.html"]').click()
+    tab.wait_for_url(root + "single-file.html")
+    require(tab.locator("article").count() == len(names), "Incomplete optional reader")
+
+    for start, destination in (("index.html#unit-first-server--helper", "first-server.html#helper"),
+                               ("chapters.html#ch-1", "introduction.html")):
+        tab.goto(root + start)
+        if not scripts:
+            tab.locator(".alias:target a").click()
+        tab.wait_for_url(root + destination, timeout=6000)
+    print(f"PASS · {len(names)} separate pages and returns, {len(chapters)-1} Next and Previous pairs, "
+          f"optional reader and old bookmarks · scripts {scripts}")
+
+
 def main(candidate, exe, local_origin_only=False):
     site=(candidate/"site").resolve()
     docs=verify(site,candidate/"reading-copy.zip")
@@ -130,7 +168,7 @@ def main(candidate, exe, local_origin_only=False):
         ctx.route("**/*",serve)
         tab=ctx.new_page()
         root="https://textbook.test/"
-        tab.goto(root+"chapters.html")
+        tab.goto(root+"index.html")
         require(tab.locator("#reader-text-size").input_value()=="100", "Initial size")
         pinch=tab.locator("#reader-pinch-text")
         require(not pinch.is_checked(), "Pinch must start off")
@@ -154,7 +192,7 @@ def main(candidate, exe, local_origin_only=False):
                         (['auto','scroll'].includes(getComputedStyle(e).overflowX)
                           && e.tabIndex >= 0))"""), "Unreachable content in "+name)
                     count+=1
-        tab.goto(root+"chapters.html")
+        tab.goto(root+"index.html")
         tab.select_option("#reader-text-size","125")
         tab.locator('#contents a[href="first-server.html"]').click()
         require(tab.locator("#reader-text-size").input_value()=="125","Lost preference on same origin")
@@ -165,7 +203,7 @@ def main(candidate, exe, local_origin_only=False):
         tab.locator("#helper button").click()
         require(tab.evaluate("window.copied")==read(site/"AssemblyMetadata.cs"),"Wrong copy payload")
         tab.go_back()
-        require(tab.url==root+"chapters.html","Back did not return to contents")
+        require(tab.url==root+"index.html","Back did not return to contents")
         for name in ("handwritten-requests.html", "handwritten-replies.html"):
             tab.goto(root+name)
             tab.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copied=t}}})")
@@ -175,8 +213,9 @@ def main(candidate, exe, local_origin_only=False):
                 copied = tab.evaluate("window.copied")
                 require(copied == block.locator("code").text_content() and len(copied.splitlines()) == 1
                         and not copied.endswith("\n"), "Clipboard did not receive a single input line")
-        tab.goto(root+"chapters.html#ch-1")
+        tab.goto(root+"index.html#ch-1")
         tab.wait_for_url("**/introduction.html",timeout=6000)
+        check_chapter_pages(tab, root, docs, True)
         tab.emulate_media(media="print")
         require(not tab.locator("#reader-text-size").is_visible(),"Reader controls visible in print")
         for name in sorted(docs):
@@ -199,7 +238,7 @@ def main(candidate, exe, local_origin_only=False):
         tab=off.new_page()
         if local_origin_only:
             off.route("**/*",serve)
-        start=root+"chapters.html" if local_origin_only else (site/"chapters.html").as_uri()
+        start=root+"index.html" if local_origin_only else (site/"index.html").as_uri()
         tab.goto(start+"#ch-2")
         tab.locator("#ch-2 a").click()
         require("prerequisites.html" in tab.url,"Broken offline old link")
@@ -209,6 +248,7 @@ def main(candidate, exe, local_origin_only=False):
             tab.goto(root+name if local_origin_only else (site/name).as_uri())
             require(tab.locator("h1").is_visible() and not tab.locator(".reader-settings").is_visible(),
                     "No-script reading failed "+name)
+        check_chapter_pages(tab, root if local_origin_only else site.as_uri()+"/", docs, False)
         off.close()
         browser.close()
     navigation="local origin only (file URLs untested)" if local_origin_only else "file URLs"

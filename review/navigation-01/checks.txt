@@ -1,0 +1,55 @@
+17 December 2026 UTC · Chromium 156.0.8078.79 on Linux
+Direct file access blocked by browser policy · ERR_BLOCKED_BY_ADMINISTRATOR
+Extracted review copy · local origins
+PASS · standalone · 928 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+PASS · 30 separate pages and returns, 25 Next and Previous pairs, optional reader and old bookmarks · scripts True
+PASS · 13 browser downloads from loopback
+PASS · isolated HTML with scripts off · all chapter and remedy links
+PASS · 673 exact Copy payloads
+PASS · isolated HTML with scripts on · all chapter and remedy links
+PASS · 30 separate pages and returns, 25 Next and Previous pairs, optional reader and old bookmarks · scripts False
+PASS · 186 layouts, keyboard, storage, copy payload, Back, aliases, print, no JS via local origin only (file URLs untested)
+
+Comparison with the previous review ZIP
+All 1101 bookmark destinations match original topics
+30 individual pages unchanged except contents URLs
+172 distinct external URLs 216 citations match both reading modes and prior worksheet
+All non-HTML downloads byte-identical
+
+Verifier tests and negative controls
+Ran 23 tests in 0.092s
+OK
+PASS · standalone · 928 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+Correctly rejected: combined landing page - The index must not contain lessons
+Correctly rejected: chapter replaced with inline jump - Broken local link index.html single-file.html#unit-prerequisites
+Correctly rejected: wrong contents link - Broken local link first-server.html chapters.html#contents
+Correctly rejected: missing optional reader - Missing or unexpected file in site
+Correctly rejected: wrong fragment - Broken local link index.html introduction.html#lost
+Correctly rejected: wrong previous or next link - Navigation mismatch introduction
+Correctly rejected: renumbered bookmark - Bookmark mapping changed
+Correctly rejected: hidden edit - Stale page first-server.html
+Correctly rejected: hidden request - Stale page handwritten-requests.html
+Correctly rejected: missing client - Missing or unexpected file in site
+Correctly rejected: hidden reply - Stale page handwritten-replies.html
+Correctly rejected: duplicate section - Broken local link index.html prerequisites.html#sdk
+Correctly rejected: missing page - Missing or unexpected file in site
+Correctly rejected: modified binary - Checkpoint drift
+Correctly rejected: broken single-file target - Stale single-file edition
+Correctly rejected: missing capstone - Missing or unexpected file in site
+Correctly rejected: missing application instructions - Missing or unexpected file in site
+Correctly rejected: unreachable listing - Stale page dynamic-tools.html
+Correctly rejected: standalone stylesheet missing - Stale single-file edition
+Correctly rejected: damaged embedded download - Stale single-file edition
+Correctly rejected: added starter - Missing or unexpected file in site
+Correctly rejected: changed comparison project - Checkpoint drift in atlas-replies-v1
+Correctly rejected: changed final project - Comparison drift assembly-inspector-final
+PASS · 23 corrupted candidates rejected
+
+Protocol worksheets
+PASS · standalone · 928 local links · 19 embedded download links
+PASS · 31 pages · two learner inputs · review
+PASS · six worksheet pairs and two notifications, including distinct string and number IDs
+PASS · 12 MCP frames, paired IDs, schemas, outcomes and result equivalence
+PASS · eight expanded and one-line pairs, test request and six hand replies

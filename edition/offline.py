@@ -6,22 +6,35 @@ from .assets import read, require
 
 
 def target(filename, fragment=""):
-    if filename == "chapters.html":
+    if filename == "index.html":
         return fragment or "top"
     return "unit-" + filename.removesuffix(".html") + ("--" + fragment if fragment else "")
 
 
+def previous_bookmarks(out, pages):
+    """Keep links into the former combined index working, even without JavaScript."""
+    for name in pages:
+        yield target(name), name
+        article = html.fromstring(read(out/name)).xpath("//article")[0]
+        for fragment in article.xpath(".//*[@id]/@id"):
+            yield target(name, fragment), name + "#" + fragment
+
+
 def combine(out, pages):
-    root = html.fromstring(read(out/"chapters.html"))
+    root = html.fromstring(read(out/"index.html"))
     main = root.xpath("//main")[0]
     intro = main.xpath('.//p[@class="lead"]')[0]
+    # These compatibility targets already exist on the combined articles.
+    for alias in main.xpath('.//p[@class="alias" and starts-with(@id,"unit-")]'):
+        alias.drop_tree()
+    intro.remove(intro.xpath('./a[@href="single-file.html"]')[0])
     intro.text = ("Read the whole book in this file. Select a chapter title to jump to it. "
                   "The exercises and downloads work without a website. External references need internet access.")
     files = main.get_element_by_id("files").getnext()
     files.text = ("Save the two inputs below for Chapter 5. If a viewer blocks downloads, extract "
                   "the reading ZIP and use the files in its top folder. Follow ")
-    for name in ["chapters.html", *pages]:
-        if name == "chapters.html":
+    for name in ["index.html", *pages]:
+        if name == "index.html":
             node = root
         else:
             node = html.fromstring(read(out/name)).xpath("//article")[0]
@@ -49,7 +62,7 @@ def combine(out, pages):
 
 
 def check(out, pages):
-    text = read(out/"index.html")
+    text = read(out/"single-file.html")
     require(text == combine(out, pages), "Stale single-file edition")
     doc = html.fromstring(text)
     require(not doc.xpath("//@src[not(starts-with(.,'data:image/png;base64,'))]|//link|//base") and doc.xpath("//style"), "Standalone dependency")

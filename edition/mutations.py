@@ -12,9 +12,13 @@ from .verify import verify
 def main(candidate):
     verify(candidate/"site", candidate/"reading-copy.zip")
     tests=[
-        ("wrong fragment", "chapters.html","introduction.html#participants","introduction.html#lost"),
+        ("combined landing page","index.html","</main>","<article>Unexpected lesson</article></main>"),
+        ("chapter replaced with inline jump","index.html",'href="prerequisites.html"','href="single-file.html#unit-prerequisites"'),
+        ("wrong contents link","first-server.html",'href="index.html#contents">Contents','href="chapters.html#contents">Contents'),
+        ("missing optional reader","single-file.html",None,None),
+        ("wrong fragment", "index.html","introduction.html#participants","introduction.html#lost"),
         ("wrong previous or next link","introduction.html",'href="json-rpc.html">Next','href="mcp.html">Next'),
-        ("renumbered bookmark","chapters.html",'id="ch-1"><a href="introduction','id="ch-1"><a href="prerequisites'),
+        ("renumbered bookmark","index.html",'id="ch-1"><a href="introduction','id="ch-1"><a href="prerequisites'),
         ("hidden edit","first-server.html",'data-action="append"','data-action="read"'),
         ("hidden request", "handwritten-requests.html",'data-action="send"','data-action="read"'),
         ("missing client", "first-client.html",None,None),
@@ -22,12 +26,12 @@ def main(candidate):
         ("duplicate section","prerequisites.html",'id="sdk"','id="terminal"'),
         ("missing page","first-server.html",None,None),
         ("modified binary","Atlas.dll",None,None),
-        ("broken single-file target","index.html",'href="#unit-introduction"','href="#missing"'),
+        ("broken single-file target","single-file.html",'href="#unit-introduction"','href="#missing"'),
         ("missing capstone","code-mode.html",None,None),
         ("missing application instructions","host-capabilities.html",None,None),
         ("unreachable listing","dynamic-tools.html",'data-action="stage-insert"','data-action="read"'),
-        ("standalone stylesheet missing","index.html","<style>","<style media=print>"),
-        ("damaged embedded download","index.html","octet-stream;base64,","octet-stream;base64,x"),
+        ("standalone stylesheet missing","single-file.html","<style>","<style media=print>"),
+        ("damaged embedded download","single-file.html","octet-stream;base64,","octet-stream;base64,x"),
         ("added starter","START.zip",None,None)]
     if (candidate/"site/atlas-replies-v1.zip").exists():
         tests.append(("changed comparison project", "atlas-replies-v1.zip", None, None))

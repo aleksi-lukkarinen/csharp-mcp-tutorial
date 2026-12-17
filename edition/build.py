@@ -4,7 +4,7 @@ import html
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from .offline import combine
+from .offline import combine, previous_bookmarks
 from . import course
 from .checkpoint import ARCHIVE, STAGES, bundle, zip_bytes
 
@@ -39,7 +39,7 @@ def select(m, mode):
     require(len(ACTIVE) == len(chapters), "Every planned unit must be included")
     require([c["number"] for c in chapters] == [*range(1, 26), None], "Unexpected chapter sequence")
     ids = [slug(c["id"]) for c in chapters + extras]
-    require(len(ids) == len(set(ids)) and "index" not in ids, "Duplicate or reserved page ID")
+    require(len(ids) == len(set(ids)) and not {"index", "chapters", "single-file"}.intersection(ids), "Duplicate or reserved page ID")
     require(ids[:len(ACTIVE)] == ACTIVE and ids[24:26] == ["advanced-shells", "code-mode"], "Course order changed")
     for item in chapters:
         for field in ("entry", "goal", "tools", "action", "summary", "title"):
@@ -78,7 +78,7 @@ def wrap(title, content, mode, extra=""):
 <title>{h(title)}</title><style>{shared()['book.css']}</style></head>
 <body><a class="skip" href="#book">Skip to reading</a><header id="top">
 <div class="brand">C# <b>/</b> MCP <span>Assembly Inspector · .NET 10</span>
-<a href="chapters.html#contents">Book contents</a></div>
+<a href="index.html#contents">Book contents</a></div>
 {read(CONTROLS/'reader-controls.html')}</header>
 <main data-reader-content id="book"><p class="issued">{LABELS[mode]}</p>{content}</main>{extra}<script>{shared()['reader.js']}</script></body></html>"""
 
@@ -130,9 +130,6 @@ def source_body(c):
     require("<!DOCTYPE" not in src.upper(), "Do not include a document type")
     body = etree.fromstring(src.encode(), parser=etree.XMLParser(resolve_entities=False,no_network=True))
     require(body.tag=="div", "Use a div as the fragment root")
-    for a in body.xpath(".//a[@href]"):
-        if a.get("href").split("#")[0]=="index.html":
-            a.set("href",a.get("href").replace("index.html","chapters.html",1))
     return body
 
 
@@ -166,7 +163,7 @@ def chapter(c, m, units, out, mode):
     local = f'<nav aria-label="Sections" class="within"><ul>{links}</ul></nav>'
     number = course.number(c)
     label = "Capstone" if number==26 else f"Chapter {number:02}" if number else "Common issues"
-    navigation = [link("chapters.html#contents", "Contents")]
+    navigation = [link("index.html#contents", "Contents")]
     if number:
         i = units.index(c)
         if i:
@@ -186,11 +183,12 @@ def chapter(c, m, units, out, mode):
                 +local+text+"<footer>"+" ".join(navigation)+"</footer></article>",mode)
 
 
-def index(m, units, mode):
+def index(m, units, mode, out):
     def group(group):
         return "<ol>"+''.join(f'<li><span>{c.get("number","•") or "B"}</span><div>{link(page(c),c["title"])}'
                               +f'<p>{h(c["summary"])}</p></div></li>' for c in group)+"</ol>"
     aliases = anchor_names(m,units)
+    aliases.update(previous_bookmarks(out, [page(u) for u in units]))
     titles = {page(u): u['title'] for u in units}
     legacy = "".join(f'<p class="alias" id="{h(k)}">{link(url,"Continue to "+titles[url.split("#")[0]])}</p>'
                      for k,url in aliases.items())
@@ -203,17 +201,16 @@ function followBookmark(){
 addEventListener('hashchange',followBookmark); followBookmark();
 </script>"""
     intro = ("These pages are a working proof for the authors."
-             if mode=="proof" else "Extract the complete ZIP first. For one self-contained book, open index.html in your browser. This contents page opens each chapter separately.")
+             if mode=="proof" else "Select a title to open its own page. Keep the extracted folder together so links and downloads work offline.")
     downloads=' '.join(f'<a href="{name}" download>{name}</a>' for name in
                        (*FILES, "SHA256SUMS.txt","Atlas-NOTICE.txt"))
     provenance = ("https://github.com/aleksi-lukkarinen/csharp-mcp-tutorial/blob/"
                   "7af15043a64240d18b7241d37ba40de27c25fecb/fixtures/Atlas/Reader.cs")
     content = (f'<section class="cover"><p class="kicker">Model Context Protocol</p><h1>{TITLE}</h1>'
-               +f'<p class="lead">{intro}</p></section><nav id="contents" aria-label="Contents">'
+               +f'<p class="lead">{intro} <a href="single-file.html">Read the whole book on one page</a>.</p></section><nav id="contents" aria-label="Contents">'
                +'<h2>Chapters</h2>'+group(units[:len(ACTIVE)])+'<h2>Common issues</h2>'+group(units[len(ACTIVE):])+'</nav>'
                +'<h2 id="files">Files for Chapter 5</h2>'
-               +'<p>Keep this folder together after extraction. Open <code>index.html</code> for the single-file edition. '
-                'The two inputs for your empty workspace are the sample DLL and the C# metadata reader. '
+               +'<p>The two inputs for your empty workspace are the sample DLL and the C# metadata reader. '
                 'Follow <a href="first-server.html#inputs">the placement instructions</a> before copying them.</p>'
                +'<nav class="downloads" aria-label="Sample files and checksums">'+downloads+'</nav>'
                +'<p>The checksums cover both files. Atlas is original course data. See the '
@@ -262,7 +259,9 @@ def render(out, m, mode):
     units=select(m,mode)
     for unit in units:
         write(out/page(unit), chapter(unit,m,units,out,mode))
-    write(out/"chapters.html",index(m,units,mode))
+    contents = index(m, units, mode, out)
+    write(out/"index.html", contents)
+    write(out/"chapters.html", contents)  # Keep the earlier contents URL usable.
     if mode == "review":
         (out/ARCHIVE).write_bytes(bundle(out))
         for number, (name, _) in STAGES.items():
@@ -270,7 +269,7 @@ def render(out, m, mode):
         for n,key in course.GROUPS.items():
             if n<=COUNT:
                 (out/(key+".zip")).write_bytes(course.package(out,n))
-    write(out/"index.html",combine(out, [page(u) for u in units]))
+    write(out/"single-file.html",combine(out, [page(u) for u in units]))
     write(out/"inventory.json",json.dumps({"mode":mode,"files":{p.name:digest(p) for p in sorted(out.iterdir())
                                                                 if p.name!="inventory.json"}},indent=2)+"\n")
 

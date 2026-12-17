@@ -1,5 +1,7 @@
 # External reference verification
 
+**17 December update.** [Open the latest reading copy](../navigation-01/README.md) for a contents page that opens each chapter in its own file. The results below describe the earlier ZIP.
+
 16 December 2026 UTC · [Corrected reading ZIP](reading-copy.zip) · [Results by URL](external-links.csv) · [Original results and replacements](original.csv) · [Checksums](SHA256SUMS.txt)
 
 **All 216 citations in the corrected copy reached their intended destinations.** Extract the ZIP and open **index.html** in a browser. Use **chapters.html** for the separate pages. This is an unpublished update to the [full review](../full-01/report.md). The editor’s decision remains open.
