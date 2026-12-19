@@ -46,19 +46,36 @@ class Contracts(unittest.TestCase):
         self.assertEqual(final["Client/Program.cs"].count("RetryDemo.Run("),1)
 
     def test_model_boundaries(self):
-        from .motion import TRACES
+        from .motion import RULE, TRACES, item_kind
         for key, counts in [("agent",[3,5]),("chain",[4,6,8])]:
             seen=[]
             items=[]
             for sender,to,name,packet,change,added in TRACES[key][1]:
                 items.extend(added)
-                if to=="Model":
+                if to=="LLM":
                     seen.append(len(items))
                 if to=="Assembly Inspector":
                     self.assertEqual(sender, "MCP client")
-                    self.assertNotIn("System ·",packet)
+                    self.assertNotIn(RULE,packet)
             self.assertEqual(seen,counts)
-            self.assertEqual(items[0].split()[0],"System")
+            self.assertEqual(items[0],RULE)
+            self.assertEqual(list(map(item_kind,items)).count("inspection"),1)
+            self.assertEqual(list(map(item_kind,items)).count("reference"),int(key=="chain"))
+
+    def test_readable_interactions(self):
+        from .interaction import PACKETS
+        from .motion import TRACES
+        from .storyboard import ACTORS, CUES, heading
+        self.assertEqual(list(map(heading,ACTORS["chain"])),
+                         ["App Harness","MCP Client","Assembly Inspector","Inference Service","Hosted Search","LLM"])
+        for key,(title,steps) in TRACES.items():
+            if "LLM" in ACTORS[key]:
+                self.assertEqual(ACTORS[key][-1],"LLM")
+            self.assertIn(ACTORS[key][0],("User","App harness","Host","Client","Caller","Legacy client"))
+            for i,(_,_,name,packet,consequence,items) in enumerate(steps):
+                copy=" ".join([title,name,packet,consequence,*items,*CUES[key][i],PACKETS[key][i]])
+                self.assertNotRegex(copy,r"\b(?:R1|D4|C7|S1|S2)\b",(key,i))
+                self.assertTrue(packet.endswith((".", "?", "”")),(key,i,packet))
 
     def test_visual_cues(self):
         from .motion import TRACES

@@ -21,7 +21,7 @@
 <p>Adding a report changes membership in a list. A change to the bytes at a subscribed URI would instead concern <code>notifications/resources/updated</code>. Keep the old report intact here. A list notice invalidates our saved list even with four seconds left on its clock. We must still request the new list to learn what changed.</p>
 <p>A progress update such as <code>scan-a</code> means the scan is still reporting. A list change on subscription 70 means the saved list may be stale. A reply to 71 reports the outcome of that save. If the connection drops after the notice but before reply 71, the change alone cannot identify which save caused it. Another caller may have added a different report. Establish a new listener and read the current list, keeping the lost reply a separate uncertainty.</p>
 <practice/>
-<p>Now let the connection fail. In this example <code>S1</code> and <code>S2</code> identify successive subscriptions. Stop at the break. Which change can you see that the client missed? Keep that change in mind when the new acknowledgment arrives.</p>
+<p>Now let the connection fail. Follow the first subscription until the connection drops and the second one after the client reconnects. Stop at the break. Which change can you see that the client missed? Keep that change in mind when the new acknowledgment arrives.</p>
 <animation key="listen"/>
 <h2 id="gap">What happened while you were away?</h2>
 <p>A client lists reports, loses its connection and starts listening again. It receives an acknowledgment and hears nothing for the next minute. Can it display the old list as current? How would you change the order of operations to reduce the chance of missing a change?</p>

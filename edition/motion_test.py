@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 from .assets import ED, read, require
 from .motion import TRACES, expand
-from .storyboard import ACTORS, CUES, PORTS
+from .storyboard import ACTORS, CUES, PORTS, heading
 from .interaction import ASYNCHRONOUS, EXECUTIONS
 
 # Exercise rendered controls and geometry, not an exported animation API.
@@ -33,6 +33,10 @@ WALK = """root => {
     return {
       stable:JSON.stringify(positions())===fixed,
       names:positions().map(p=>p[0]),
+      titles:many('.actor').map(e=>e.querySelector(':scope > text').textContent),
+      headers:many('.participant-name').map(e=>e.textContent).join(' '),
+      numbers:[current.querySelector('.step-number').textContent,one('.progress-count').textContent,
+               one('.action-title').textContent,option.textContent.split('·')[0].trim()],
       a:one('.sending').dataset.name, b:one('.receiving').dataset.name,
       selected:rows.indexOf(current),
       horizontal:Math.abs(origin.y-end.y)<1e-4 && Math.abs(end.x-origin.x)>50,
@@ -73,6 +77,10 @@ def exercise(page, expected):
             actors=ACTORS[key]
             origin,target=(PORTS.get(p,p) for p in (a,b))
             require(row["stable"] and row["names"]==actors,where+" · moving actor")
+            headings=list(map(heading,actors))
+            require(row["titles"]==headings and row["headers"]==" ".join(headings),where+" · actor order")
+            position=f"{i+1} / {len(steps)}"
+            require(row["numbers"]==[str(i+1),position,f"{i+1} · {title}",position],where+" · step numbering")
             require((row["a"],row["b"])==(origin,target),where+" · wrong participants")
             require(row["horizontal"] and row["lanes"]==[actors.index(origin),actors.index(target)],
                     where+" · reversed or misplaced arrow")
@@ -94,8 +102,8 @@ def exercise(page, expected):
             require(row["fact"]==packet and row["result"]==CUES[key][i][2],where+" · wrong operation")
             require(row["phase"]=="settled" and row["resting"],where+" · packet left behind")
             require(row["end"]==(i==len(rows)-1) and row["progress"]==(i+1)*1000,where+" · progress")
-            logical=(0 if title.startswith("Compact") else logical)+len(items)
-            if b=="Model":
+            logical=(0 if key=="context" and i==len(steps)-1 else logical)+len(items)
+            if b=="LLM":
                 seen=logical
                 require(row["input"]==seen,where+" · missing inference input")
             require(row["count"]==logical,where+" · wrong logical history")
@@ -104,17 +112,21 @@ def exercise(page, expected):
         sc.locator('.ctrl-restart').click()
         require(sc.locator(".jump").input_value()=="0",key)
         if key in ("agent","chain"):
+            require(sc.locator('.flow-chart .zone').all_text_contents()[:2]==["PRACTICE COMPUTER","LLM PROVIDER"],
+                    key+" · label the organization running the inference service")
             check=sc.locator('.alternative input')
             check.check()
-            require("R1" in sc.locator('.message').text_content(),key)
+            require("earlier response ID" in sc.locator('.message').text_content(),key)
             total=8 if key=="chain" else 5
+            require(sc.locator('.context-list li').filter(has_text="From the earlier response").count()
+                    == (4 if key=="chain" else 2),key+" · history recovered by the service")
             require(sc.locator(".context-list li.carried").count()==(4 if key=="chain" else 3),
                     "Reference should resend settings and one new result")
             sc.locator('.ctrl-next').click()
             require(sc.locator('.context-list li.carried').count()==total,key)
             sc.locator('.ctrl-back').click()
             check.uncheck()
-            require("Selected history" in sc.locator('.message').text_content(),key)
+            require("The app sends the conversation" in sc.locator('.message').text_content(),key)
             require(sc.locator('.context-list li.carried').count()==total,"Full history missing items")
             sc.locator('.ctrl-restart').click()
     print("PASS ·",len(expected),"sequences ·",sum(len(s[1]) for s in expected.values()),
@@ -266,7 +278,7 @@ def appearance(page, origin):
               edges++
             }
             if(key==='chain'){
-              const [dll,client,host,service,model,search]=actors
+              const [host,client,dll,service,search,model]=actors
               if(!(dll[0]===host[0]&&client[0]===host[0]&&dll[1]>client[1]&&client[1]>host[1]&&
                    service[0]===search[0]&&search[1]>service[1]&&service[0]>host[0]&&
                    model[0]>service[0]&&model[1]===service[1]))return [key,'wrong topology']

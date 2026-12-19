@@ -3,7 +3,6 @@
 ;(() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const clamp = t => Math.max(0, Math.min(1, t))
-  const pad = n => String(n).padStart(2, '0')
   const dom = (tag, cls, value) => {
     const node = document.createElement(tag)
     node.className = cls
@@ -126,7 +125,7 @@
       shape('M-18 -14Q-23 -37 1 -37Q20 -34 18 -15L6 -24Q-2 -15 -18 -14Z',panel)
       shape('M-34 34Q-31 6 -10 6L0 17 10 6Q31 6 34 34Z',panel)
       stroke('M-10 6L0 17 10 6',teal,3)
-    }else if(name==='Model'){
+    }else if(name==='LLM'){
       for(const x of [-21,-7,7,21]){
         stroke('M'+x+' -39v10M'+x+' 29v10M-42 '+x+'h10M32 '+x+'h10',edge,4)
       }
@@ -213,17 +212,17 @@
   // the transcript. A disconnected pair of transports stays disconnected.
   function topology(key){
     const pair=[[160,98],[960,98]]
-    const loop=[[183,495],[183,305],[183,115],[576,115],[937,115]]
+    const local=[[183,115],[183,305],[183,495],[576,115]], llm=[937,115]
     const branch=[[176,112],[560,112],[944,264]]
     const sites={
-      chain:[576,[...loop,[576,305]]],agent:[576,loop],
+      chain:[576,[...local,[576,305],llm]],agent:[576,[...local,llm]],
       context:[452,[[177,291],[560,104],[560,291],[943,291]]],
       rpc:[187,pair],discover:[187,pair],listen:[187,pair],
       stdio:[356,branch],cancel:[356,branch],lost:[356,branch],
       http:[393,[[226,112],[894,112],[226,306],[894,306]]],
-      tasks:[576,[[260,115],[260,495],[260,305],[860,115],[860,495],[860,305]]],
-      multiple:[576,[[259,495],[259,305],[560,115],[861,305],[861,495]]],
-      sandbox:[576,[[560,115],[560,305],[168,305],[560,495],[948,305],[948,495]]]
+      tasks:[576,[[260,115],[260,495],[260,305],[860,305],[860,115],[860,495]]],
+      multiple:[576,[[560,115],[259,305],[259,495],[861,305],[861,495]]],
+      sandbox:[576,[[168,305],[560,115],[560,305],[560,495],[948,305],[948,495]]]
     }
     return sites[key]
   }
@@ -281,14 +280,14 @@
     }
     if(investigation){
       zone(10,9,353,mapEnd-4,'PRACTICE COMPUTER')
-      zone(375,9,735,key==='chain'?388:222,'PROVIDER','provider')
+      zone(375,9,735,key==='chain'?388:222,'LLM PROVIDER','provider')
     }else if(key==='http'){
       zone(10,8,1100,189,'LEGACY HTTP + SSE')
       zone(10,201,1100,194,'STREAMABLE HTTP','provider')
     }else{
       zone(10,8,1100,mapEnd-4,{
         context:'BUILDING THE MODEL INPUT',stdio:'STANDARD STREAMS',cancel:'CANCELLATION',
-        lost:'SAVING REPORTS',tasks:'DURABLE TASKS',multiple:'TWO PROVIDERS',sandbox:'ACCESS BOUNDARIES'
+        lost:'SAVING REPORTS',tasks:'DURABLE TASKS',multiple:'TWO MCP SERVERS',sandbox:'ACCESS BOUNDARIES'
       }[key])
     }
 
@@ -300,7 +299,7 @@
       links.add(id)
       path(tracks,track(connection(points,a,b)),pen('link'),3,'none',{'data-link':id})
     }
-    const people=actors.map(([name],i)=>{
+    const people=actors.map(([name,heading],i)=>{
       const [x,y]=points[i], g=group(board,x,y,'actor')
       g.dataset.name=name
       const glow=svg(g,'ellipse',{cx:0,cy:0,rx:112,ry:84,opacity:0})
@@ -312,7 +311,7 @@
       const casting=group(light)
       if(name!=='User') attr(casting,{transform:'translate(0 -2) scale(1.09)'})
       illustrate(casting,name,fill)
-      const title=label(g,0,72,name,pair?29:25,ink,710)
+      const title=label(g,0,72,heading,pair?29:25,ink,710)
       return {g,glow,pulse,work,light,title}
     })
     // An always visible legend records the difference between accumulated
@@ -385,7 +384,7 @@
     const top=129
     const side=8
     const outer=rect(sequence,6,6,w-12,0,0,paper,{stroke:rule,'stroke-width':1.5})
-    const frameName={context:'Model input',agent:'Local inspection',chain:'Combined tool loop',
+    const frameName={context:'LLM input',agent:'Local inspection',chain:'Combined tool loop',
       rpc:'Concurrent requests',discover:'Tool discovery',stdio:'Standard streams',
       cancel:'Cancellation',lost:'Retry after loss',listen:'Subscriptions',http:'HTTP transports',
       tasks:'Task recovery',multiple:'Server selection',sandbox:'Process isolation'}[key]
@@ -422,10 +421,10 @@
       metrics.push(fit)
       return el
     }
-    const columns=actors.map(([name],i)=>{
+    const columns=actors.map(([,heading],i)=>{
       const x=lane(i),width=pair?256:Math.min(272,(w-75)/n-12)
       const head=rect(ladder,x-width/2,58,width,61,1,pen('rail'),{stroke:rule,'stroke-width':2,class:'participant'})
-      const lines=wrap(name,width/12)
+      const lines=wrap(heading,width/12)
       lines.forEach((v,j)=>fitted(ladder,x,96+(j-(lines.length-1)/2)*23,v,pair?24:20,width-10,ink,720,'participant-name'))
       const line=path(ladder,'',pen('lifeline'),1.8,'none',{'stroke-dasharray':'7 6',class:'lifeline'})
       const spans=executions[i].map(([start,end])=>{
@@ -441,7 +440,7 @@
       const band=rect(row,8,0,w-16,0,0,'transparent',{class:'band'})
       const edge=rect(row,8,0,6,0,0,routeColor(f))
       const marker=circle(g,41,0,pair?21:17,'none')
-      const number=label(g,41,pair?8:7,pad(i+1),pair?22:18,quiet,720)
+      const number=label(g,41,pair?8:7,i+1,pair?22:18,quiet,720,'middle','step-number')
       const dir=Math.sign(f.b-f.a),x=lane(f.a)+side*dir,dest=lane(f.b)-side*dir
       const type=kind(f,i)
       const line=arrow(g,[[x,0],[dest,0]],type)
@@ -457,24 +456,28 @@
       // A folded UML comment explains the selected action in the unused
       // part of the row. Its dotted connector has no arrowhead.
       const left=Math.min(x,dest),right=Math.max(x,dest)
-      const before=left-76>=330&&(dir<0||w-24-right<330)
-      const space=(before?left-76:w-24-right)-50
+      // Keep notes beside their message without covering any active bar.
+      // A call can span the whole local group on its way to the provider.
+      let min=75, max=w-24
+      executions.forEach((spans,j)=>{
+        if(j===f.a || j===f.b || !spans.some(([l,r])=>l<=i+1 && i+1<=r))return
+        if(lane(j)<left)min=Math.max(min,lane(j)+22)
+        if(lane(j)>right)max=Math.min(max,lane(j)-22)
+      })
+      const before=left-min>=330&&(dir<0||max-right<330)
+      const space=(before?left-min:max-right)-50
       let note
       if(space>=280){
         const width=Math.min(space,364)
-        const nx=before?75:w-24-width
-        const occupied=executions.some((spans,j)=>lane(j)>nx-12&&lane(j)<nx+width+12&&
-          spans.some(([l,r])=>l<=i+1&&i+1<=r))
-        if(!occupied){
-          note=group(g,nx,-44,'action-note')
-          const lineStart=before?width:0, lineEnd=(before?left-9:right+9)-nx
-          path(note,'M'+lineStart+' 31L'+lineEnd+' 44',quiet,1.8,'none',{'stroke-dasharray':'3 5'})
-          path(note,'M0 0H'+(width-14)+'l14 14V50H0Z',routeColor(f),1.5,pen('paper'))
-          path(note,'M'+(width-14)+' 0v14h14',routeColor(f),1.5,pen('source'))
-          const who=f.kind==='lost'?'Interrupted':f.to
-          fitted(note,width/2,20,who,17,width-36,routeColor(f),780,'note-actor')
-          fitted(note,width/2,41,f.operation,18,width-14,ink,620,'note-action')
-        }
+        const nx=before?left-width-50:right+50
+        note=group(g,nx,-44,'action-note')
+        const lineStart=before?width:0, lineEnd=(before?left-9:right+9)-nx
+        path(note,'M'+lineStart+' 31L'+lineEnd+' 44',quiet,1.8,'none',{'stroke-dasharray':'3 5'})
+        path(note,'M0 0H'+(width-14)+'l14 14V50H0Z',routeColor(f),1.5,pen('paper'))
+        path(note,'M'+(width-14)+' 0v14h14',routeColor(f),1.5,pen('source'))
+        const who=f.kind==='lost'?'Interrupted':actors[f.b][0]===f.to?actors[f.b][1]:f.to
+        fitted(note,width/2,20,who,17,width-36,routeColor(f),780,'note-actor')
+        fitted(note,width/2,41,f.operation,18,width-14,ink,620,'note-action')
       }
       const hit=rect(g,0,0,w,0,0,'transparent',{class:'hit'})
       hit.addEventListener('click',()=>container.dispatchEvent(new CustomEvent('choose',{detail:i})))
@@ -539,7 +542,7 @@
       frame=frames[i]
       previousPhase=''
       const tone=routeColor(frame),broken=frame.kind==='lost'
-      stepNumber.textContent=pad(i+1)+' / '+pad(frames.length)
+      stepNumber.textContent=(i+1)+' / '+frames.length
       people.forEach(({g,glow,title},j)=>{
         const source=j===frame.a, target=j===frame.b
         const hue=source?blue:target?(broken||frame.kind==='reject'?alert:green):quiet
@@ -580,7 +583,7 @@
       rows[i].g.append(particles[1].p)
       lines=[active,rows[i].line].map(p=>({p,length:p.getTotalLength()}))
       for(const {p} of particles)attr(p,{color:tone})
-      content.textContent=byId?'Result + reference':packets[i]
+      content.textContent=byId?'Result and ID':packets[i]
       span=Math.ceil(content.getComputedTextLength())+32
       attr(plate,{x:-span/2,width:span,fill:tone})
       board.dataset.step=i+1
@@ -628,12 +631,12 @@
           last(status?.seen||0)
           if(modelEvidence){
             const seen=status?.seen||0
-            const hasDLL=status?.delivered.some(item=>item.startsWith('Result C7'))
-            const hasDocs=status?.delivered.some(item=>item.startsWith('Result D4'))
+            const hasDLL=status?.delivered.some(item=>item.kind==='inspection')
+            const hasDocs=status?.delivered.some(item=>item.kind==='reference')
             const evidence=hasDLL?['Both signatures','from Atlas are','in the model input.']:
-              hasDocs?['The model has the','reference, but no','DLL evidence yet.']:
+              hasDocs?['The LLM has the','definition. It lacks','the signatures.']:
               seen?['The question and','tool descriptions','are in the input.']:
-                ['The model has yet','to receive its','first input.']
+                ['The LLM has yet','to receive its','first input.']
             modelEvidence.forEach((row,i)=>row.textContent=evidence[i])
           }
         }
@@ -665,34 +668,33 @@
   function story(rows) {
     let input=[], seen=0, delivered=[]
     return rows.map(row=>{
-      const {from:a,to:b,label,kind,operation,state}=row.dataset
+      const {from:a,to:b,label,kind,operation,state,contextAction}=row.dataset
       const [from,to]=row.querySelector('.route').textContent.split(' → ')
-      const changes=[...row.querySelectorAll('.addition')].map(e=>e.textContent)
+      const changes=[...row.querySelectorAll('.addition')].map(e=>({text:e.textContent,kind:e.dataset.itemKind}))
       const name=row.querySelector('b').textContent
-      if(name.startsWith('Compact')) input=[]
+      if(contextAction==='compact') input=[]
       const start=input.length
       input=input.concat(changes)
-      if(to==='Model'){
+      if(to==='LLM'){
         delivered=input
         seen=input.length
       }
-      return {from,to,a:Number(a),b:Number(b),label,kind,operation,state,name,start,input,seen,delivered,
+      return {from,to,a:Number(a),b:Number(b),label,kind,operation,state,name,start,input,seen,delivered,contextAction,
         message:row.querySelector('samp').textContent,consequence:row.querySelector('p').textContent}
     })
   }
   function contextList(history,f,byId) {
     if(!f?.input.length) return history.replaceChildren()
     const list=dom('ol','')
-    const continuation=f.name==='Request a continuation'
+    const continuation=f.contextAction==='continue'
     f.input.forEach((item,i)=>{
-      const li=dom('li',i>=f.start?'fresh':'',item)
+      const li=dom('li',i>=f.start?'fresh':'',item.text)
       if(i>=f.start) li.prepend(dom('b','','Added · '))
-      const settings=/^(System|Client tool|Hosted tool) ·/.test(item)
-      if(f.to==='Model'||f.name==='Request a response'||
-        (continuation&&(!byId||settings||item.startsWith('Result C7')))){
+      if(f.to==='LLM'||f.contextAction==='initial'||
+        (continuation&&(!byId||item.kind==='setting'||item.kind==='inspection'))){
         li.classList.add('carried')
-        li.append(dom('b','',f.to==='Model'?' · In model input':' · Sent'))
-      } else if(continuation && byId) li.append(dom('b','',' · From R1'))
+        li.append(dom('b','',f.to==='LLM'?' · In model input':' · Sent'))
+      } else if(continuation && byId) li.append(dom('b','',' · From the earlier response'))
       list.append(li)
     })
     history.replaceChildren(dom('strong','','Logical context · '+f.input.length+(f.input.length===1?' item':' items')),list)
@@ -791,7 +793,7 @@
     const key=root.dataset.sequence
     const actors=JSON.parse(root.dataset.actors)
     const last=frames.length-1
-    const continuation=frames.findIndex(f=>f.name==='Request a continuation')
+    const continuation=frames.findIndex(f=>f.contextAction==='continue')
     const title=root.querySelector('h3').textContent
     const slot=dom('div','stage-slot')
     slot.dataset.diagram=key
@@ -817,7 +819,7 @@
     commands.append(speed)
     const pick=dom('select','jump')
     pick.setAttribute('aria-label','Jump to a step')
-    frames.forEach((f,i)=>pick.add(new Option(pad(i+1)+' / '+pad(frames.length)+'  ·  '+f.name,i)))
+    frames.forEach((f,i)=>pick.add(new Option((i+1)+' / '+frames.length+'  ·  '+f.name,i)))
     pick.onchange=()=>go(Number(pick.value))
     commands.append(pick)
     const layoutLabel=dom('label','layout-choice')
@@ -950,12 +952,12 @@
     function updateDetails() {
       const f=frames[index], reference=swap.checked&&index===continuation
       scene.set(index,reference)
-      heading.textContent=pad(index+1)+' · '+f.name
+      heading.textContent=(index+1)+' · '+f.name
       route.textContent=f.kind==='lost'?f.from+' × '+f.to+' · Interrupted':f.from+' → '+f.to
       const role=f.kind==='lost'?'Interruption':f.to
       activity.replaceChildren(dom('b','',role+' · '),document.createTextNode(f.operation))
-      message.textContent=reference?'Previous response R1 + result C7 + current instructions and tool settings':f.message
-      detail.textContent=reference?'The provider uses R1 to recover earlier items. The app transmits only new input and required settings. Compare the next model input with the full-history route.':f.consequence
+      message.textContent=reference?'The app sends the earlier response ID, the new inspection result and the current instructions and tool settings.':f.message
+      detail.textContent=reference?'The service uses the ID to retrieve the question and earlier tool requests. Compare the next LLM input with what the app would send if it repeated the full conversation.':f.consequence
       if(dialog.open||stage.dataset.layout==='split')caption.scrollTop=0
       pick.value=String(index)
       back.disabled=index===0

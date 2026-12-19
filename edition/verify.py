@@ -70,7 +70,7 @@ def verify(out, archive=None):
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
         if f not in {key+".html" for key in ACTIVE[ACTIVE.index("first-server"):]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
-    from .motion import TRACES
+    from .motion import TRACES, item_kind
     from .storyboard import columns, cue
     from .interaction import notation
     placed = [sc for d in docs.values() for sc in d.xpath('//section[@class="motion"]')]
@@ -90,7 +90,8 @@ def verify(out, archive=None):
             require(row.xpath("./div[@class='route']/text()")==[a+' → '+b] and
                     row.xpath("./b/text()")==[operation] and row.xpath("./samp/text()")==[message]
                     and row.xpath("./p/text()")==[outcome]
-                    and row.xpath("./div[@class='addition']/text()")==list(additions),
+                    and row.xpath("./div[@class='addition']/text()")==list(additions)
+                    and row.xpath("./div[@class='addition']/@data-item-kind")==list(map(item_kind, additions)),
                     "Transcript changed in "+title)
     for name in ("json-rpc","mcp"):
         require(not docs[name+".html"].xpath('//figure[@data-action!="read"]'),"Keep the theory read-only")

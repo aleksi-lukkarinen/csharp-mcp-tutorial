@@ -82,7 +82,7 @@
 .motion .alternative{display:flex;align-items:center;gap:.64em;min-height:44px;margin-top:.7rem;
   font:540 .95rem/1.45 system-ui;color:var(--d-ink);cursor:pointer}
 .motion .alternative input{width:1.25rem;height:1.25rem;flex-shrink:0;margin:0;accent-color:var(--d-blue)}
-.motion samp{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--d-blue);font:.92rem/1.6 ui-monospace,monospace}
+.motion samp{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--d-blue);font:500 1rem/1.5 system-ui,sans-serif}
 .motion .message{background:var(--d-code);padding:.5rem .75rem;margin:.75rem 0 0;color:var(--d-ink);border-radius:.45rem}
 .motion ol{padding-inline-start:1.7em}
 .motion li{break-inside:avoid}
