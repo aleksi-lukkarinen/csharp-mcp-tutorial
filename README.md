@@ -1,8 +1,8 @@
 # Revised textbook edition
 
-The [current review copy](review/sequence-01/README.md) contains 27 chapters, an optional Code Mode capstone and 13 interactive sequence diagrams. Download the [unpublished reading ZIP](review/sequence-01/reading-copy.zip), extract the whole folder and open `index.html`. The [review report](review/sequence-01/report.md) records the checks and remaining platform limits.
+The [current review copy](review/uml-01/README.md) contains 27 chapters, an optional Code Mode capstone and 13 animated interactions with participant maps, UML sequence diagrams and a choice of light or dark themes. Download the [unpublished reading ZIP](review/uml-01/reading-copy.zip), extract the whole folder and open `index.html`. The [review report](review/uml-01/report.md) records the checks and remaining platform limits.
 
-The [earlier four-part review](review/four-parts-01/README.md) and its evidence remain available.
+The preceding [animated review](review/sequence-01/README.md) and [four-part review](review/four-parts-01/README.md) remain available with their evidence.
 
 Use the [current plan](edition/PLAN.md) and [authoring workflow](edition/WORK.md). The text below records the previous pilot. Its chapter order, starter and publisher are historical.
 

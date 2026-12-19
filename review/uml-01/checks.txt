@@ -1,0 +1,187 @@
+Assembly Inspector · Debian GNU/Linux 13 x86-64 · 19 December 2026
+ZIP SHA-256 c1f34f7b93cfe0823cf590e97e86cfaba6aae11eb38d4a92dcb041e3922a320f
+Inventory SHA-256 fe5f4898c80876bb046a610b7de7bd9a6647d21fab87bf92b4c63723083ef0b4
+Build, review and check commands completed with exit 0. Negative trials have their own expected exits.
+Excerpts omit local paths, repeated lines, timing details and process identifiers.
+See report.md for method, scope and outstanding platform checks.
+
+Existing solution · .NET SDK 10.0.405
+-------------------------------------
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+Test run summary: Passed!
+total: 11
+failed: 0
+succeeded: 11
+skipped: 0
+
+Isolated rebuild
+----------------
+PASS · standalone · 1097 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · isolated build from the tracked source at 65c9966 produced the exact ZIP
+
+Previous edition and current ZIP
+--------------------------------
+Current zip_sha256 c1f34f7b93cfe0823cf590e97e86cfaba6aae11eb38d4a92dcb041e3922a320f
+Current inventory_sha256 fe5f4898c80876bb046a610b7de7bd9a6647d21fab87bf92b4c63723083ef0b4
+PASS · 56 reader files and 15 unchanged companion files
+PASS · 765 listings retain their chapter, anchor, action, target and source text
+PASS · 1253 bookmark destinations and 299 section headings
+PASS · 252 links to 200 distinct URLs match the earlier live audit
+PASS · 13 sequences with 102 steps
+PASS · both helper routes match the prior direct runs, including 218 later trials each
+
+Edition tests, protocol checks, rejected corruptions and sequence checks
+------------------------------------------------------------------------
+Ran 29 tests
+OK
+Direct dependencies: modelcontextprotocol.core
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · standalone · 1097 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · six worksheet pairs and two notifications, including distinct string and number IDs
+PASS · 12 MCP frames, paired IDs, schemas, outcomes and result equivalence
+PASS · eight expanded and one-line pairs, test request and six hand replies
+Correctly rejected: combined landing page - The index must not contain lessons
+Correctly rejected: chapter replaced with inline jump - Broken local link index.html single-file.html#unit-prerequisites
+Correctly rejected: wrong contents link - Broken local link first-server.html chapters.html#contents
+Correctly rejected: missing optional reader - Missing or unexpected file in site
+Correctly rejected: wrong fragment - Broken local link index.html introduction.html#lost
+Correctly rejected: wrong previous or next link - Navigation mismatch introduction
+Correctly rejected: renumbered bookmark - Bookmark mapping changed
+Correctly rejected: hidden edit - Stale page first-server.html
+Correctly rejected: hidden request - Stale page handwritten-requests.html
+Correctly rejected: missing client - Missing or unexpected file in site
+Correctly rejected: hidden reply - Stale page handwritten-replies.html
+Correctly rejected: duplicate section - Broken local link sdk-selection.html prerequisites.html#sdk
+Correctly rejected: missing page - Missing or unexpected file in site
+Correctly rejected: modified binary - Checkpoint drift
+Correctly rejected: broken single-file target - Stale single-file edition
+Correctly rejected: missing capstone - Missing or unexpected file in site
+Correctly rejected: missing application instructions - Missing or unexpected file in site
+Correctly rejected: unreachable listing - Stale page dynamic-tools.html
+Correctly rejected: standalone stylesheet missing - Stale single-file edition
+Correctly rejected: damaged embedded download - Stale single-file edition
+Correctly rejected: no task recovery - Missing or unexpected file in site
+Correctly rejected: no second provider - Missing or unexpected file in site
+Correctly rejected: missing security chapter - Missing or unexpected file in site
+Correctly rejected: wrong diagram - Each illustrated sequence must occur once
+Correctly rejected: wrong diagram destination - Wrong diagram route or state in What does a tool description tell the client?
+Correctly rejected: altered activation - Interaction notation changed in What does a tool description tell the client?
+Correctly rejected: false successful delivery - Wrong diagram route or state in How does a client catch up after a disconnection?
+Correctly rejected: changed task transcript - Transcript changed in What survives a restart?
+Correctly rejected: false DLL evidence - Transcript changed in How a documentation search and a local inspection answer two questions
+Correctly rejected: dropped continuation - Wrong diagram route or state in How an application manages a local tool call
+Correctly rejected: incorrect boolean controls - Stale page elicitation.html
+Correctly rejected: missing guarded trial - Broken local link index.html resources.html#guarded-retry
+Correctly rejected: wrong policy bookmark - Broken local link index.html identity.html#policy-test
+Correctly rejected: added starter - Missing or unexpected file in site
+Correctly rejected: changed comparison project - Checkpoint drift in atlas-replies-v1
+Correctly rejected: changed final project - Comparison drift assembly-inspector-final
+PASS · 36 corrupted candidates rejected
+PASS · 13 sequences · 102 steps · positions, arrows, outcomes, playback and context
+PASS · six samples per message · emission, named payload, travel direction, processing, interruption and removal
+PASS · clock, speed, pause, replay, keyboard, reduced motion
+PASS · light · 38 graph connections · 80 action notes · lowest sampled text contrast 5.74 to 1
+PASS · dark · 38 graph connections · 80 action notes · lowest sampled text contrast 7.18 to 1
+PASS · appearance across chapters, reload and dialog · evidence at model delivery
+PASS · layout, slider and visible step agree after chapter navigation, reload and Back
+PASS · paused transfers stay on the selected row when switching layouts
+PASS · 42 layouts · auto, manual, expanded, rotation, local pan, arrow selection and persistence
+PASS · both readers · static transcripts, print, offline storage fallback, touch and no external assets
+
+Chromium · local origins
+------------------------
+PASS · standalone · 1097 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · 37 separate pages and returns, 32 Next and Previous pairs, optional reader and old bookmarks · scripts True
+PASS · 15 browser downloads from loopback
+PASS · isolated HTML with scripts off · all chapter and remedy links
+PASS · 765 exact Copy payloads
+PASS · isolated HTML with scripts on · all chapter and remedy links
+PASS · 37 separate pages and returns, 32 Next and Previous pairs, optional reader and old bookmarks · scripts False
+PASS · 228 layouts, keyboard, storage, copy payload, Back, aliases, print, no JS via local origin only (file URLs untested)
+
+Touch emulation and PDF text
+----------------------------
+PASS · Chromium touch emulation at 360 CSS pixels · 38 pages within viewport · Next and Back on 13 sequences
+PASS · A4 PDF text in 10 chapters · 102 transcript titles, payloads and explanations
+
+Context counts · three diagrams in the two readers and both themes
+------------------------------------------------------------------
+PASS · introduction.html light · 44 steps · two counter values, lit blocks, scale and history
+PASS · introduction.html dark · 44 steps · two counter values, lit blocks, scale and history
+PASS · single-file.html light · 44 steps · two counter values, lit blocks, scale and history
+PASS · single-file.html dark · 44 steps · two counter values, lit blocks, scale and history
+
+Saved layout through Contents under a nested path, extra views and file URL strings
+-----------------------------------------------------------------------------------
+PASS · all 13 diagrams through Contents · stack dark · storage blocked True
+PASS · all 13 diagrams through Contents · split light · storage blocked True
+PASS · all 13 diagrams through Contents · auto dark · storage blocked True
+PASS · 40 HTML files · 4729 local links resolved as Windows file URLs · 3189 chapter links with settings · 526 unchanged web or data links
+PASS · all 13 diagrams through Contents · stack dark · storage blocked False
+PASS · all 13 diagrams through Contents · split light · storage blocked False
+PASS · all 13 diagrams through Contents · auto dark · storage blocked False
+PASS · dark 162 expanded layouts · panel heights, toolbar and page widths
+PASS · light 162 expanded layouts · panel heights, toolbar and page widths
+PASS · no external loads or script errors
+
+Comparison downloads and stdio · unchanged projects checked in UML 03
+---------------------------------------------------------------------
+PASS · standalone · 1097 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · reconstructed project and supplied inputs agree with atlas-stdio-v1
+Direct dependencies: modelcontextprotocol.core, serilog, serilog.sinks.console
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · 12 live frames, advertised input and structured output schemas
+PASS · reconstructed project and supplied inputs agree with atlas-wire-v1
+PASS · eight typed messages, refusal, unsupported revision, recovery, EOF exit 0
+PASS · reconstructed project and supplied inputs agree with atlas-client-v1
+PASS · equivalent absolute launch from another folder. Web UI untested.
+PASS · reconstructed project and supplied inputs agree with atlas-replies-v1
+PASS · manual true · exit 0
+PASS · manual fake · exit 0
+PASS · manual error · exit 2
+PASS · manual mismatch · exit 3
+PASS · first four comparison projects and their protocol cases
+PASS · extracted atlas-scans-v1
+PASS · extracted atlas-evidence-v1
+PASS · extracted atlas-tasks-v1
+PASS · extracted atlas-hosts-v1
+PASS · extracted atlas-integrations-v1
+PASS · extracted assembly-inspector-final
+
+Review of the extracted reading ZIP and both helper routes
+----------------------------------------------------------
+PASS · standalone · 1097 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+Direct dependencies: modelcontextprotocol.core, serilog, serilog.sinks.console
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · reconstructed project and supplied inputs agree with atlas-stdio-v1
+PASS · eight typed messages, refusal, unsupported revision, recovery, EOF exit 0
+PASS · reconstructed project and supplied inputs agree with atlas-wire-v1
+PASS · reconstructed project and supplied inputs agree with atlas-client-v1
+PASS · manual true · exit 0
+PASS · manual fake · exit 0
+PASS · manual error · exit 2
+PASS · manual mismatch · exit 3
+PASS · reconstructed project and supplied inputs agree with atlas-replies-v1
+PASS · direct · download · through the capstone · real server restored
+PASS · direct · copy · through the capstone · real server restored
+Record and evidence locations checked. Human assessment pending. Publication disabled.
+
+Direct file access attempt · unresolved browser policy limit
+------------------------------------------------------------
+Chromium 156.0.8078.79
+Opening the local reading copy scripts True Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR
+Opening the local reading copy scripts False Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR
+
+Recordings · H.264, 24 frames per second · final interactive pages from UML 08
+------------------------------------------------------------------------------
+chain.mp4 · h264,1760,1152,66.666667,1600 · PASS · complete decode
+discover.mp4 · h264,1344,842,20.000000,480 · PASS · complete decode
