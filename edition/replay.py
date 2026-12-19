@@ -33,7 +33,7 @@ def command(code, kind):
                 for t in args) and "\n" not in code, "Unsupported command format")
     if kind=="command":
         require(args[1] in ("new","build","sln","add","restore","--version")
-                or args[1:] == ["test","--project","Tests/Tests.csproj"], "Unknown command")
+                or args[1:] == ["run","--file","SchemaLab.cs"] or args[1:] == ["test","--project","Tests/Tests.csproj"], "Unknown command")
     else:
         require(args[1]=="Server/bin/Debug/net10.0/Server.dll", "Launch the built reader program")
     return args
@@ -184,7 +184,7 @@ def continue_lesson(site, docs, base, shell, postman):
     """Apply new edits to the same reader-built solution, in the order printed."""
     record = {"client": [], "postman": []}
     allowed = {6: {"Tests/WireTests.cs"}, 7: {"Client/Program.cs"},
-               8: {"Client/HandTransport.cs", "Client/Program.cs"}}
+               8: {"Client/HandTransport.cs", "Client/Program.cs", "SchemaLab.cs"}}
     for number, name in enumerate(PRACTICE, 6):
         doc = docs[name + ".html"]
         written = set()
@@ -205,6 +205,12 @@ def continue_lesson(site, docs, base, shell, postman):
             elif action == "command":
                 args = command(code, action)
                 proc = execute(args, base, shell)
+                if args[1] == "run":
+                    lines = proc.stdout.strip().splitlines()
+                    require(lines == ["normal | Y Y Y", "missing name | N Y N", "missing path | N Y N",
+                                      "number | N N N", "null | N N N", "outside | Y Y Y", "zero matches | Y Y Y"], "Schema loss")
+                    record["projection"]=lines
+                    events.append("schema")
                 if args[1] == "test":
                     check_test_summary(proc.stdout, 2)
                     events.append("test")
@@ -234,7 +240,7 @@ def continue_lesson(site, docs, base, shell, postman):
         require(written == allowed[number], "Missing reader edit")
         required = {6: ["raw", "test"], 7: ["list-client", "run-found", "run-miss", "run-refusal", "run-again",
                                             *(f"postman-{i}" for i in range(5))],
-                    8: ["manual", "restore-real"]}
+                    8: ["manual", "schema", "restore-real"]}
         require(events == required[number], f"Missing or reordered exercise in {number}: {events}")
         if (site/ARCHIVE).exists():
             compare(base, site, number)
@@ -266,7 +272,7 @@ def run(candidate, shells=(), postman=False, evidence=None):
                 info.update(shell=label, helper=route, inventory_sha256=digest(site/"inventory.json"))
                 file = label.replace(" ", "-").lower() + "-" + route + ".json"
                 write(evidence/file, json.dumps(info, indent=2) + "\n")
-        print(f"PASS · {label} · {route} · through stage {len(ACTIVE)} · real server restored")
+        print(f"PASS · {label} · {route} · through the capstone · real server restored")
         return served
 
     pairs = [(shell, route) for shell in shells or [None] for route in ("copy", "download")]

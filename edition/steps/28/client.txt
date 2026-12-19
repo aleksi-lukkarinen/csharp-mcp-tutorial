@@ -1,0 +1,2 @@
+    if (args is ["origins", "compare" or "permissions" or "disconnect"])
+        return await Origins.Run(client, args[1]);

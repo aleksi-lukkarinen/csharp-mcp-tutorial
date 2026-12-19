@@ -31,7 +31,7 @@ def combine(out, pages):
     intro.text = ("Read the whole book in this file. Select a chapter title to jump to it. "
                   "The exercises and downloads work without a website. External references need internet access.")
     files = main.get_element_by_id("files").getnext()
-    files.text = ("Save the two inputs below for Chapter 5. If a viewer blocks downloads, extract "
+    files.text = ("Save the two inputs below for Chapter 4. If a viewer blocks downloads, extract "
                   "the reading ZIP and use the files in its top folder. Follow ")
     for name in ["index.html", *pages]:
         if name == "index.html":

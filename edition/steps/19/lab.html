@@ -14,7 +14,7 @@
 <p>The first branches handle the two new checks, save a report or read a resource. For a binary resource we report its size. Restrict demonstrations that assume a fresh shelf or a different advertised capability to one-shot use. Next move the existing command bodies into the same function.</p>
 <source path="Client/Program.cs" end="155"/>
 <p>Here the function’s parameter <code>args</code> holds the words of one command. Check how a progress request or a cancellation reaches the same method you tested earlier. Keep the report, prompt, question and history commands in this function too.</p>
-<source path="Client/Program.cs" end="172"/>
+<source path="Client/Program.cs" end="173"/>
 <p>Finally keep the original catalog lookup and two-argument search. A session recognizes the three sample search words. One-shot searches still accept a custom fragment. The lookup also handles a catalog with no search tool, a case we will meet again.</p>
 <source path="Client/Program.cs"/>
 <build/>
@@ -39,7 +39,7 @@ quit</listing>
 <run expect="-32602" exit="2">read atlas://reports/1</run>
 <p>Why has a perfectly good URI failed? Compare the process number with the session you just ended. Start another session in each tab, repeat the first two prompt lines and quit. A new report with the same spelling can exist in this new child.</p>
 <h2 id="lab-in-memory">Force the second reply to arrive first</h2>
-<p>Open the test project file and add a reference to the client as well as the server. This lets us call client code directly in later tests. The project still uses the MSTest SDK selected in Chapter 5.</p>
+<p>Open the test project file and add a reference to the client as well as the server. This lets us call client code directly in later tests. The project still uses the MSTest SDK selected in Chapter 4.</p>
 <source path="Tests/Tests.csproj"/>
 <p>Build a tiny test peer in the test itself. A <code>Pipe</code> gives us a writer and a reader. Use one pipe in each direction. The first signal says the Åbo request has arrived. The second lets that request finish. A deadline turns an unexpected wait into a failed test.</p>
 <source path="Tests/PeerTests.cs" end="32"/>

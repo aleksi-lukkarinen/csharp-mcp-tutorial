@@ -66,9 +66,9 @@ def verify(out, archive=None):
             dest = u.path or f
             require(dest in actual and (not u.fragment or u.fragment in ids.get(dest,set())),
                     "Broken local link "+f+" "+url)
-        require(not doc.xpath("//listing | //course-map | //practice | //source | //run | //build | //history"), "Unexpanded template "+f)
+        require(not doc.xpath("//listing | //course-map | //practice | //source | //run | //build | //history | //animation | //project-build | //project-run"), "Unexpanded template "+f)
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
-        if f not in {key+".html" for key in ACTIVE[4:]}:
+        if f not in {key+".html" for key in ACTIVE[ACTIVE.index("first-server"):]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
     landing = docs["index.html"]
     require(not landing.xpath("//article|//figure|//pre"), "The index must not contain lessons")
@@ -99,7 +99,7 @@ def verify(out, archive=None):
     expected_aliases.update(previous_bookmarks(out, [page(u) for u in units]))
     require(live == expected_aliases, "Bookmark mapping changed")
     map_items=docs["introduction.html"].xpath('//ol[@class="map"]/li')
-    require(len(map_items)==26 and not any(li.xpath('.//dd//a') for li in map_items), "Invalid course map")
+    require(len(map_items)==len(ACTIVE) and not any(li.xpath('.//dd//a') for li in map_items), "Invalid course map")
     for i,li in enumerate(map_items):
         require(li.xpath(".//a/@href")==([page(units[i])] if i<len(ACTIVE) else []),"Wrong course map link")
     doc=docs["first-server.html"]

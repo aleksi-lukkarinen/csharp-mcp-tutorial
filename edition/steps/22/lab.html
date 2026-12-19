@@ -19,12 +19,20 @@
 <p>Then ask the same child about two file paths. The positive case needs two records. In the second case require the known refusal text as well as a tool error. A missing tool or a crashed server is a different result.</p>
 <source path="Client/IdentityDemo.cs"/>
 <p>Make the comparison a single-invocation command. A session cannot retroactively set the environment of the server it started.</p>
+<h2 id="policy">Where would a protected service stop?</h2>
+<p>Return to the <a href="transport.html#challenge">illustrative HTTP deployment</a>. We will model five decisions in ordinary C#. Use only the invented names below. Imagine separate observers at the OAuth client, the resource server and the downstream boundary. The first knows whether the response comes from the expected issuer. The second has already validated a credential and checks its intended recipient, or <em>audience</em>, and the permission needed to read the report. The third refuses to pass the caller’s token on to another service.</p>
+<p>Put these observations in one function so we can vary one fact per call. The words and Boolean values stand for decisions made elsewhere. This function could never validate a real token. Notice that <code>forward</code> describes an additional action. Permission to read a report says nothing about sending credentials elsewhere.</p>
+<source path="Client/PolicyCases.cs"/>
+<p>Add the switches for both experiments to the client.</p>
 <source path="client.txt"/>
 <build/>
+<p>Read the five rows in <code>Run</code> from left to right. Cover the return value of each branch and predict the first decision that stops the request. Then check your predictions.</p>
+<run expect="stop before redemption | wrong audience | insufficient scope | no passthrough | read allowed">policy</run>
+<p>For a response from an unexpected issuer, the client must stop before exchanging the authorization code. In the next two cases the resource server must reject the request even if a different service would allow it. In the fourth case a downstream call needs its own appropriate authorization. Only the final case has all the permissions this one read requires. No credential has crossed a process boundary here. We have tested a decision table and the rest of the lesson still runs over stdio.</p>
 <h2 id="lab-cross">Check each prediction with one fresh process</h2>
 <run expect="missing | public 2 | sibling refused">identity missing</run>
 <run expect="rejected | public 2 | sibling refused">identity invalid</run>
 <run expect="accepted: compare both declarations | public 2 | sibling refused">identity valid</run>
 <p>Only the note changes. All three invocations exit successfully because the expected refusals were part of the test. Check the two call numbers and the two different request IDs under one process number per trial. Inspect the ordinary diagnostic lines. We should see the public file decision and a redacted path for the sibling. Share just the three outcomes.</p>
-<p>To investigate an unexpected result, attach in each editor as in <a href="first-server.html#attach">Chapter 5</a> using the public server with the two roots and no setting. Break at the <code>Lookup</code> expression. In Inspector run <code>lookup_note</code> with no arguments. Expect the missing branch. Continue and call the ordinary search. Place another breakpoint on the store’s lookup to verify where the sibling request ends. Avoid expanding the process environment. A debugger that local policy blocks leaves this check open.</p>
+<p>To investigate an unexpected result, attach in each editor as in <a href="first-server.html#attach">Chapter 4</a> using the public server with the two roots and no setting. Break at the <code>Lookup</code> expression. In Inspector run <code>lookup_note</code> with no arguments. Expect the missing branch. Continue and call the ordinary search. Place another breakpoint on the store’s lookup to verify where the sibling request ends. Avoid expanding the process environment. A debugger that local policy blocks leaves this check open.</p>
 </div>

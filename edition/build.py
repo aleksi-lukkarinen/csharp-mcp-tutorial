@@ -18,10 +18,32 @@ from .assets import ROOT, ED, CONTROLS, FILES, data, digest, make, read, require
 
 h = html.escape
 TITLE = "Building a C# MCP Assembly Inspector"
-OPENING = ["prerequisites", "introduction", "json-rpc", "mcp", "first-server"]
+FRONT = ["preface", "audience", "reading-guide", "prerequisites", "companions"]
+OPENING = FRONT + ["introduction", "json-rpc", "mcp", "first-server"]
 PRACTICE = ["handwritten-requests", "first-client", "handwritten-replies"]
-COUNT = 26
-ACTIVE = OPENING + PRACTICE + [c["id"] for c in data(ED/"manifest.json")["chapters"][8:COUNT]]
+ACTIVE = OPENING + PRACTICE + [
+    "finding-assemblies", "progress", "cancellation", "tracing", "failures",
+    "resources", "prompts", "elicitation", "changes", "package-history", "diagnostic-client",
+    "advanced-shells", "tasks", "host-capabilities", "transport", "identity",
+    "dynamic-tools", "discovery", "multiple-servers", "security", "code-mode"]
+PARTS = [
+    ("Before you begin", 5),
+    ("I · From a Question to a Working MCP Application", 7),
+    ("II · Building a Dependable Inspection Tool", 5),
+    ("III · Turning an Investigation into a Repeatable Operation", 8),
+    ("IV · Integrating MCP Applications Safely", 7),
+    ("Optional capstone", 1)]
+COUNT = len(ACTIVE)
+
+
+def groups(units):
+    first = 0
+    for part,size in PARTS:
+        yield part, units[first:first+size]
+        first += size
+    require(first == COUNT, "Bad part boundaries")
+
+
 ACTIONS = {
     "first-server": {"command","mkdir","write","replace","append","before","after","fixture","helper","run","stdout","stderr","serve"},
     "handwritten-requests": {"raw", "send", "command", "write", "append"},
@@ -29,7 +51,7 @@ ACTIONS = {
     "handwritten-replies": {"command", "write", "replace", "append", "client", "manual", "answer"},
 }
 LABELS = {"proof": "Author proof · Partial chapters · Work in progress",
-          "review": f"Editorial review · {min(COUNT,25)} chapters" + (" and capstone" if COUNT==26 else "") + " · Unpublished"}
+          "review": "Editorial review · 27 chapters and optional capstone · Unpublished"}
 fmt = HtmlFormatter(nowrap=True, style="friendly")
 
 
@@ -37,10 +59,12 @@ def select(m, mode):
     require(mode in LABELS, "A release requires a separate, owner-approved workflow")
     chapters, extras = m["chapters"], m["extras"]
     require(len(ACTIVE) == len(chapters), "Every planned unit must be included")
-    require([c["number"] for c in chapters] == [*range(1, 26), None], "Unexpected chapter sequence")
+    require([c["number"] for c in chapters] == [None]*len(FRONT) + [*range(1, 28), None], "Unexpected chapter sequence")
     ids = [slug(c["id"]) for c in chapters + extras]
     require(len(ids) == len(set(ids)) and not {"index", "chapters", "single-file"}.intersection(ids), "Duplicate or reserved page ID")
-    require(ids[:len(ACTIVE)] == ACTIVE and ids[24:26] == ["advanced-shells", "code-mode"], "Course order changed")
+    require(ids[:len(ACTIVE)] == ACTIVE, "Course order changed")
+    require([course.stage(c) for c in chapters[len(FRONT):]] == [*range(2,9),*course.ORDER],
+            "Source stage drift")
     for item in chapters:
         for field in ("entry", "goal", "tools", "action", "summary", "title"):
             require(item[field].strip(), "Missing course-map field " + field)
@@ -86,7 +110,7 @@ def wrap(title, content, mode, extra=""):
 def course_map(m, units):
     items = []
     for c in m["chapters"]:
-        name = f'{c["number"] or "Bonus"}. {c["title"]}'
+        name = (str(c["number"])+". " if c["number"] else "") + c["title"]
         name = link(page(c), name) if c in units else h(name)
         fields = "".join(f"<dt>{k}</dt><dd>{h(c[v])}</dd>" for k,v in
                          (("Entry","entry"),("Goal","goal"),("Tools","tools"),("Activity","action")))
@@ -100,7 +124,7 @@ def figure(item, c, n, out):
     code = item.text or ""
     if not action.startswith("stage-"):
         code = code.strip("\n")
-    require(action == "read" or (course.number(c)>=9 and action.startswith("stage-")) or action in ACTIONS.get(c["id"], ()), "Invalid action for " + c["id"])
+    require(action == "read" or (course.stage(c)>=9 and action.startswith("stage-")) or action in ACTIONS.get(c["id"], ()), "Invalid action for " + c["id"])
     require(not list(item), "Use CDATA in listing "+key)
     if action in ("send", "answer"):
         require(item.get("lang") == "json" and "\n" not in code, "Expected a single JSON line")
@@ -117,9 +141,10 @@ def figure(item, c, n, out):
         printed = printed.removesuffix("\n")
     file = item.get("file","")
     number = str(c.get("number") or ("B" if c["id"]=="code-mode" else c["id"]))+"."+str(n)
+    caption = f"Prerequisites · Listing {n}" if c["id"]=="prerequisites" else f"Listing {number}"
     f = dom.fragment_fromstring(f'''<figure id="{key}" data-action="{action}" data-file="{h(file)}">
-<figcaption><span>Listing {number} · {h(label)}</span>
-<button hidden type="button" aria-label="Copy listing {number}">Copy</button></figcaption>
+<figcaption><span>{caption} · {h(label)}</span>
+<button hidden type="button" aria-label="Copy {caption.lower()}">Copy</button></figcaption>
 <pre tabindex="0"><code>{printed}</code></pre></figure>''')
     require(f.xpath('.//code')[0].text_content()==code, "Copy mismatch "+key)
     return f
@@ -153,18 +178,22 @@ def chapter(c, m, units, out, mode):
         t.getparent().replace(t,replacement)
     headings = body.xpath(".//h2")
     require(bool(headings), "Missing sections "+c["id"])
-    if 9 <= course.number(c) <= 25:
+    if c.get("number"):
         for index, heading in enumerate(headings, 1):
-            prefix = f"{course.number(c)}.{index} "
-            if not (heading.text or "").startswith(prefix):
-                require(not (heading.text or "")[:1].isdigit(), "Section order in "+c["id"])
-                heading.text = prefix + (heading.text or "")
+            prefix = f"{c['number']}.{index} "
+            import re
+            heading.text = prefix + re.sub(r"^\d+\.\d+ +", "", heading.text or "")
+    from .motion import expand as illustrate
+    illustrate(body)
     links = ''.join("<li>"+link("#"+slug(t.attrib["id"]),"".join(t.itertext()))+"</li>" for t in headings)
     local = f'<nav aria-label="Sections" class="within"><ul>{links}</ul></nav>'
-    number = course.number(c)
-    label = "Capstone" if number==26 else f"Chapter {number:02}" if number else "Common issues"
+    number = c.get("number")
+    label = "Common issues"
+    if c["id"] in ACTIVE:
+        part = next(title for title,items in groups(units) if c in items)
+        label = f"Part {part.split(' · ')[0]} · Chapter {number:02}" if number else part
     navigation = [link("index.html#contents", "Contents")]
-    if number:
+    if c["id"] in ACTIVE:
         i = units.index(c)
         if i:
             navigation.insert(0, link(page(units[i-1]), "Previous · "+units[i-1]["title"]))
@@ -184,8 +213,8 @@ def chapter(c, m, units, out, mode):
 
 
 def index(m, units, mode, out):
-    def group(group):
-        return "<ol>"+''.join(f'<li><span>{c.get("number","•") or "B"}</span><div>{link(page(c),c["title"])}'
+    def group(group,kind="course"):
+        return f'<ol class="{kind}">'+''.join(f'<li><span>{c.get("number") or "·"}</span><div>{link(page(c),c["title"])}'
                               +f'<p>{h(c["summary"])}</p></div></li>' for c in group)+"</ol>"
     aliases = anchor_names(m,units)
     aliases.update(previous_bookmarks(out, [page(u) for u in units]))
@@ -208,8 +237,9 @@ addEventListener('hashchange',followBookmark); followBookmark();
                   "7af15043a64240d18b7241d37ba40de27c25fecb/fixtures/Atlas/Reader.cs")
     content = (f'<section class="cover"><p class="kicker">Model Context Protocol</p><h1>{TITLE}</h1>'
                +f'<p class="lead">{intro} <a href="single-file.html">Read the whole book on one page</a>.</p></section><nav id="contents" aria-label="Contents">'
-               +'<h2>Chapters</h2>'+group(units[:len(ACTIVE)])+'<h2>Common issues</h2>'+group(units[len(ACTIVE):])+'</nav>'
-               +'<h2 id="files">Files for Chapter 5</h2>'
+               +"".join("<h2>"+h(title)+"</h2>"+group(items) for title,items in groups(units))
+               +'<h2>Common issues</h2>'+group(units[COUNT:],"remedies")+'</nav>'
+               +'<h2 id="files">Files for Chapter 4</h2>'
                +'<p>The two inputs for your empty workspace are the sample DLL and the C# metadata reader. '
                 'Follow <a href="first-server.html#inputs">the placement instructions</a> before copying them.</p>'
                +'<nav class="downloads" aria-label="Sample files and checksums">'+downloads+'</nav>'
@@ -217,15 +247,15 @@ addEventListener('hashchange',followBookmark); followBookmark();
                 '<a href="Atlas-NOTICE.txt">redistribution terms</a> and optional '
                +link(provenance, "fixture source")+'.</p>')
     if mode == "review":
-        content += (f'<h3 id="comparison">After completing Chapter 5</h3>'
+        content += (f'<h3 id="comparison">After completing Chapter 4</h3>'
                     f'<p>For comparison or recovery, extract <a href="{ARCHIVE}" download>{ARCHIVE}</a> '
                     'into a separate folder. Open its Inspector.slnx and compare the files with your work. '
                     'The checkpoint contains the finished source, tests and public fixture. '
-                    'Build and test it from its own folder with the same commands as in Chapter 5. '
+                    'Build and test it from its own folder with the same commands as in Chapter 4. '
                     'Keep your three practice folders intact.</p>')
     content += '<h2>Comparison projects for the next three chapters</h2>'
     for number, (name, _) in STAGES.items():
-        content += f'<h3 id="check-{number}">After completing Chapter {number}</h3>'
+        content += f'<h3 id="check-{number}">After completing Chapter {number-1}</h3>'
         if mode == "review":
             content += f'<p><a href="{name}.zip" download>{name}.zip</a> · '
             content += {6: "The server and its first process test.",
@@ -238,21 +268,27 @@ addEventListener('hashchange',followBookmark); followBookmark();
     if mode=="review" and COUNT>=13:
         content += '<h2 id="projects">Later files and recovery projects</h2>'
         if COUNT>=18:
-            content += '<p>Chapter 18 · <a href="atlas-history.zip" download>Public Atlas version data and checksums</a></p>'
+            content += '<p>Chapter 17 · <a href="atlas-history.zip" download>Public Atlas version data and checksums</a></p>'
         for n,key in course.GROUPS.items():
             if n<=COUNT:
-                name="Final solution including the capstone" if n==26 else f"After Chapter {n}"
+                name="Final solution including the capstone" if n==26 else f"After Chapter {course.display(n)}"
                 content += f'<p id="after-{n}"><a href="{key}.zip" download>{name}</a></p>'
         content += ('<p>For comparison, extract a project into a fresh folder. Open Inspector.slnx. '
                     'Use the build and test commands at the end of the corresponding chapter. '
-                    'Keep your own workspaces separate.</p>')
+                    'Keep your own workspaces separate.</p>'
+                    '<p>Some recovery folders include separate projects outside the solution. If present, use the '
+                    'build instructions for <a href="tasks.html#lifetime">TasksLab</a>, '
+                    '<a href="transport.html#lab-project">Loopback</a>, '
+                    '<a href="multiple-servers.html#catalogue">Reference</a> and '
+                    '<a href="security.html#witness">Witness</a> before starting their exercises. '
+                    'The downloads contain no live processes, accounts or saved task records.</p>')
     return wrap(TITLE,content+legacy,mode,script)
 
 
 def shared():
     return {"book.css":"\n".join([read(CONTROLS/"reader-controls.css"),fmt.get_style_defs("pre"),
-                                  read(ROOT/"publishing/book.css"),read(ED/"layout.css")]),
-            "reader.js":read(CONTROLS/"reader-controls.js")+"\n"+read(ED/"copy.js")}
+                                  read(ROOT/"publishing/book.css"),read(ED/"layout.css"), read(ED/"motion.css")]),
+            "reader.js":read(CONTROLS/"reader-controls.js")+"\n"+read(ED/"copy.js")+"\n"+read(ED/"motion.js")}
 
 
 def render(out, m, mode):

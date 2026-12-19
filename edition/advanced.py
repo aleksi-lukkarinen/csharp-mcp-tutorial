@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from .assets import require, read, write, digest
 from .conversation import argv
-from .course import BUILD
+from .course import BUILD, ORDER, progression, display
 from .course import TEST, LAUNCH, SNIPPETS, state, GROUPS, package
 
 LOOPBACK = "dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1"
@@ -17,14 +17,15 @@ LOOPBACK = "dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1"
 
 def trial(base, shell, code, status, marker, seconds=100):
     require(re.fullmatch(r"[A-Za-z0-9._:/ -]+",code) and (".." not in code)
-            and (code in (BUILD,TEST,LOOPBACK) or code.startswith(LAUNCH+" ")), "Unexpected command "+code)
+            and (code in (BUILD,TEST,LOOPBACK) or code.startswith(LAUNCH+" ")
+                or re.fullmatch(r"dotnet (?:build (?:TasksLab/TasksLab|Reference/Reference|Witness/Witness)\.csproj --disable-build-servers -m:1|TasksLab/bin/Debug/net10.0/TasksLab\.dll(?: [a-zA-Z0-9._-]+)*)",code)), "Unexpected command "+code)
     env = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en-US")
     proc = subprocess.run(argv(code.split(),shell),cwd=base,capture_output=True,encoding="utf-8",
                           errors="replace",env=env,timeout=seconds)
     both = proc.stdout+"\n"+proc.stderr
     require(proc.returncode==status and marker in both,
             f"{code} expected {status} / {marker}, got {proc.returncode}\n"+both[-1800:])
-    if code in (BUILD,LOOPBACK):
+    if code.startswith("dotnet build "):
         require("0 Warning(s)" in both and "0 Error(s)" in both, "Inspect compiler diagnostics "+both[-1200:])
         marker="0 warnings and 0 errors"
     elif code==TEST:
@@ -46,6 +47,8 @@ def place_files(n,base,site):
             for name in z.namelist():
                 require(name.startswith("cache/") and ".." not in name and "\\" not in name, "Unsafe entry")
                 z.extract(name,base/"fixtures")
+    if n in (27,28,29):
+        (base/{27:"TasksLab",28:"Reference",29:"Witness"}[n]).mkdir()
     if n==21:
         (base/"Loopback").mkdir()
 
@@ -59,6 +62,8 @@ def step(n,doc,site,base,shell):
         key=f.get("data-file")
         if action in ("build","test","loopback"):
             require(code==dict(build=BUILD,test=TEST,loopback=LOOPBACK)[action],"Unexpected build step")
+            result=trial(base,shell,code,0,"",300)
+        elif action=="project":
             result=trial(base,shell,code,0,"",300)
         elif action=="run":
             want=f.getnext().xpath("./code")[0].text
@@ -78,7 +83,7 @@ def step(n,doc,site,base,shell):
             write(dest,(read(dest) if action=="append" else "")+code)
             continue
         rows.append(dict(result,listing=f.get("id"),section=f.xpath("preceding::h2[1]/@id")[0]))
-    require(any(r["command"]==TEST for r in rows),f"Chapter {n} needs a test run")
+    require(any(r["command"]==TEST for r in rows) or (n==27 and any("TasksLab.dll" in r["command"] for r in rows)),f"Chapter {n} needs a test run")
     for k,v in state(n).items():
         require(read(base/k)==v, f"Source mismatch after {n} in {k}")
     if n in GROUPS and (site/(GROUPS[n]+".zip")).is_file():
@@ -94,7 +99,7 @@ def step(n,doc,site,base,shell):
 
 def complete(site,docs,base,shell):
     from .build import ACTIVE
-    return {str(n):step(n,docs[name+".html"],site,base,shell) for n,name in enumerate(ACTIVE[8:],9)}
+    return {str(display(n)) if n!=26 else "capstone":step(n,docs[name+".html"],site,base,shell) for n,name in zip(ORDER, ACTIVE[-len(ORDER):], strict=True)}
 
 
 def archives(site):
@@ -112,8 +117,11 @@ def archives(site):
             trial(base,None,LAUNCH+" ReadAsync fixtures/Atlas.dll",0,"Matches: 2")
             if n>=18:
                 trial(base,None,LAUNCH+" history Atlas net10.0",4,"1.2.0")
-            if n>=21:
+            if 21 in progression(n):
                 trial(base,None,LOOPBACK,0,"",300)
+            for k,project in [(27,"TasksLab"),(28,"Reference"),(29,"Witness")]:
+                if k in progression(n):
+                    trial(base,None,BUILD.replace("Inspector.slnx",f"{project}/{project}.csproj"),0,"",300)
             if n==26:
                 trial(base,None,LAUNCH+" compose",0,"1.2.0")
             print("PASS · extracted",id,flush=True)

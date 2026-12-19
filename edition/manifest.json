@@ -1,8 +1,41 @@
 {
   "chapters": [
     {
+      "id": "preface",
+      "number": null,
+      "title": "Preface",
+      "summary": "Meet the development question behind this book.",
+      "entry": "An interest in software tools",
+      "goal": "Identify the purpose of the investigation.",
+      "tools": "A worked case",
+      "action": "Consider what would count as evidence.",
+      "status": "ready"
+    },
+    {
+      "id": "audience",
+      "number": null,
+      "title": "Who This Book Is For",
+      "summary": "Locate your starting point and the knowledge this course supplies.",
+      "entry": "No prior MCP experience",
+      "goal": "Identify the skills you can bring to the investigation.",
+      "tools": "A readiness check",
+      "action": "Check which foundations you need.",
+      "status": "ready"
+    },
+    {
+      "id": "reading-guide",
+      "number": null,
+      "title": "How to Use This Book",
+      "summary": "Follow an example, try a change and interpret the outcome.",
+      "entry": "A reading copy",
+      "goal": "Use the reading controls, diagrams and practice workspaces.",
+      "tools": "This offline reader",
+      "action": "Try the reading controls and identify the practice routes.",
+      "status": "ready"
+    },
+    {
       "id": "prerequisites",
-      "number": 1,
+      "number": null,
       "title": "Prerequisites",
       "summary": "Prepare a Windows workstation with or without the Store, check three shells and distinguish local readiness from account access.",
       "entry": "Access to a Windows workstation",
@@ -12,268 +45,339 @@
       "status": "ready"
     },
     {
+      "id": "companions",
+      "number": null,
+      "title": "Companion Materials and Conventions",
+      "summary": "Distinguish the two first inputs, later data and recovery projects.",
+      "entry": "An extracted reading copy",
+      "goal": "Locate exactly what you need for each exercise.",
+      "tools": "Contents and downloads",
+      "action": "Distinguish a source listing from a command or expected output.",
+      "status": "ready"
+    },
+    {
       "id": "introduction",
-      "number": 2,
+      "number": 1,
       "title": "Introduction",
-      "summary": "Follow a developer’s question from a coding assistant to a particular assembly.",
+      "summary": "Follow a question through model context, agent loops, MCP and the evidence returned to the user.",
       "entry": "No protocol knowledge",
       "goal": "Trace a proposed call to its evidence and identify which conclusions need another check.",
       "tools": "A narrated example and the course map",
-      "action": "Compare the signatures, then change the declaring type on one result and account for two empty screens.",
-      "status": "ready"
+      "action": "Trace the same question through a hosted search and an assembly inspection. Identify the limits of each observation.",
+      "status": "ready",
+      "stage": 2
     },
     {
       "id": "json-rpc",
-      "number": 3,
+      "number": 2,
       "title": "How JSON-RPC Works",
       "summary": "Read requests, replies and notifications sent between programs.",
-      "entry": "The question and participants from Chapter 2",
+      "entry": "The question and participants from Chapter 1",
       "goal": "Use an identifier to match a request to its result or error.",
       "tools": "Annotated, read-only JSON examples",
       "action": "Match out-of-order replies, diagnose a wrong value type and decide which messages still need a response.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 3
     },
     {
       "id": "mcp",
-      "number": 4,
+      "number": 3,
       "title": "How MCP Works",
       "summary": "See what MCP adds to a JSON-RPC exchange and how messages travel over stdio.",
-      "entry": "The message forms from Chapter 3",
+      "entry": "The message forms from Chapter 2",
       "goal": "Identify the source of each name, argument, capability and result.",
       "tools": "Annotated, read-only messages",
       "action": "Trace discovery, listing and a call. Distinguish two matches, successful absence, refusal and an unknown method.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 4
     },
     {
       "id": "first-server",
-      "number": 5,
+      "number": 4,
       "title": "Building, Calling and Debugging Your First MCP Server",
       "summary": "Build a local search, turn it into a callable tool, inspect both sides and test the file access decision.",
       "entry": "Workstation checks and the two theory chapters",
       "goal": "Build and call a restricted stdio tool, trace its handler and distinguish absence from refusal.",
       "tools": "Windows Terminal and all three shells, Visual Studio, VS Code Editor, .NET CLI, MCP Inspector and MSTest",
       "action": "Search Atlas in each shell workspace, compare listing with invocation, inspect both debuggers and test refusal and recovery.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 5
     },
     {
       "id": "handwritten-requests",
-      "number": 6,
+      "number": 5,
       "title": "Communicating with Your Server by Hand",
       "summary": "Write and send the same requests from Command Prompt, PowerShell 7 and Git Bash.",
       "entry": "A callable server and the meaning of request IDs",
       "goal": "Use a schema to compose one line, match its reply and distinguish a failed search from a rejected request.",
       "tools": "Three Windows Terminal profiles, your .NET server and MSTest",
       "action": "Change the ID, arguments and protocol revision. Recover in the same child and automate one real exchange.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 6
     },
     {
       "id": "first-client",
-      "number": 7,
+      "number": 6,
       "title": "Building Your First C# MCP Client",
       "summary": "Move a familiar exchange from a terminal to a C# program.",
       "entry": "One successful hand-written exchange",
       "goal": "Launch the server, list tools, invoke one and interpret the result.",
       "tools": "Both editors, the three shells, C# SDK, Postman Web with Desktop Agent and Postman CLI",
       "action": "List and call the tool, inspect both processes and compare the results with Postman Web and CLI.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 7
     },
     {
       "id": "handwritten-replies",
-      "number": 8,
+      "number": 7,
       "title": "Communicating with Your Client by Hand",
       "summary": "Take the server’s role to investigate what the client trusts.",
       "entry": "A working C# client",
       "goal": "Distinguish a correctly parsed reply from a fact about a DLL.",
       "tools": "Both debuggers, a teaching peer and the three shells",
       "action": "Compare a plausible reply, a fabricated signature, a protocol error and a mismatched ID. Restore the real server in each tab.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 8
     },
     {
       "id": "finding-assemblies",
-      "number": 9,
+      "number": 8,
       "title": "Finding and Identifying Assemblies Under Permitted Roots",
       "summary": "Extend a single-file query to discovery across several approved locations.",
       "entry": "A tool, its handler and two working peers",
       "goal": "Reuse one path policy and read the selected assembly’s identity.",
       "tools": "Both Postman interfaces, IDE test runners and an in-memory tree",
       "action": "Choose between two similarly named candidates and reject a sibling path.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 9
     },
     {
       "id": "progress",
-      "number": 10,
+      "number": 9,
       "title": "Reporting Progress During a Search",
       "summary": "Watch a scan while it is still running.",
       "entry": "A bounded scan with several items",
       "goal": "Distinguish progress from final results.",
       "tools": "MCP Inspector, C# client, controlled clock and MSTest",
       "action": "Compare a long scan with a short one and a call without progress.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 10
     },
     {
       "id": "cancellation",
-      "number": 11,
+      "number": 10,
       "title": "Cancelling One Request and Keeping the Server Usable",
       "summary": "Stop one operation while leaving other work intact.",
       "entry": "An observable scan",
       "goal": "Verify cooperative cancellation separately from client timeout.",
       "tools": "Raw messages, C# client and both IDEs",
       "action": "Stop A, observe its cleanup and complete B in the same child.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 11
     },
     {
       "id": "tracing",
-      "number": 12,
+      "number": 11,
       "title": "Tracing an Assistant’s Tool Call",
       "summary": "Observe one call from the choice of tool to the returned evidence.",
       "entry": "A known-good call and its request ID",
       "goal": "Separate host decisions, process diagnostics and protocol evidence.",
       "tools": "VS Code Agents window and Editor, Visual Studio Copilot Chat, Serilog and the diagnostic client",
       "action": "Compare detailed agent and server logs with a debugger observation.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 12
     },
     {
       "id": "failures",
-      "number": 13,
+      "number": 12,
       "title": "Handling Failures and Incomplete Results",
       "summary": "Decide what a failed or partial search permits you to conclude.",
       "entry": "A known-good trace",
       "goal": "Distinguish absence, incompleteness, refusal and transport failure.",
       "tools": "Postman Web and CLI, Claude Code and fault-injection tests",
       "action": "Classify a changed case and demonstrate recovery.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 13
     },
     {
       "id": "resources",
-      "number": 14,
+      "number": 13,
       "title": "Making Inspection Reports Available as Resources",
       "summary": "Give a report an address so clients can revisit it.",
       "entry": "Stable results and defined failure behavior",
       "goal": "Read a resource URI or template and explain snapshot lifetime.",
       "tools": "Inspector, Postman and C# client",
       "action": "Follow a link, inspect its contents and restart the child.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 14
     },
     {
       "id": "prompts",
-      "number": 15,
+      "number": 14,
       "title": "Offering Prompts and Argument Completion",
       "summary": "Help the user select a member and prepare a question about it.",
       "entry": "An addressable report",
       "goal": "Separate completion, prompt retrieval and model execution.",
       "tools": "Inspector, both Postman routes and supported assistant hosts",
       "action": "Examine suggested values and messages, then check an answer against its evidence.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 15
     },
     {
       "id": "elicitation",
-      "number": 16,
+      "number": 15,
       "title": "Asking the User to Choose an Overload",
       "summary": "Request additional input when more than one declaration fits.",
       "entry": "Two candidate signatures and client capabilities",
       "goal": "Distinguish tool approval from a request for user input during a call.",
       "tools": "Inspector Web and terminal, Postman, C# client, both editors, Claude Code and Copilot CLI",
       "action": "Compare a choice, survey, empty confirmation and URL request. Follow a continuation and test a missing capability.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 16
     },
     {
       "id": "changes",
-      "number": 17,
+      "number": 16,
       "title": "Paging, Caching and Subscribing to Changes",
       "summary": "Keep a client’s view current as reports change.",
       "entry": "Report snapshots and an active connection",
       "goal": "Distinguish page position, freshness and notification identity.",
       "tools": "C# client, Inspector and controlled time",
       "action": "Add a report and compare subscribed and unsubscribed clients.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 17
     },
     {
       "id": "package-history",
-      "number": 18,
+      "number": 17,
       "title": "Investigating an API Across Cached NuGet Versions",
       "summary": "Determine which observed versions contain a particular overload.",
       "entry": "Root policy, overload selection and partial results",
       "goal": "Distinguish absence in a comparable asset from missing evidence.",
       "tools": "Supplied package cache example, C# client, Copilot and Claude desktop and CLI clients",
       "action": "Identify a gap and give the strongest conclusion the available versions support.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 18
     },
     {
       "id": "diagnostic-client",
-      "number": 19,
+      "number": 18,
       "title": "Completing and Testing the C# Diagnostic Client",
       "summary": "Integrate the operations and establish what each test actually covers.",
       "entry": "The core features developed so far",
       "goal": "Separate handler, protocol and process defects.",
       "tools": "MSTest 4, Microsoft.Testing.Platform, both editors and the C# client",
       "action": "Debug a broken contract and identify the tests that would miss it.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 19
+    },
+    {
+      "id": "advanced-shells",
+      "number": 19,
+      "title": "Automating Investigations from the Command Line",
+      "summary": "Automate the investigation and make decisions from the captured evidence.",
+      "entry": "The diagnostic client’s error and exit contracts",
+      "goal": "Handle input, independent output streams and process status reliably.",
+      "tools": "Command Prompt, PowerShell 7 with JSON processing and Git Bash in Windows Terminal",
+      "action": "Build three scripts with the same decisions for success, absence, incomplete evidence and failure. Run each case in all three shells and compare captured results and exit decisions.",
+      "status": "ready",
+      "stage": 25
+    },
+    {
+      "id": "tasks",
+      "number": 20,
+      "title": "Running Long Operations with MCP Tasks",
+      "summary": "Recover a package investigation after the client and worker stop.",
+      "entry": "A tested history command and an incomplete series",
+      "goal": "Distinguish cancellation of a request from control of persistent work.",
+      "tools": "C# Tasks extension, local worker and diagnostic client",
+      "action": "Reconnect, resume from a checkpoint and verify the evidence against the original series.",
+      "status": "ready",
+      "stage": 27
     },
     {
       "id": "host-capabilities",
-      "number": 20,
+      "number": 21,
       "title": "Comparing Hosts and Optional MCP Extensions",
       "summary": "Establish what an installed host actually supports.",
-      "entry": "A tested diagnostic client",
+      "entry": "A tested diagnostic client and a separately built extension",
       "goal": "Distinguish core capabilities, extensions and host restrictions.",
       "tools": "All named clients, Inspector and optional extension fixtures",
       "action": "Compare the same search, record host capabilities and try a separate Apps and Events fixture.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 20
     },
     {
       "id": "transport",
-      "number": 21,
+      "number": 22,
       "title": "Comparing Stdio with Streamable HTTP",
       "summary": "Follow a familiar call through two transports.",
       "entry": "The stdio transcript and capability table",
       "goal": "Compare framing, request headers and cancellation, then trace a protected request on paper.",
       "tools": "Isolated loopback fixture, Postman, Inspector and browser",
       "action": "Annotate both traces and identify which observations transfer to stdio.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 21
     },
     {
       "id": "identity",
-      "number": 22,
+      "number": 23,
       "title": "Identity, Credentials and Authorization",
       "summary": "Trace the decisions governing a local process and its access to files.",
       "entry": "An HTTP comparison and a local access policy",
       "goal": "Identify which principal or component controls each decision.",
       "tools": "Local client, synthetic credentials and a fake downstream service",
       "action": "Separate host login, process identity, application policy and downstream access.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 22
     },
     {
       "id": "dynamic-tools",
-      "number": 23,
+      "number": 24,
       "title": "Defining and Updating Tools at Runtime",
       "summary": "Create a new public tool from a validated data descriptor.",
       "entry": "Tool schemas, catalogs and subscriptions",
       "goal": "Route dynamic names to fixed, authorized operations.",
       "tools": "C# SDK, Inspector, Postman and MSTest",
       "action": "Add a definition, call it, remove it and test a stale request.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 23
     },
     {
       "id": "discovery",
-      "number": 24,
+      "number": 25,
       "title": "Comparing Three Ways to Discover Tools",
       "summary": "Separate what the server advertises from what reaches the model.",
       "entry": "A runtime tool catalog",
       "goal": "Compare eager loading, harness deferral and a two-tool query interface.",
       "tools": "Claude Code, Inspector, both Postman interfaces and the C# client",
       "action": "Hold the investigation constant and compare observable selection, cost and timing.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 24
     },
     {
-      "id": "advanced-shells",
-      "number": 25,
-      "title": "Advanced Command-Line Examples",
-      "summary": "Automate the investigation and make decisions from the captured evidence.",
-      "entry": "The diagnostic client’s error and exit contracts",
-      "goal": "Handle input, independent output streams and process status reliably.",
-      "tools": "Command Prompt, PowerShell 7 with JSON processing and Git Bash in Windows Terminal",
-      "action": "Build three scripts with the same decisions for success, absence, incomplete evidence and failure. Run each case in all three shells and compare captured results and exit decisions.",
-      "status": "ready"
+      "id": "multiple-servers",
+      "number": 26,
+      "title": "Working with Multiple MCP Servers",
+      "summary": "Resolve two providers of search_api and reconcile their different evidence.",
+      "entry": "Discovery, authorization and catalogue changes",
+      "goal": "Dispatch the intended operation and retain the origin of each result.",
+      "tools": "Two stdio services and the C# diagnostic client",
+      "action": "Compare reference documentation with an assembly, then disconnect one provider.",
+      "status": "ready",
+      "stage": 28
+    },
+    {
+      "id": "security",
+      "number": 27,
+      "title": "Investigating the Security of MCP Integrations",
+      "summary": "Examine execution boundaries and observe what an existing host permits.",
+      "entry": "Independent providers and their permissions",
+      "goal": "Locate the component that can enforce each restriction.",
+      "tools": "Controlled local server, diagnostic client and approved assistants",
+      "action": "Compare a known reading with misleading information, check the audit trail and establish the limits of each observation.",
+      "status": "ready",
+      "stage": 29
     },
     {
       "id": "code-mode",
@@ -284,7 +388,8 @@
       "goal": "Explain the execution authority, audit trail and limits of programmatic composition.",
       "tools": "C# client, bounded evaluator and MSTest",
       "action": "Account for each operation and reconcile partial work after a failure.",
-      "status": "ready"
+      "status": "ready",
+      "stage": 26
     }
   ],
   "extras": [

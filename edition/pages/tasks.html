@@ -1,0 +1,14 @@
+<div>
+<p>At ten to twelve you ask for a compatibility report. An inspection finishes just as your meeting starts. After lunch you reopen the client. You want to continue the same investigation and see what it has already established. Running the command again could start an entirely different inspection.</p>
+<h2 id="promise">What must still exist after lunch?</h2>
+<p>Start with the <a href="package-history.html#lab-history">Atlas release history</a>. Our first question concerns one target framework. If the gap in the evidence matters, we may decide to check another. For now suppose the investigation has a name, T, which we can put on a slip of paper. Who keeps the report? What if we return with our slip to a different copy of the server?</p>
+<p>The client can offer to follow a task. The server may still answer immediately. When it returns a task handle, the client can use the identifier in a later request. The handle solves the addressing problem. The server needs storage to solve the persistence problem, and some process has to do the work. Watch for the moment when a worker disappears. Before advancing, decide which observations could be recovered from disk.</p>
+<animation key="tasks"/>
+<p>There are two clocks here. A deadline on a particular request bounds how long the caller waits. A retention policy bounds how long a record will be available. Neither tells us how much CPU time a worker has received. A server could even report pending work while no worker is running. We will make that situation observable.</p>
+<practice/>
+<h2 id="after-lunch">Return to the person waiting for the report</h2>
+<p>Imagine the recipient asks, “The task says completed. Can we tell customers that 1.3.0 was the first incompatible release?” Find the first place in the saved result where the answer becomes uncertain.</p>
+<details><summary>Read the report separately from the task state</summary>
+<p>The worker finished the agreed inspection. The 1.2.0 observation is missing. Finding the overload at 1.1.0 and failing to find it at 1.3.0 bounds a change between those observations. Even the second target cannot supply the missing evidence. Ask for the missing 1.2.0 asset and check its identity. A new investigation with new inputs deserves a new operation key.</p></details>
+<p>Keep the database and the recovery folders private. Stop the diagnostic processes. The next investigation returns to the ordinary server and asks which features each host can actually use. A package reference in a server project gives us no evidence about the client on the other end.</p>
+</div>

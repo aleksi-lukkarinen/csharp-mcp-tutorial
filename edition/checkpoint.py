@@ -16,7 +16,7 @@ PROJECT_FILES = (
 STAGES = {
     6: ("atlas-wire-v1", ("Tests/WireTests.cs",)),
     7: ("atlas-client-v1", ("Inspector.slnx", "Client/Client.csproj", "Client/Program.cs")),
-    8: ("atlas-replies-v1", ("Client/Program.cs", "Client/HandTransport.cs")),
+    8: ("atlas-replies-v1", ("Client/Program.cs", "Client/HandTransport.cs", "SchemaLab.cs")),
 }
 SUPPLIED = {"Server/AssemblyMetadata.cs": "AssemblyMetadata.cs",
             "fixtures/Atlas.dll": "Atlas.dll", "fixtures/Atlas-NOTICE.txt": "Atlas-NOTICE.txt"}

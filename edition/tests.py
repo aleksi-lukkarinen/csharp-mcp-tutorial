@@ -20,7 +20,7 @@ class Contracts(unittest.TestCase):
         self.m=data(ED/"manifest.json")
 
     def test_order(self):
-        self.assertEqual([u["id"] for u in select(self.m,"proof")[:5]],OPENING)
+        self.assertEqual([u["id"] for u in select(self.m,"proof")[:len(OPENING)]],OPENING)
         self.assertEqual([u["id"] for u in select(self.m,"review")[:len(ACTIVE)]], ACTIVE)
 
     def test_group_scope(self):

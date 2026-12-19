@@ -128,7 +128,7 @@ def check_chapter_pages(tab, root, docs, scripts):
         tab.locator('footer a[href="index.html#contents"]').click()
         tab.wait_for_url(home + "#contents")
 
-    chapters = docs["index.html"].xpath('//*[@id="contents"]/ol[1]//a/@href')
+    chapters = docs["index.html"].xpath('//*[@id="contents"]/ol[@class="course"]//a/@href')
     tab.locator(f'#contents a[href="{chapters[0]}"]').click()
     for label, sequence in (("Next", chapters[1:]), ("Previous", chapters[-2::-1])):
         for name in sequence:
@@ -242,6 +242,8 @@ def main(candidate, exe, local_origin_only=False):
         tab.goto(start+"#ch-2")
         tab.locator("#ch-2 a").click()
         require("prerequisites.html" in tab.url,"Broken offline old link")
+        tab.get_by_role("link",name="Next · Companion Materials and Conventions",exact=True).click()
+        require("companions.html" in tab.url,"Missing companion materials")
         tab.get_by_role("link",name="Next · Introduction",exact=True).click()
         require("introduction.html" in tab.url,"Broken offline next")
         for name in sorted(docs):

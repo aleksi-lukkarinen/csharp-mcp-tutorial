@@ -153,6 +153,7 @@ async Task<int> Dispatch(McpClient client, string[] args)
     {
         return await AuditDemo.Run(client, trial, limit.Token);
     }
+    if (args is ["retry", "ordinary" or "guarded"]) return await RetryDemo.Run(client, args[1] == "guarded");
     if (args is ["reports" or "missing" or "forbidden"])
     {
         return await ReportDemo.Run(client, args[0]);

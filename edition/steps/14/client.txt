@@ -2,3 +2,5 @@
     {
         return await ReportDemo.Run(client, args[0]);
     }
+    if (args is ["retry", "ordinary" or "guarded"])
+        return await RetryDemo.Run(client, args[1] == "guarded");

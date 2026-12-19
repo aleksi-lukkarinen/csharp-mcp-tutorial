@@ -1,0 +1,2 @@
+    if (args is ["witness", "baseline" or "mistake" or "extra" or "changed" or "restricted"])
+        return await WitnessDemo.Run(args[1]);

@@ -15,7 +15,7 @@ SNIPPETS = {
 BUILD = "dotnet build Inspector.slnx --disable-build-servers -m:1"
 TEST = "dotnet test --project Tests/Tests.csproj"
 LAUNCH = "dotnet Client/bin/Debug/net10.0/Client.dll"
-GROUPS = {13:"atlas-scans-v1", 18:"atlas-evidence-v1", 22:"atlas-hosts-v1", 26:"assembly-inspector-final"}
+GROUPS = {13:"atlas-scans-v1", 18:"atlas-evidence-v1", 27:"atlas-tasks-v1", 22:"atlas-hosts-v1", 29:"atlas-integrations-v1", 26:"assembly-inspector-final"}
 PICTURES = {
     "inspector-app":("An MCP App showing the observed count",
         "ReadAsync matches: 2 above an expanded explanation of the count."),
@@ -27,8 +27,20 @@ PICTURES = {
 }
 
 
-def number(c):
-    return c.get("number") or (26 if c["id"]=="code-mode" else 0)
+# Stable source and recovery identifiers predate the four-part reading order.
+ORDER = (*range(9,20),25,27,*range(20,25),28,29,26)
+
+
+def stage(c):
+    return c.get("stage",0)
+
+
+def display(n):
+    return 8 + ORDER.index(n)
+
+
+def progression(n):
+    return () if n == 8 else ORDER[:ORDER.index(n)+1]
 
 
 def folder(n):
@@ -43,7 +55,7 @@ def edits(n):
 
 def state(n):
     tree = {k:read(v) for k,v in sources(8).items()}
-    for step in range(9,n+1):
+    for step in progression(n):
         for name,value in sorted(edits(step).items()):
             if name in SNIPPETS:
                 file,anchor = SNIPPETS[name]
@@ -74,19 +86,19 @@ def add(parent, node, tag, body, **attrs):
 
 
 def expand(body, c, out):
-    n = number(c)
+    n = stage(c)
     if n<9:
         return
     slot, = body.xpath(".//practice")
     lab = xml.fromstring(read(folder(n)/"lab.html").encode(), parser=xml.XMLParser(resolve_entities=False,no_network=True))
     all_files = edits(n)
-    previous = state(n-1)
+    previous = state(([8]+list(progression(n)))[-2])
     used = {}
     add(body,slot,"p","Continue in Windows Terminal with Command Prompt in CmdLab, PowerShell 7 in PwshLab "
         "and Git Bash in BashLab. Complete each edit and command in all three workspaces. Use the same values "
         "in each. Run the separate GUI exercises in the named applications. Save open files before each build.",
         attrib={"class":"issues"})
-    for i,tag in enumerate(lab.xpath(".//source|.//run|.//build|.//copies|.//image-note|.//history|.//loopback"),1):
+    for i,tag in enumerate(lab.xpath(".//source|.//run|.//build|.//copies|.//image-note|.//history|.//loopback|.//project-build|.//project-run"),1):
         parent = tag.getparent()
         key = f"step-{i}"
         def text(value):
@@ -124,21 +136,24 @@ def expand(body, c, out):
             block(BUILD,"Build from each workspace root","stage-build")
             key+="-tests"
             block(TEST,"Run the tests and check the passing count","stage-test")
-        elif tag.tag=="run":
-            command=(LAUNCH+" "+(tag.text or "").strip()).strip()
+        elif tag.tag=="project-build":
+            project=tag.attrib["path"]
+            block(BUILD.replace("Inspector.slnx",project),"Build this separate project","stage-project")
+        elif tag.tag in ("run","project-run"):
+            command=((LAUNCH if tag.tag=="run" else "dotnet "+tag.attrib["dll"])+" "+(tag.text or "").strip()).strip()
             status=tag.get("exit","0")
             want=tag.attrib["expect"]
             block(command,"Run in each workspace · expect exit "+status,"stage-run")
             p=text("Check for ")
             xml.SubElement(p,"code").text=want
-            p[-1].tail=(" " if want.endswith(".") else ". ")+"Check the status immediately with the "
+            p[-1].tail=(" " if want.endswith((".", "?", "!")) else ". ")+"Check the status immediately with the "
             xml.SubElement(p,"a",href="handwritten-requests.html#finish").text="command for your shell"
             p[-1].tail="."
         elif tag.tag=="copies":
             text("In File Explorer open each workspace in turn. At the same level as fixtures create two "
                  "folders named copies and fixtures-other. Copy the verified fixtures/Atlas.dll into each "
                  "folder without moving the original. Check the names and file extensions. Leave the separate "
-                 "outside folder from Chapter 5 in place.")
+                 "outside folder from Chapter 4 in place.")
         elif tag.tag=="image-note":
             image=tag.get("key")
             title,alt=PICTURES[image]

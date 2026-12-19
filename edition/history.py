@@ -9,7 +9,7 @@ from .checkpoint import zip_bytes
 
 def make_history(out):
     files = {"cache/NOTICE.txt": (read(ROOT/"fixtures/Atlas/NOTICE.md") +
-             "\nSimulated package layout for Chapter 18. Built from the course Reader.cs "
+             "\nSimulated package layout for the package investigation. Built from the course Reader.cs "
              "with SDK 10.0.405. The 1.3.0 variant has only the single-parameter method. "
              "The package labels are hypothetical. No NuGet package was downloaded.\n").encode()}
     original = read(ROOT/"fixtures/Atlas/Reader.cs")

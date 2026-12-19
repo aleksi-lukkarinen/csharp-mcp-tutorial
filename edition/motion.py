@@ -135,10 +135,13 @@ TRACES = {
  E("Client","Task service","Submit a series","tools/call with Tasks capability","The service decides to create a task."),
  E("Task service","Persistent store","Record the job","Scope, inputs, current state and task handle","The task must exist durably before returning the handle."),
  E("Task service","Client","Return a handle","resultType = task · taskId T","The initial request has ended."),
- E("Worker","Persistent store","Record one reading","T · 1.0.0 present","The client and stdio child may exit. The separate worker has its own lifetime."),
- E("New worker","Persistent store","Resume after interruption","Read checkpoint for T","The restarted worker can recover only what was persisted."),
+ E("Worker","Persistent store","Commit the first framework","net10.0 · found, found, unobserved, absent","The client and stdio child may exit. The separate worker has its own lifetime."),
+ E("New client","Task service","Find the pending question","tasks/get · T → input_required","The worker has stopped. The new connection retrieves the decision from the record."),
+ E("New client","Task service","Authorize one more target","tasks/update · T · accept net9.0","A fresh status check establishes that work may continue."),
+ E("Worker","Persistent store","Lose an uncommitted update","Exit 17 before commit","The database still contains the net10.0 checkpoint. The second update did not commit."),
+ E("New worker","Persistent store","Resume after interruption","Read checkpoint for T and commit both targets","A new worker repeats only the missing read. The job reports completion."),
  E("New client","Task service","Poll after reconnecting","tasks/get · T","Recheck authority and expiry. A handle alone grants no permission."),
- E("Task service","New client","Return the completed series","present · present · unobserved · absent","The task completed. The first release without the overload is still uncertain.")
+ E("Task service","New client","Return the completed series","Two targets · 1.2.0 still unobserved","The task completed. The first release without the overload is still uncertain.")
 ]),
 "multiple": ("One name, two independent providers", [
  E("Host","Reference client","Select the catalogue","Reference · search_api","The host resolves an origin before binding arguments."),

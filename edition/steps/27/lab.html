@@ -1,0 +1,150 @@
+<div>
+<h2 id="lifetime">Find out which part of the work survives</h2>
+<p>Consider our four Atlas versions. We can inspect the <code>net10.0</code> assets now. If the history has gaps, a colleague may want to check <code>net9.0</code> too. The person deciding that may leave for lunch. Should a pipe have to stay open until they get back? And what if the computer running the inspection restarts?</p>
+<p>A C# <code>Task</code> lets code await a result in a running program. A JSON-RPC ID matches an answer to a particular request. A progress token routes updates while the request is alive. An MCP task ID gives a later request a way to ask about work that the application has agreed to track. Keep all four ideas separate. Being able to await a method tells us very little about what a different program could retrieve tomorrow.</p>
+<p>We will use the optional <a href="https://modelcontextprotocol.io/extensions/tasks/overview">MCP Tasks extension</a> and its <a href="https://github.com/modelcontextprotocol/ext-tasks/blob/main/schema/2026-07-28/schema.ts">2026-07-28 schema</a>. At this review the <a href="https://modelcontextprotocol.io/extensions/overview">registry</a> classifies Tasks as Beta. We will use the versioned schema and pin the SDK. Keep the four small examples so that we can check every result by hand. We will pause at decisions and interrupt one transaction deliberately. A large package cache could take appreciable time to process without any pauses.</p>
+<p>Start from your working diagnostic client, scripts and <a href="package-history.html#lab-history">verified Atlas cache</a>. Finish any running inspections. In File Explorer, in each workspace root beside <code>Server</code>, create a new folder named <code>TasksLab</code>. If that name is already in use, preserve your work and use a fresh practice copy. All the commands below start in the workspace root containing <code>Inspector.slnx</code>. Keep this folder private to your Windows account and use a local disk. We will store the lab’s records here.</p>
+<p>In Visual Studio use <strong>File → Open → Folder</strong> on the workspace and create the files in the new folder in Solution Explorer. In VS Code use <strong>File → Open Folder</strong> in the Editor window and Explorer’s <strong>New File</strong>. Save the exact filenames, without a trailing <code>.txt</code>. The project is deliberately outside the solution. We compile three earlier source files into it so this experiment uses the same file policy, metadata reader and history rules. Leave the main server and client projects alone.</p>
+<source path="TasksLab/TasksLab.csproj"/>
+<p>The <a href="https://www.nuget.org/packages/ModelContextProtocol.Extensions.Tasks/2.4.1">extension package</a> brings in the higher-level MCP library. Our original projects still reference only the Core SDK from that family. The second dependency, <a href="https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.16">Microsoft.Data.Sqlite</a>, gives us a database in a local file. Restore also supplies a native SQLite library. If a managed workstation blocks a package or its native code, stop and use the <a href="managed-install.html#decision">approved installation route</a>. Ask about these exact packages and their dependencies. Do not copy native binaries from an unrelated installation.</p>
+<p>Begin with the SDK’s development store. Create a record and ask for it twice. The second lookup uses a new store but the very same ID. Predict which lookup succeeds.</p>
+<source path="TasksLab/Program.cs" end="13"/>
+<project-build path="TasksLab/TasksLab.csproj"/>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Original store found it. New store did not.">memory</project-run>
+<p>The in-memory record belongs to the first store instance. We have demonstrated its lifetime without even leaving the program. If that store belonged to a stdio child, restarting the child with a fresh store would lose the record. A server backed by a separately running service could, however, find the old record after a new client connected. Ask where the data lives before making a promise to the user.</p>
+
+<h2 id="ledger">Commit one intention before returning a handle</h2>
+<p>Suppose the first reply is lost. The caller has never seen the server’s task ID. A new request ID cannot tell the server which earlier submission the caller wants to recover. We will use the same remedy we explored with <a href="resources.html">saved reports</a>. The client chooses a fresh operation key for each intended inspection and reuses it on a delivery retry. The server independently chooses the task ID. A third value, the stamp, records which files were available for the investigation.</p>
+<source path="TasksLab/Ledger.cs" end="13"/>
+<p>A job starts in <code>working</code>. Our application retains it for one day from creation, expressed in milliseconds, and suggests 100 milliseconds between checks. These are lab choices. A larger service would typically ask clients to wait longer. <code>Reports</code> stores actual readings. A count of completed steps by itself would be insufficient to reconstruct the evidence.</p>
+<p>Append a small store. In SQL a row describes one job. Its primary key must identify a single row. The additional uniqueness rule prevents the same owner from starting two jobs with the same operation key. Store the job itself as JSON in the last column. A <em>transaction</em> groups reads and changes into one decision. Here SQLite reserves the writer position before we examine the current record.</p>
+<source path="TasksLab/Ledger.cs" end="31"/>
+<p>The <code>using</code> declarations release the command, transaction and connection on the ordinary return and exception paths. The table creation statement is harmless on later opens. Each call opens the same file. The owner represents a decision already made by a trusted launcher. We will vary that decision synthetically later.</p>
+<source path="TasksLab/Ledger.cs" end="52"/>
+<p>Trace the two meanings of <code>id</code>. Supplying a framework makes it an operation key used for creation or replay. Without a framework we must find a previously issued handle. Both queries require the right owner. The two possible SQL fragments are fixed in the program. Caller values travel as parameters. An existing key with a different framework is refused. When the handle is unknown, belongs to another reader or is past its lifetime, the caller gets the same refusal.</p>
+<source path="TasksLab/Ledger.cs"/>
+<p>The optional <code>edit</code> is a method operating on the selected job. If it changes the JSON, the update and the readings it records commit together. Look carefully at the final three statements. The deliberately interrupted path will run only in a practice worker process. It will exit after the database statement and before the commit. The resulting difference is observable when another process opens the database. See <a href="https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions">SQLite transactions in .NET</a>.</p>
+
+<h2 id="scanner">Make a framework the unit of recovery</h2>
+<p>Our earlier <code>History.Find</code> already produces a complete set of observations for one requested framework. Keep that together as one unit. Before starting and before accepting its results, compare the input with the training data seen at submission.</p>
+<source path="TasksLab/Scan.cs" end="18"/>
+<p>The stamp contains names and hashes of the admitted Atlas DLLs in the store’s deterministic order. Adding, removing or replacing an asset changes the stamp. The stamp is a check for accidental changes in a trusted, stationary training folder. It cannot authenticate the publisher or protect a changing directory from a hostile process. Loading and hashing a large real cache repeatedly would be expensive. A service might instead use an immutable, versioned input snapshot.</p>
+<source path="TasksLab/Scan.cs"/>
+<p>The first check uses the requested framework. If we began with <code>net10.0</code>, we pause after storing its report and ask whether to add the other framework. A positive answer will let the next worker select <code>net9.0</code>. A changed cache ends this attempt with an application error. The extra Boolean lets us exercise that decision without altering the fixtures.</p>
+<p>Complete this stage by adding a local exercise to the entry point. The database is reopened for the read. The check requires a saved question and all four positions in the first report.</p>
+<source path="TasksLab/Program.cs" end="25"/>
+<project-build path="TasksLab/TasksLab.csproj"/>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Reopened one report with four rows.">local</project-run>
+<p>Check for <code>TasksLab/jobs.db</code> in the matching workspace. Four rows establish that all four positions were represented. Which position still lacks an observation? Version 1.2.0 has no cached asset. The first exercise proves persistence across database connections. The next ones will separate the processes.</p>
+
+<h2 id="peer">Allow two different replies to one tool call</h2>
+<p>A client can advertise <code>io.modelcontextprotocol/tasks</code> in the extensions of its per-request capabilities. A server can advertise the same capability through <code>server/discover</code>. A capable client must be ready for either an ordinary tool result or a task handle. The server chooses for each eligible call. We will take the immediate path when the client cannot support the follow-up interaction and check only the requested framework.</p>
+<source path="TasksLab/Peer.cs" end="35"/>
+<p>The public operation is <code>inspect_targets</code>. An application operation ID and a framework are its two arguments. The extension capability is separate. <code>request.Server</code> below is the SDK’s server view for the current request. Reading a capability cached from some earlier call could give us the wrong answer.</p>
+<p class="issues"><strong>Version boundary.</strong> The SDK marks alternate results and custom request handlers with <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/docs/list-of-diagnostics.md">MCPEXP002</a>. The two narrow compiler directives acknowledge these evaluation APIs specifically for this pinned extension exercise. Keep the matching restore directives. Leave other diagnostics enabled. Recheck these hooks before adopting a different SDK.</p>
+<source path="TasksLab/Peer.cs" end="57"/>
+<p>Notice the validation even though the client has a schema. We have a genuine choice about dispatch. The first branch can return a <code>CallToolResult</code> directly. In the following branch the ledger must return successfully before the server offers anything to poll.</p>
+<source path="TasksLab/Peer.cs" end="73"/>
+<p><code>CreateTaskResult</code> carries <code>resultType</code> set to <code>task</code>. Its task ID, status and timing fields are at the same level. The SDK needs serialization information for this alternative wire type. The current tool call ends when the handle is returned. Work on the job can continue after that reply.</p>
+<p>For a later <code>tasks/get</code> reply, keep two questions separate. Has the request for information been answered? What was the state of the investigation at that instant?</p>
+<source path="TasksLab/Peer.cs" end="94"/>
+<p>The poll has a complete reply even while the job says <code>working</code> or <code>input_required</code>. The latter carries our confirmation form under a request key, <code>compare</code>. No fields are needed. We use this key for one decision only. A second question on the same task would need a new key.</p>
+<source path="TasksLab/Peer.cs" end="107"/>
+<p>At completion the nested <code>result</code> holds the original tool result. Read the error flag before relying on its contents. A changed input produces a completed tool call with <code>isError</code> true. A protocol-level internal failure has status <code>failed</code> and carries an error object instead. A cancelled operation has neither a successful reading nor that internal error.</p>
+<source path="TasksLab/Peer.cs" end="140"/>
+<p>Each management request checks capability and ownership afresh. A missing Tasks declaration produces the missing-capability error. An unavailable handle produces invalid parameters. The client uses <code>tasks/update</code> to answer the outstanding question. Here declining retains the first report and cancelling abandons the investigation. A response to an already answered key has no further effect. A cancellation request can win while work is pending. Our handler leaves a terminal job unchanged.</p>
+<source path="TasksLab/Peer.cs"/>
+<p>The SDK supplies stdio framing, discovery and request dispatch. We supply the alternate call handler and the three extension methods. This lets our external worker own scheduling and recovery. The SDK also offers a higher-level registration with <code>WithTasks</code> and <code>IMcpTaskStore</code>. Replacing a store alone would still leave us to decide who resumes an interrupted method. We make that decision visible here.</p>
+<source path="TasksLab/Program.cs" end="32"/>
+<p>The argument <code>peer</code> selects a dedicated stdio child. The launch profile lets us exercise access and time decisions later. Only our private test driver chooses it. This simulates a verified caller. An arbitrary caller who can launch processes as us or read the database directly could bypass such a simulation. A shared service must derive the principal from authenticated access and protect its storage independently.</p>
+
+<h2 id="poll">Recognize the ordinary answer first</h2>
+<p>The client will launch the same executable in the peer role. We split its implementation across files using <code>partial</code>. The compiler puts these parts together as one type. Pass a cancellation token to bound the practice run. This deadline belongs to the diagnostic program.</p>
+<source path="TasksLab/Reader.cs" end="28"/>
+<p>Our <code>quick</code> profile still declares the extension. It omits form support. Decide whether this server should offer a task for that profile. Compare the advertisement discovered by the SDK with the name returned by listing.</p>
+<source path="TasksLab/Reader.cs" end="58"/>
+<p><code>CallToolAsTaskAsync</code> can return either shape. For a handle we wait at least the suggested interval before we consider polling. For an immediate answer we check the evidence now. The empty string is our client’s local convention for “no handle”. This exercise never sends an empty identifier.</p>
+<source path="TasksLab/Reader.cs"/>
+<p>Only the earlier controlled evidence qualifies. An unfamiliar package, signature, framework order or series will fail the check. The cache for <code>net9.0</code> has three packages with an unavailable target and one gap. That is different from three assemblies that were inspected and lacked the overload.</p>
+<source path="TasksLab/Program.cs" end="40"/>
+<project-build path="TasksLab/TasksLab.csproj"/>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="net10.0 | found, found, unobserved, absent">quick</project-run>
+<p>If the positive readings are missing, revisit the location of <code>fixtures/cache/atlas</code>. If the check reports no task support, verify the project and pinned package and inspect the server’s capabilities. This immediate case establishes that the same task-aware call can finish in one response.</p>
+
+<h2 id="worker">Give work a lifetime independent of its connection</h2>
+<p>If our stdio child starts some background C# code and then exits, what keeps that code running? Nothing in the Tasks protocol can do that. We will launch a separate worker process. It waits for one handle on its own private pipe, performs at most one framework check and exits. The diagnostic program acts as a small supervisor so that we can choose exactly when work proceeds. A deployed queue would need a scheduler that continues to run independently.</p>
+<source path="TasksLab/Program.cs" end="61"/>
+<p>The word <code>ready</code> belongs to the worker’s separate control pipe. Only the peer role speaks MCP. Printing that word on the peer’s standard output would reproduce our earlier framing error. The programmer-controlled modes let us introduce an internal fault, exercise changed-input handling and interrupt a write without altering the input files.</p>
+<source path="TasksLab/Work.cs" end="38"/>
+<p>Follow the order. The worker starts. Its parent reads <code>ready</code>. When given a connection to close, the parent disposes the MCP client before sending the handle to the worker. The worker was already alive when we disconnected, and it could not have started the first scan through that gate until afterwards. The supervisor stays alive to wait for the worker and check its exit status.</p>
+<p>The next method reads the status. The SDK names the <code>input_required</code> state <code>InputRequired</code> in C#. We expect exactly our one known, fieldless question. This client stops on an unexpected request. A general client would need to handle every outstanding request independently, avoid presenting a question again while an answer is pending and let the user decide what to disclose.</p>
+<source path="TasksLab/Work.cs" end="57"/>
+<p>The key <code>compare</code> must survive the round trip. We reply with the same key and the previously learned elicitation result shape. Here the reader gives the decision explicitly by running an action. We will also use a scripted refusal in an isolated test. Neither operation grants any permission to inspect arbitrary files.</p>
+<source path="TasksLab/Work.cs" end="73"/>
+<p><code>tasks/update</code> acknowledges receipt. Poll again to establish the actual state. For a task the answer travels to <code>tasks/update</code>. Compare the earlier route where we retried an original method after an ordinary <code>input_required</code> result. Here retrying <code>tools/call</code> with a new operation key would start another investigation.</p>
+<source path="TasksLab/Work.cs" end="84"/>
+<p>The poll loop honors the interval in each new response through <code>Inspect</code>. It stops on a nonworking status or the enclosing deadline. This helper expects the question to have been answered already. There is no separate <code>tasks/result</code> call. An extension-aware client gets the terminal information with <code>tasks/get</code>.</p>
+<source path="TasksLab/Work.cs" end="97"/>
+<p>We save the handle in <code>TasksLab/resume.txt</code> before starting the worker. That file is a bookmark to the latest submission in this workspace. Keep it private. Each new <code>submit</code> replaces the practice bookmark and leaves earlier database records intact. Complete the next sequence in order, without a second submission in the same folder.</p>
+<source path="TasksLab/Work.cs"/>
+<p><code>Task.WhenAll</code> lets the worker and the polling client run concurrently. Both must finish successfully for the final success line. The earlier guard for each command uses the application’s deterministic checkpoint behaviour. Other implementations may still report <code>input_required</code> briefly after accepting an answer.</p>
+<source path="TasksLab/Program.cs" end="67"/>
+<project-build path="TasksLab/TasksLab.csproj"/>
+
+<h2 id="recovery">Reconnect and recover after an interrupted commit</h2>
+<p>First predict two facts. Can the worker save its report after we close the MCP connection? Can another client retrieve the resulting question without the original JSON-RPC request ID? Open one task in each of your three workspaces.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="First checkpoint saved.">submit</project-run>
+<p>Look for the connection-closing line before the checkpoint line. Wait for the shell prompt. The launcher, MCP client, stdio child and worker from this invocation have finished. You can close and reopen the tab if you return to its original workspace. Do not copy the handle into another workspace.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Also check net9.0 in the same Atlas cache?">status</project-run>
+<p>Expect <code>InputRequired</code>. Note the creation time for each workspace separately. A new process selected the stored handle and retrieved the pending question. Check that the question concerns only the other target in this practice cache. If it differs, stop. The following action authorizes that one additional read.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Working">accept</project-run>
+<p>The program checked the outstanding question again, sent the answer and retrieved <code>Working</code> on the same handle. In this application <code>working</code> covers queued work too. There is no worker running between commands. Consider what a client could establish by polling repeatedly without starting the next worker.</p>
+<p>We will now test a stronger failure. The worker will inspect the second target and execute its database update. It will exit before committing the change. Predict whether the complete result can be read after that exit.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Exit 17 before commit. Still working.">interrupt</project-run>
+<p>Check both statuses. The interrupted worker returned 17. The supervisor expects that event and returns 0 only after observing that the task is still working. A quiet shell or the disappearance of a process would provide much weaker evidence. A subsequent worker can recover by repeating the read-only, uncommitted unit.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Two targets. The history is still incomplete.">resume</project-run>
+<p>The number of intermediate polls varies. Match <code>Completed</code> to the creation time from the initial status check. Compare both sets of rows against the following expected evidence. The client also checks the requested declaration and package version order.</p>
+<div class="table" tabindex="0"><table>
+<caption>Evidence after the second worker has committed</caption>
+<thead><tr><th scope="col">Version</th><th scope="col">net10.0</th><th scope="col">net9.0</th></tr></thead>
+<tbody>
+<tr><th scope="row">1.0.0</th><td>found</td><td>target unavailable</td></tr>
+<tr><th scope="row">1.1.0</th><td>found</td><td>target unavailable</td></tr>
+<tr><th scope="row">1.2.0</th><td>unobserved</td><td>unobserved</td></tr>
+<tr><th scope="row">1.3.0</th><td>absent</td><td>target unavailable</td></tr>
+</tbody>
+</table></div>
+<p>Did the second reading settle what happened in 1.2.0? The operation completed its agreed checks. There was still no file from that version to read. Reopening a finished job should preserve that uncertainty.</p>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Completed">status</project-run>
+<p>For a missing bookmark, check the working folder and whether <code>submit</code> reached its checkpoint. After expiry or a mismatched fixture, begin a new investigation in a fresh practice copy with verified input. Keep the affected workspace for diagnosis. A caller relying on production recovery would also save the operation key durably before submitting and associate each returned ID with its origin and caller. Our one-slot bookmark starts protecting us only after the client receives and saves a handle.</p>
+
+<h2 id="task-faults">Change one condition at a time</h2>
+<p>Suppose a transmission is repeated because the first result is unavailable. How can we test the recovery rule while keeping an independent reference to what was originally created? Save the first ID for the assertion only. Start a fresh connection, supply the original operation key and compare the newly received handle. Then reuse the key while changing the target. An accepted mismatch would silently answer a different question.</p>
+<source path="TasksLab/Checks.cs" end="26"/>
+<p>Now use a launch profile representing a different caller and one representing a clock two days ahead. Both know the exact original handle. The first must lack access. The second must find that its one-day access period has expired. Try both retrieval and cancellation. Nothing here changes the machine’s clock. Expiry limits access through this service. The practice database retains its rows.</p>
+<source path="TasksLab/Checks.cs" end="34"/>
+<p>Restore the original context. This time ask the right service to cancel before running a worker. For the next operation, arrange a simulated internal fault in the worker. Finally ask what happens when our original inputs become unusable. Which of the last two should have a nested tool result?</p>
+<source path="TasksLab/Checks.cs" end="52"/>
+<p>Prepare a final comparison. Let the first reading finish, decline the additional work and only then request cancellation. Does a successful acknowledgement prove that the cancel won? Read the final state and the evidence count.</p>
+<source path="TasksLab/Checks.cs"/>
+<source path="TasksLab/Program.cs"/>
+<project-build path="TasksLab/TasksLab.csproj"/>
+<project-run dll="TasksLab/bin/Debug/net10.0/TasksLab.dll" expect="Completed won the late race.">checks</project-run>
+<p>Check for the replay and access decisions, followed by <code>Cancelled</code>, <code>Failed</code>, a completed tool error and a final one-target report after the decline. The first cancellation won because this worker had no pending transaction when the request arrived. The second cancellation arrived after the terminal decision. It cannot undo the report. Sending <code>notifications/cancelled</code> for the original call would address a request that has already ended. Use <code>tasks/cancel</code> with the task handle.</p>
+
+<h2 id="task-debug">Look inside the reply after recovery</h2>
+<p>The checks above use separate handles. Your bookmark from <code>resume</code> should still refer to the two-target result. Try the following diagnostic command in each matching tab, one at a time. For Command Prompt use Visual Studio with CmdLab. For PowerShell 7 and Git Bash use the matching VS Code Editor window with PwshLab and BashLab respectively.</p>
+<p>Open <code>TasksLab/Work.cs</code> and press F9 on the line beginning <code>if (state.TaskId != id)</code> in <code>Inspect</code>. Start the diagnostic reader below. It waits for Enter and prints its own PID. Prepare the editor first since the two-minute deadline starts at launch.</p>
+<listing id="task-debug-command" lang="text" caption="In each tab · pause the diagnostic reader before its request">dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll debug</listing>
+<ul>
+<li>In Visual Studio choose <strong>Debug → Attach to Process</strong>. Match the current PID to <code>dotnet.exe</code> running <code>TasksLab.dll</code> and attach. Use the <a href="first-server.html#attach-vs">managed attachment checks</a> if symbols are missing.</li>
+<li>In VS Code open the Command Palette with Ctrl+Shift+P and choose <strong>Debug: Attach to a .NET 5+ or .NET Core process</strong>. Select the matching PID and follow the <a href="first-server.html#attach-code">Editor window checks</a>. A second dotnet process with a different PID might be a build service.</li>
+</ul>
+<p>Return to the launching tab and press Enter. In Visual Studio’s Locals or VS Code’s Variables expand <code>state</code>. Check the runtime type <code>CompletedTaskResult</code>, inspect <code>Result</code> and find both frameworks in its structured content. Compare <code>state.TaskId</code> and <code>id</code> privately. Continue with F5. Expect <code>Completed</code> and exit 0. If attachment times out, disconnect, let the old run finish and try again with the newly printed PID. If policy prevents attachment, leave that observation open and record the successful or failed terminal checks separately.</p>
+
+<h2 id="task-review">Which promise can we make?</h2>
+<p>A colleague wants to replace the second scan with sending an invoice. Would SQLite’s transaction guarantee that a retry could never send a second invoice?</p>
+<details><summary>Identify the boundary of the transaction</summary>
+<p>The worker could send the invoice, lose power and leave no committed local evidence of delivery. Repeating the operation could send it again. The receiving service would need its own duplicate protection or a way for us to establish the previous outcome. Repeating our inspection is safe because it reads fixed data and publishes the local checkpoint atomically.</p>
+<p>Our database serializes writers for a whole framework scan. In a long-running service that could block a cancellation request or another worker. A practical design would claim a bounded unit of work in a short transaction, process a stable input outside it and check ownership, cancellation and the expected record version again before committing. A failed worker’s claim would need to expire or be reassigned. The protocol defines how the client follows the task. These recovery guarantees belong to the application.</p></details>
+</div>

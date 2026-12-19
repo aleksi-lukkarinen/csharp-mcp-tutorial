@@ -3,3 +3,4 @@
         if (session) return 2; // The process environment is set at launch.
         return await IdentityDemo.Compare(client, args[1], limit.Token);
     }
+    if (args is ["policy"]) return PolicyCases.Run();

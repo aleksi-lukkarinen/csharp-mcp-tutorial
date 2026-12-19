@@ -1,2 +1,7 @@
 var shelf = new ReportShelf(store);
 ReportShelf.Register(options, shelf);
+var receipts = new Receipts(shelf);
+options.ToolCollection!.Add(McpServerTool.Create(receipts.Save, new()
+{
+    Name = "save_once", Description = "Recover one intended report in this practice child."
+}));

@@ -1,6 +1,6 @@
 <div>
 <h2 id="lab-observer">Record how the held call left the handler</h2>
-<p>Keep the server and client from Chapter 10. Our stored observation will tell us what happened to the last <code>hold</code> call in this practice child. A fresh child has no such observation. The approach assumes one trusted learner exercises a child at a time. Never use a shared “last request” record to identify another user’s operation.</p>
+<p>Keep the server and client from Chapter 9. Our stored observation will tell us what happened to the last <code>hold</code> call in this practice child. A fresh child has no such observation. The approach assumes one trusted learner exercises a child at a time. Never use a shared “last request” record to identify another user’s operation.</p>
 <p>The callback in the previous exercise let the client see an update. Now we need an observer around the <em>server</em> operation. It will see the token the SDK supplies to that particular invocation. Let ordinary requests run as before. For a held call, reserve a place to record how it ended.</p>
 <source path="Server/ScanObserver.cs" end="26"/>
 <p>The <code>lock</code> makes checking and reserving the slot a single decision relative to other callers using that lock. We release the lock before waiting for a scan. Otherwise a second call trying to read the observation might never get a turn. A <code>TaskCompletionSource&lt;ScanReceipt&gt;</code> represents a future value. This time the signal carries evidence.</p>
@@ -8,7 +8,7 @@
 <p>Trace the route when A is waiting inside <code>ScanApi</code>. The SDK signals <code>stop</code>. The wait throws, the earlier <code>finally</code> releases the slot in <code>ScanTools</code> and control reaches this catch. Its condition checks that this token was signalled. We record the event and rethrow so cancellation still propagates. The outer <code>finally</code> makes the observation available after the scan has unwound. The receipt includes a display string for the request ID and a separate indication of its numeric type. On the wire the original ID keeps its original type.</p>
 <source path="Server/ScanObserver.cs"/>
 <p>This method gives <code>scan_outcome</code> its answer. It can start waiting even if the cancellation has only just been sent. An early request before any held call is a tool error. A false <code>cancelled</code> value only tells us that the catch did not establish cancellation. It does not prove a successful search.</p>
-<p>Keep the previous instance so that <code>resume_scan</code> still reaches the right waiter. Before starting the server, replace the registration for <code>scan_api</code> with the observing method and add a separate operation to obtain the receipt.</p>
+<p>Keep the previous instance so that <code>resume_scan</code> still reaches the right waiter. Keep the earlier registration in your source file. The following code finds that entry at startup and replaces it in memory. It connects <code>scan_api</code> to the observing method and adds a separate operation to obtain the receipt.</p>
 <source path="server.txt"/>
 <build/>
 
@@ -27,7 +27,7 @@
 <details><summary>Inspect the two awaits</summary><p>The client starts B first, obtains the receipt, then awaits the task it kept for B. That task could already have finished. The print order is a choice made by the client. A test can force a particular ordering by first requiring a reply from B while A is still held.</p></details>
 
 <h2 id="lab-wire">Make another search finish during the pause</h2>
-<p>Return to the <a href="handwritten-requests.html#wire-test">Chapter 6 process test</a>. The new one will use both roots and redirect all three streams. Let the test process create its own numbered requests so the intended target of each cancellation is visible. Keep the existing test intact.</p>
+<p>Return to the <a href="handwritten-requests.html#wire-test">Chapter 5 process test</a>. The new one will use both roots and redirect all three streams. Let the test process create its own numbered requests so the intended target of each cancellation is visible. Keep the existing test intact.</p>
 <source path="Tests/StopTests.cs" end="24"/>
 <p>Build the messages from C# values. The <code>@</code> lets us use the reserved word <code>params</code> as a property name. Serialization emits <code>params</code>. The optional progress token belongs in the metadata for the request that needs it.</p>
 <source path="Tests/StopTests.cs" end="47"/>
@@ -45,5 +45,5 @@
 <li>Stop at <code>cancelled = true</code> in the observer. Check <code>request.JsonRpcRequest.Id</code> against the receipt after continuing. Clear all breakpoints. Repeat with the ordinary release case below to check that the stop in the cancellation catch was specific to A. Close the practice sessions and restore your launch settings.</li>
 </ol>
 <run expect="&quot;matches&quot;:4">progress hold</run>
-<p>For the comparison under each debugger pass <code>progress</code> and <code>hold</code> as two arguments, attach before starting the call as in Chapter 10 and enable only the observer’s cancellation breakpoint. The scan should finish with four matches without entering that catch. Clear it afterward. The two-minute limit runs during debugger stops.</p>
+<p>For the comparison under each debugger pass <code>progress</code> and <code>hold</code> as two arguments, attach before starting the call as in Chapter 9 and enable only the observer’s cancellation breakpoint. The scan should finish with four matches without entering that catch. Clear it afterward. The two-minute limit runs during debugger stops.</p>
 </div>

@@ -11,7 +11,7 @@
 }]]></listing>
 <p>Both rows matter. The second version is unobserved, which a list containing only the first result cannot express. A <em>mode</em> selects an exercise control such as stopping early. It cannot grant an extra operation. We will run the full four-step investigation from C# after testing this design.</p>
 <h2 id="lab-share">Share one inspection between both routes</h2>
-<p>Open <code>Server/History.cs</code> from Chapter 18. Calling <code>Find</code> four times and selecting a row after each call would examine the whole series four times. Move the body of the loop into <code>Inspect</code>. Keep the old public entry point and the exact predicate. The replacement begins with the working definitions so you can check each part in order.</p>
+<p>Open <code>Server/History.cs</code> from Chapter 17. Calling <code>Find</code> four times and selecting a row after each call would examine the whole series four times. Move the body of the loop into <code>Inspect</code>. Keep the old public entry point and the exact predicate. The replacement begins with the working definitions so you can check each part in order.</p>
 <source path="Server/History.cs" end="33"/>
 <p>Stop a caller from naming anything outside the exercise before constructing a path. Keep the second decision inside the store. A permitted version alone does not establish that the specific asset is in the list. We can now return the row directly instead of adding it and continuing a loop.</p>
 <source path="Server/History.cs" end="49"/>
@@ -19,7 +19,7 @@
 <source path="Server/History.cs"/>
 <build/>
 <run expect="unobserved" exit="4">history Atlas net10.0</run>
-<p>Verify the same two positive results, gap and final negative as before. If you see four gaps, check the extraction path in <a href="package-history.html#lab-history">Chapter 18</a> before proceeding. We need the original data for both routes.</p>
+<p>Verify the same two positive results, gap and final negative as before. If you see four gaps, check the extraction path in <a href="package-history.html#lab-history">Chapter 17</a> before proceeding. We need the original data for both routes.</p>
 <h2 id="lab-bounds">Decide what survives a stop</h2>
 <p>Both public entry points below call one evaluator. For each run, keep a list of evidence rows and a short record of work. Write each event to the server diagnostic stream as it happens. The run identifier lets us group the lines if two requests overlap. A lost reply need not erase these lines, provided the launcher actually retained them.</p>
 <source path="Server/Investigation.cs" end="30"/>
@@ -35,7 +35,7 @@
 <build/>
 <p>Expect three more passing tests. If <code>OneAndManyUseTheSamePolicy</code> fails, compare the unobserved row with the rejected input. One is a valid request with a gap in our data. The other lies outside the permitted language.</p>
 <h2 id="lab-call">Compare four calls with one</h2>
-<p>Register both tools in the normal catalog. Leave the Chapter 23 and 24 comparisons unchanged. Every permitted step reaches the shared method we just exercised.</p>
+<p>Register both tools in the normal catalog. Leave the comparisons in Chapters 24 and 25 unchanged. Every permitted step reaches the shared method we just exercised.</p>
 <source path="server.txt"/>
 <p>Start the client comparison with one list of versions. Change only the stated condition in each later trial. The <code>separate</code> control uses the same four inputs as the ordinary <code>compose</code> run.</p>
 <source path="Client/ComparePlans.cs" end="28"/>
@@ -54,7 +54,7 @@
 <tr><td>1.2.0</td><td>unobserved</td><td>false</td><td>No</td></tr>
 <tr><td>1.3.0</td><td>absent</td><td>true</td><td>Atlas 1.0.0.0</td></tr>
 </tbody></table></div>
-<p>Why do both commands return 0 when <code>history Atlas net10.0</code> returned 4? The new status asks whether the program ran to its end. Chapter 18 asked whether we had a complete reading for every position. A finished program can return an incomplete history. Check the per-row evidence before using it.</p>
+<p>Why do both commands return 0 when <code>history Atlas net10.0</code> returned 4? The new status asks whether the program ran to its end. Chapter 17 asked whether we had a complete reading for every position. A finished program can return an incomplete history. Check the per-row evidence before using it.</p>
 <p>In one Linux run of this example the four calls took 98.2 ms and the composed call took 147.6 ms. These are individual observations on a shared machine. Repeat both commands in reverse order in each tab, with fresh clients. Record the two times and any other load. Count four <code>Try</code> entries in the client audit for each route. Keep the matching server diagnostic lines separate so you do not count each event twice.</p>
 <h2 id="lab-stop">Locate the last completed operation</h2>
 <p>Predict the number of rows before each trial. Compare the last audit entry, returned rows and process status. These controls operate only on the training data.</p>
@@ -63,7 +63,7 @@
 <run expect="&quot;stop&quot;:&quot;cancelled&quot;" exit="4">compose cancelled</run>
 <run expect="&quot;stop&quot;:&quot;row limit&quot;" exit="4">compose limited</run>
 <details><summary>Account for the four partial results</summary><p>The fifth instruction invalidates the first plan before any attempt. The refused third instruction in the second plan leaves two results. A cancellation after step two leaves the same two results for a different reason. The last trial stops before performing the second inspection because we deliberately allowed only one output row. That tests a row count, leaving the independent byte check in place. None establishes a negative observation for the remaining versions.</p></details>
-<p>In each editor follow the test-debugging procedure in <a href="diagnostic-client.html#regression">Chapter 19</a> with <code>InterruptedWorkRemainsVisible</code>. Place breakpoints on the assertions immediately after the assignments to <code>cancelled</code> and <code>stopped</code>. Inspect the saved rows and audit after the timer has been disposed. Compare the two readings with the already-cancelled invocation. If you also step through the evaluator itself, a pause can expire the five-second timer and change the stop reason to <code>deadline</code>. Clear the breakpoints and rerun the test without pauses.</p>
+<p>In each editor follow the test-debugging procedure in <a href="diagnostic-client.html#regression">Chapter 18</a> with <code>InterruptedWorkRemainsVisible</code>. Place breakpoints on the assertions immediately after the assignments to <code>cancelled</code> and <code>stopped</code>. Inspect the saved rows and audit after the timer has been disposed. Compare the two readings with the already-cancelled invocation. If you also step through the evaluator itself, a pause can expire the five-second timer and change the stop reason to <code>deadline</code>. Clear the breakpoints and rerun the test without pauses.</p>
 <h2 id="lab-final">Revisit the finished inspector</h2>
 <p>Use the project you built. The final project archive in the contents is available for comparison. Its data folders reproduce the teaching fixtures. If you use it, extract into a fresh folder and build before trying a command. Build the optional <a href="transport.html#lab-project">loopback project</a> separately. Do not copy over your work.</p>
 <build/>

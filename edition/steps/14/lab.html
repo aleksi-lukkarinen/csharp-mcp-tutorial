@@ -1,6 +1,6 @@
 <div>
 <h2 id="lab-shelf">Give the server something it can read twice</h2>
-<p>Keep the two approved directories and the tests that passed at the end of Chapter 13. Work through every command in your three Windows Terminal workspaces. Stop old practice servers before rebuilding. We will compare an address that works in every new process with one that acquires a meaning only after a search in a particular process.</p>
+<p>Keep the two approved directories and the tests that passed at the end of Chapter 12. Work through every command in your three Windows Terminal workspaces. Stop old practice servers before rebuilding. We will compare an address that works in every new process with one that acquires a meaning only after a search in a particular process.</p>
 <p>First create the two entries the shelf can offer even before anyone has run a search. Both use a reading function.</p>
 <source path="Server/ReportShelf.cs" end="35"/>
 <p>The collection holds descriptions and reading functions. A function such as <code>() =&gt; Guide</code> takes no arguments and returns a string when called. <code>GuideHash</code> returns an explicit result with a binary item. The <a href="https://github.com/modelcontextprotocol/csharp-sdk/blob/v2.4.1/src/ModelContextProtocol.Core/Server/McpServerResource.cs">SDK resource adapter</a> accepts both forms. Neither call interprets a URI as a filename.</p>
@@ -12,6 +12,13 @@
 <p>We will publish the available resources by their exact URIs. The template describes how to form a candidate URI, and a fallback handler rejects any address left unmatched by the collection. This gives exactly the same error for an unpublished number and a private address. We need not disclose whether any private report exists.</p>
 <source path="Server/ReportShelf.cs"/>
 <p>Connect the shelf to the same store as the other tools. All the registrations must be in place before creating the server.</p>
+<h3>What if the receipt never arrives?</h3>
+<p>Imagine saving the report and losing the successful reply. If you ask for a new search, the same search terms will usually still be useful. If you save again, you might consume a second slot. Neither action can tell you what happened to the first write. Predict which action is safe when only one slot remains.</p>
+<animation key="lost"/>
+<p>Keep the original <code>save_report</code> as our comparison. Add a second entry point called <code>save_once</code> that uses the very same shelf. Give an intention the name A and reserve B for a genuinely different intention. The SDK still assigns a fresh JSON-RPC ID to each request. The key belongs to the application. We will give each process one user, one operation and two possible keys.</p>
+<source path="Server/Receipts.cs"/>
+<p>Trace the first use of A into <code>shelf.Save</code>. Now follow the next use. The lock prevents two threads checking the same empty slot concurrently. The recorded result is returned before the search runs a second time. Reusing the key with a different member is a conflict. The lock covers both checking and saving within this process. A power loss can still destroy every receipt. A shared service also needs to bind receipts to the authorized caller and operation, check all meaningful input and retain results for a documented interval.</p>
+<p>Register both entry points. Use a single instance of <code>Receipts</code> so its dictionary survives between calls to this child.</p>
 <source path="server.txt"/>
 <build/>
 
@@ -20,16 +27,26 @@
 <source path="Client/ReportDemo.cs" end="24"/>
 <p>In the ordinary run verify the digest using the SDK’s decoded bytes. Next ask for the template, save a report and print it. In the two other runs start with a read, without creating any reports. Those runs should reach the protocol exception handler you already wrote.</p>
 <source path="Client/ReportDemo.cs"/>
+<p>Now build a reproducible failure at the boundary between the SDK and the rest of the application. Let the SDK finish the first call, verify that it succeeded, then hide that receipt from the caller. This is a deliberate simulation of missing delivery. The pipe stays open so we can inspect the same shelf. A real failure could also have occurred before the work started.</p>
+<source path="Client/RetryDemo.cs" end="19"/>
+<p>The return value <code>null</code> means our caller has no receipt. Make the next attempt with the same intention. The link in the new reply reveals how many successful saves this process has made. Finally challenge the server with a changed member and make a separate deliberate save.</p>
+<source path="Client/RetryDemo.cs"/>
 <source path="client.txt"/>
 <build/>
 <run expect="Digest verified.">reports</run>
-<p>Expect the sentence, <code>Digest verified.</code>, the template <code>atlas://reports/{id}</code> and the concrete address <code>atlas://reports/1</code>. Compare the two declarations below that address with the results from Chapter 5. This run exits 0 only after the linked copy agrees with the embedded text. Record the server PID from the diagnostic stream. Keep the printed URI and try to read it again.</p>
+<p>Expect the sentence, <code>Digest verified.</code>, the template <code>atlas://reports/{id}</code> and the concrete address <code>atlas://reports/1</code>. Compare the two declarations below that address with the results from Chapter 4. This run exits 0 only after the linked copy agrees with the embedded text. Record the server PID from the diagnostic stream. Keep the printed URI and try to read it again.</p>
 <run expect="-32602" exit="2">missing</run>
 <run expect="-32602" exit="2">forbidden</run>
 <p>In each run check for a fresh server start, <code>Resource unavailable.</code>, error −32602 and client exit 2. A new process starts with no reports. The first request asked for a possible but unallocated ID. The second asked for <code>atlas://private/1</code>, outside the published set. Neither read obtained a resource. Run the positive case again to recover.</p>
 <run expect="2 matches">reports</run>
 <p>The same literal URI can now identify a different snapshot in a different process. Keep a copy of the contents and their provenance when you need evidence to survive a restart.</p>
 
+<h2 id="lost-reply">Distinguish a repeated delivery from a second intention</h2>
+<p>Start these commands separately, each with a fresh child in all three working folders. Each run deliberately suppresses the first acknowledgement. Predict the number in the second receipt.</p>
+<run expect="A after two attempts = atlas://reports/2">retry ordinary</run>
+<run expect="Changed A refused. B = atlas://reports/2">retry guarded</run>
+<p>In the guarded run verify the first line as well. A must end in <code>/1</code>. With no guard A ended in <code>/2</code>. Each run makes just one retry. If the second observation is also inconclusive, stop and reconcile with the system of record. A timeout by itself gives no permission to repeat a change.</p>
+<p>In both IDEs use the <a href="first-client.html#debug">client and server debugging procedure</a>. Give the client the arguments <code>retry guarded</code> in Visual Studio or <code>"args": ["retry", "guarded"]</code> in VS Code. First break on <code>if (await Deliver(true) != null) return 1;</code> in <code>Client/RetryDemo.cs</code>. This command returns before the earlier tool-list breakpoint. Use the reported server PID to attach to the child, then continue the client after setting the next breakpoint. Break at <code>if (saved.TryGetValue</code> in <code>Receipts.Save</code> on the guarded path. Check <code>saved.Count</code> for each visit. Observe zero entries, one entry, the refusal with one entry, and the final insertion. Step past <code>saved.Add</code> for B and verify two entries. Use a fresh child and its PID for <code>retry ordinary</code>. This time the server breakpoint stays silent. Restore the earlier launch settings. Revisit the <a href="tasks.html#lifetime">task lifetime experiment</a> later to see how to retain a decision after a restart.</p>
 <h2 id="lab-inspector">Watch Inspector distinguish a link from an embedded report</h2>
 <p>In each Terminal workspace launch <a href="first-server.html#inspector">Inspector Web</a> as before, one workspace at a time. This time explicitly include both roots. Use the approved launcher and keep the session address private.</p>
 <listing id="lab-inspector-command" caption="Each workspace · start Inspector with both directories">npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies</listing>
@@ -54,7 +71,7 @@ postman mcp resources read atlas://private/1 --json --protocol-version 2026-07-2
 <p>With Postman CLI 1.97.2 on Linux each successful command exited 0. The readable text and binary fields were present, as were the tool’s two content blocks. The last two commands exited 1. The fifth reported the server’s unavailable message. The sixth instead included Postman’s <code>resource_not_found</code> label. A client can check a URI against the catalog and template itself. The last output alone cannot establish that the server ever saw the read. Compare it with the direct C# result.</p>
 
 <h2 id="lab-bound">Check the limit without filling a disk</h2>
-<p>Give the Chapter 9 in-memory store the same trusted fixture bytes the live server used. One shelf should grow, while an independently constructed one should begin with just the two fixed resources. Then test the fifth attempted addition to the first shelf.</p>
+<p>Give the Chapter 8 in-memory store the same trusted fixture bytes the live server used. One shelf should grow, while an independently constructed one should begin with just the two fixed resources. Then test the fifth attempted addition to the first shelf.</p>
 <source path="Tests/ReportTests.cs"/>
 <build/>
 <p>Run <code>ANewShelfDoesNotInheritPublishedReports</code> from Test Explorer in Visual Studio and Testing in VS Code. Put a breakpoint on the final assertion. The count should be six, including the two fixed items. The failed addition consumed no slot. The live client exercised a different property, the equality of the report bodies across two requests.</p>

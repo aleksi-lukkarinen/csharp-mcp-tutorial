@@ -22,7 +22,7 @@
 <p>Trace the order of the guards. A header can disagree with the body even when the version in the body is supported. If the versions agree we can still reject a revision we do not implement. A valid method name can also identify an operation this small peer does not provide. We log only the allowed methods, known revision and recognized public tool name. We keep the original argument restrictions inside the search path.</p>
 
 <h2 id="lab-stream">Give each POST its own response stream</h2>
-<p>Build a small SDK server per request. Advertise the one tool. On this fixed catalog we expect no change traffic. The <code>subscriptions/listen</code> method can reach the SDK, but there is no shared mutable catalog across requests. Keep the Chapter 17 notification exercise on stdio.</p>
+<p>Build a small SDK server per request. Advertise the one tool. On this fixed catalog we expect no change traffic. The <code>subscriptions/listen</code> method can reach the SDK, but there is no shared mutable catalog across requests. Keep the Chapter 16 notification exercise on stdio.</p>
 <source path="Loopback/Program.cs" end="124"/>
 <p>Calling <code>RunAsync</code> starts the message pump. Saving its task without immediately awaiting it lets us pass the request to that pump. If we waited here for the server to finish, who would deliver the request? Let the SDK write server-sent events (SSE) to this response body. The extra header asks compatible intermediaries to avoid buffering events. On the way out, stop and join the pump even if sending failed.</p>
 <source path="Loopback/Program.cs" end="137"/>

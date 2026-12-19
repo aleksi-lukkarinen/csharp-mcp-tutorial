@@ -8,7 +8,7 @@
 <p>Our collection function will be useful in two settings. In the actual server the reading function closes over the requested fragment and calls <code>AssemblyMetadata.Search</code>. In a test we can give it a simpler reading function. Follow two counters as you type. A file counts as completed only after all of its matching rows have been accounted for.</p>
 <source path="Server/AuditTools.cs"/>
 <p>Look at the order of the limit check and <code>rows.Add</code>. Reaching the limit does not by itself establish truncation. We first need another matching row that cannot be added. If there are exactly two rows and we are allowed two, both can fit. If there is a third, record the path of that omitted row and stop. Even if the helper has returned a whole list for that path, we count the file as unfinished when a row was omitted.</p>
-<p>At a failed open or a recognized read error, keep rows from earlier files and return immediately. We give the caller a logical key and a status. Avoid including raw filesystem exceptions. The filter leaves cancellation to the cooperative mechanism from Chapter 11. The following registration exposes only <code>Audit</code>. Its <code>Collect</code> helper does not become an independently callable tool.</p>
+<p>At a failed open or a recognized read error, keep rows from earlier files and return immediately. We give the caller a logical key and a status. Avoid including raw filesystem exceptions. The filter leaves cancellation to the cooperative mechanism from Chapter 10. The following registration exposes only <code>Audit</code>. Its <code>Collect</code> helper does not become an independently callable tool.</p>
 <source path="server.txt"/>
 <build/>
 
