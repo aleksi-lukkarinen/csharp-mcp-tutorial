@@ -16,7 +16,7 @@
 <p>Imagine saving the report and losing the successful reply. If you ask for a new search, the same search terms will usually still be useful. If you save again, you might consume a second slot. Neither action can tell you what happened to the first write. Predict which action is safe when only one slot remains.</p>
 <animation key="lost"/>
 <p>Keep the original <code>save_report</code> as our comparison. Add a second entry point called <code>save_once</code> that uses the very same shelf. Give an intention the name A and reserve B for a genuinely different intention. The SDK still assigns a fresh JSON-RPC ID to each request. The key belongs to the application. We will give each process one user, one operation and two possible keys.</p>
-<source path="Server/Receipts.cs"/>
+<source bookmark="receipt-store" path="Server/Receipts.cs"/>
 <p>Trace the first use of A into <code>shelf.Save</code>. Now follow the next use. The lock prevents two threads checking the same empty slot concurrently. The recorded result is returned before the search runs a second time. Reusing the key with a different member is a conflict. The lock covers both checking and saving within this process. A power loss can still destroy every receipt. A shared service also needs to bind receipts to the authorized caller and operation, check all meaningful input and retain results for a documented interval.</p>
 <p>Register both entry points. Use a single instance of <code>Receipts</code> so its dictionary survives between calls to this child.</p>
 <source path="server.txt"/>
@@ -28,9 +28,9 @@
 <p>In the ordinary run verify the digest using the SDK’s decoded bytes. Next ask for the template, save a report and print it. In the two other runs start with a read, without creating any reports. Those runs should reach the protocol exception handler you already wrote.</p>
 <source path="Client/ReportDemo.cs"/>
 <p>Now build a reproducible failure at the boundary between the SDK and the rest of the application. Let the SDK finish the first call, verify that it succeeded, then hide that receipt from the caller. This is a deliberate simulation of missing delivery. The pipe stays open so we can inspect the same shelf. A real failure could also have occurred before the work started.</p>
-<source path="Client/RetryDemo.cs" end="19"/>
+<source bookmark="first-attempt" path="Client/RetryDemo.cs" end="19"/>
 <p>The return value <code>null</code> means our caller has no receipt. Make the next attempt with the same intention. The link in the new reply reveals how many successful saves this process has made. Finally challenge the server with a changed member and make a separate deliberate save.</p>
-<source path="Client/RetryDemo.cs"/>
+<source bookmark="second-attempt" path="Client/RetryDemo.cs"/>
 <source path="client.txt"/>
 <build/>
 <run expect="Digest verified.">reports</run>
@@ -43,8 +43,8 @@
 
 <h2 id="lost-reply">Distinguish a repeated delivery from a second intention</h2>
 <p>Start these commands separately, each with a fresh child in all three working folders. Each run deliberately suppresses the first acknowledgement. Predict the number in the second receipt.</p>
-<run expect="A after two attempts = atlas://reports/2">retry ordinary</run>
-<run expect="Changed A refused. B = atlas://reports/2">retry guarded</run>
+<run bookmark="ordinary-retry" expect="A after two attempts = atlas://reports/2">retry ordinary</run>
+<run bookmark="guarded-retry" expect="Changed A refused. B = atlas://reports/2">retry guarded</run>
 <p>In the guarded run verify the first line as well. A must end in <code>/1</code>. With no guard A ended in <code>/2</code>. Each run makes just one retry. If the second observation is also inconclusive, stop and reconcile with the system of record. A timeout by itself gives no permission to repeat a change.</p>
 <p>In both IDEs use the <a href="first-client.html#debug">client and server debugging procedure</a>. Give the client the arguments <code>retry guarded</code> in Visual Studio or <code>"args": ["retry", "guarded"]</code> in VS Code. First break on <code>if (await Deliver(true) != null) return 1;</code> in <code>Client/RetryDemo.cs</code>. This command returns before the earlier tool-list breakpoint. Use the reported server PID to attach to the child, then continue the client after setting the next breakpoint. Break at <code>if (saved.TryGetValue</code> in <code>Receipts.Save</code> on the guarded path. Check <code>saved.Count</code> for each visit. Observe zero entries, one entry, the refusal with one entry, and the final insertion. Step past <code>saved.Add</code> for B and verify two entries. Use a fresh child and its PID for <code>retry ordinary</code>. This time the server breakpoint stays silent. Restore the earlier launch settings. Revisit the <a href="tasks.html#lifetime">task lifetime experiment</a> later to see how to retain a decision after a restart.</p>
 <h2 id="lab-inspector">Watch Inspector distinguish a link from an embedded report</h2>

@@ -60,3 +60,5 @@ article img{max-width:100%;height:auto;display:block;margin:auto}
 article[id^="unit-"]{border-top:1px solid var(--hair);margin-top:3rem}
 article:target,.within a:focus-visible{scroll-margin-block-start:1rem}
 @media print{figure textarea{display:none}article[id^="unit-"]{break-before:page}}
+.historical{border:1px solid #d5bb87;border-inline-start:5px solid #95601f;padding:.5rem 1rem;margin-block:1.75rem;background:#fff9ed}
+.historical h3{margin-block:.35rem;color:#6b4018}

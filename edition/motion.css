@@ -34,3 +34,16 @@
  .motion .scene-status{padding:.55rem}
 }
 @media print{.motion{display:block;container-type:normal;background:white;border:0;padding:0;break-inside:auto}.motion .sequence{display:none}.motion details{display:block;break-inside:auto}.motion li{break-inside:avoid}}
+.participants{display:none;width:100%;margin-top:.7rem;font:600 16px system-ui}
+.participants g rect{fill:white;stroke:#9ea9bc}
+.participants g text{fill:#344766}
+.participants .sending rect{fill:#28459e;stroke:#28459e}
+.participants .receiving rect{fill:#0d675b;stroke:#0d675b}
+.participants .sending text,.participants .receiving text{fill:white}
+.participants .zone,.participants .last-input,.motion .last-seen{font:600 15px system-ui;fill:#24446c;color:#24446c}
+.motion .context-list .carried{border-left-color:#14665d}
+.motion .context-list .carried b:last-child{color:#075749}
+@container(min-width:36rem){
+ .motion .participants{display:block}
+ .motion .mapped :is(.scene-route,.last-seen){position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;margin:0}
+}

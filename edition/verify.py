@@ -70,6 +70,29 @@ def verify(out, archive=None):
         require("start.zip" not in doc.text_content().lower(),"Obsolete starter")
         if f not in {key+".html" for key in ACTIVE[ACTIVE.index("first-server"):]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
+    from .motion import TRACES
+    placed = [sc for d in docs.values() for sc in d.xpath('//section[@class="motion"]')]
+    require(sorted(sc.get("data-sequence","") for sc in placed)==sorted(TRACES),
+            "Each illustrated sequence must occur once")
+    for sc in placed:
+        title, events = TRACES[sc.get("data-sequence")]
+        require(sc.get("aria-label")==title and sc.xpath("./h3/text()")==[title],
+                "Name the diagram in both reading modes")
+        rows=sc.xpath("./details[@open]/ol/li")
+        require(len(rows)==len(events), "Missing transcript steps in "+title)
+        for row,(a,b,operation,message,outcome,additions) in zip(rows,events,strict=True):
+            require(row.xpath("./div[@class='route']/text()")==[a+' → '+b] and
+                    row.xpath("./b/text()")==[operation] and row.xpath("./samp/text()")==[message]
+                    and row.xpath("./p/text()")==[outcome]
+                    and row.xpath("./div[@class='addition']/text()")==list(additions),
+                    "Transcript changed in "+title)
+    for name in ("json-rpc","mcp"):
+        require(not docs[name+".html"].xpath('//figure[@data-action!="read"]'),"Keep the theory read-only")
+    for name,key in (("resources","receipt-store"),("identity","policy-cases")):
+        figures=docs[name+".html"].xpath('//figure/@id')
+        trial="guarded-retry" if name=="resources" else "policy-test"
+        require(key in figures and figures.count(trial)==1 and figures.index(key)<figures.index(trial),
+                "Create the implementation before its trial")
     landing = docs["index.html"]
     require(not landing.xpath("//article|//figure|//pre"), "The index must not contain lessons")
     require(landing.xpath('//section[@class="cover"]//a/@href') == ["single-file.html"],

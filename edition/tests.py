@@ -23,6 +23,43 @@ class Contracts(unittest.TestCase):
         self.assertEqual([u["id"] for u in select(self.m,"proof")[:len(OPENING)]],OPENING)
         self.assertEqual([u["id"] for u in select(self.m,"review")[:len(ACTIVE)]], ACTIVE)
 
+    def test_chapter_numbers_do_not_control_source_order(self):
+        from .course import ORDER, progression, display
+        self.assertEqual(list(map(display, ORDER)),list(range(8,29)))
+        self.assertEqual(progression(27)[-2:],(25,27))
+        self.assertEqual(progression(26)[-3:],(28,29,26))
+        self.m["chapters"][-3]["stage"]=27
+        with self.assertRaises(ValueError):
+            select(self.m,"review")
+
+    def test_recovery_archives_are_cumulative(self):
+        from .course import state
+        tasks=state(27)
+        self.assertIn("TasksLab/Ledger.cs",tasks)
+        self.assertIn("Server/Receipts.cs",tasks)
+        self.assertNotIn("Loopback/Loopback.csproj",tasks)
+        final=state(26)
+        for key in ("Client/WitnessDemo.cs","Client/PolicyCases.cs","Client/Origins.cs",
+                    "Reference/Reference.csproj","Witness/Witness.csproj","TasksLab/TasksLab.csproj"):
+            self.assertIn(key,final)
+        self.assertEqual(final["Client/Program.cs"].count("Origins.Run("),1)
+        self.assertEqual(final["Client/Program.cs"].count("RetryDemo.Run("),1)
+
+    def test_model_boundaries(self):
+        from .motion import TRACES
+        for key, counts in [("agent",[3,5]),("chain",[4,6,8])]:
+            seen=[]
+            items=[]
+            for sender,to,name,packet,change,added in TRACES[key][1]:
+                items.extend(added)
+                if to=="Model":
+                    seen.append(len(items))
+                if to=="Assembly Inspector":
+                    self.assertEqual(sender, "MCP client")
+                    self.assertNotIn("System ·",packet)
+            self.assertEqual(seen,counts)
+            self.assertEqual(items[0].split()[0],"System")
+
     def test_group_scope(self):
         self.m["chapters"][7]["status"] = "planned"
         with self.assertRaises(ValueError):

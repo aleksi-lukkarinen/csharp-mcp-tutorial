@@ -98,9 +98,15 @@ def expand(body, c, out):
         "and Git Bash in BashLab. Complete each edit and command in all three workspaces. Use the same values "
         "in each. Run the separate GUI exercises in the named applications. Save open files before each build.",
         attrib={"class":"issues"})
-    for i,tag in enumerate(lab.xpath(".//source|.//run|.//build|.//copies|.//image-note|.//history|.//loopback|.//project-build|.//project-run"),1):
+    # New mid-lesson material takes its own name so previously printed URLs
+    # continue to point to the same instruction in both reading modes.
+    ordinal = 0
+    for tag in lab.xpath(".//source|.//run|.//build|.//copies|.//image-note|.//history|.//loopback|.//project-build|.//project-run"):
         parent = tag.getparent()
-        key = f"step-{i}"
+        key = tag.get("bookmark")
+        if not key:
+            ordinal += 1
+            key = f"step-{ordinal}"
         def text(value):
             return add(parent,tag,"p",value)
         def block(code,label,action="read",lang="text",file=""):

@@ -1,4 +1,4 @@
-# What makes this sample acceptable?
+# Reviewing the four-part textbook
 
 The opening must teach developers and testers from varied professional and language backgrounds. A doctorate or a long career establishes no particular familiarity with a shell, editor, JSON, process or protocol. A colleague who came from customer support and a backend specialist should both find a way into the same explanation.
 
@@ -6,7 +6,7 @@ The opening must teach developers and testers from varied professional and langu
 
 Separate the author, technical checker and instructional reviewer wherever possible. Do not have the primary author approve the same work under a different role label. Keep a single narrative editor. Report what actually happened if independence or a preferred model is unavailable. A missing independent reviewer keeps the instructional decision pending.
 
-Give the first-pass reviewer the extracted candidate and its declared prerequisites. Withhold the source repository, answer key and expected findings. Ask the reviewer to start at the desktop, then read the Introduction and theory and work through Chapter 5. On the first attempt they should use the visible instructions. They should not inspect automation attributes, author's files or hidden answers. The main narrative must make each unfamiliar process, label, directory, edit, click and observation intelligible. Change one input and ask what the change can and cannot show. Keep precise locations of omissions and decisions that require outside knowledge.
+Give the first-pass reviewer the extracted candidate and its declared prerequisites. Withhold the source repository, answer key and expected findings. Ask the reviewer to start at the desktop, then read the Introduction and theory and work through the first server in Chapter 4. On the first attempt they should use the visible instructions. They should not inspect automation attributes, author's files or hidden answers. The main narrative must make each unfamiliar process, label, directory, edit, click and observation intelligible. Change one input and ask what the change can and cannot show. Keep precise locations of omissions and decisions that require outside knowledge.
 
 ## Evidence after the first attempt
 
@@ -32,7 +32,9 @@ Read the chapters aloud or as continuous prose. Check grammar, consistent termin
 
 For each command-line exercise use one row per shell and case. Record the exercise and section, shell and version, working folder or fresh process, input, observed output and exit status. In the first practical chapter run the positive and empty searches in each workspace. In later chapters carry the same comparison into messages sent to the server and client and into scripts that branch on captured output. Inspect separate standard output and diagnostics when the exercise introduces redirection. Each reader follows all three routes. An untried Windows route stays open in the review record.
 
-## Review after the opening sample
+## Historical checks after the opening sample
+
+This section uses the opening sample’s numbers. The current equivalents are Prerequisites and Chapters 1–7.
 
 The owner requested the next review through Chapter 8. Use a fresh inventory and review form for the revised copy. Keep the opening evidence bound to its original bytes. Include the following questions in the independent reading.
 
@@ -45,15 +47,20 @@ Use only reader-visible materials on the first attempt at each new unit. Recheck
 
 ## Full-course editorial review
 
-The owner continued the unpublished edition through Chapter 25 and the optional capstone. Judge the full sequence from the latest extraction. Recheck any changed opening goals. Keep the earlier inventories separate. The 82 observations in the current form include the opening, the revised managed workstation route and the following comparisons.
+Use the complete 27-chapter reading sequence and the optional capstone. Recheck the front matter and all changed goals against the latest extraction. Keep the earlier inventories separate. The 105 decisions in the current form include the following tests.
 
-| Chapters | Test of the explanation |
+| Units | Test of the explanation |
 | --- | --- |
-| 9–13 | Can a reader distinguish a path from an identity, updates from completed work, cancellation from disconnection, and an empty answer from a failed investigation? Trace one changed case to the correct decision point. |
-| 14–18 | Ask what makes a report usable, how a prompt differs from a result, and which of a choice, its title and its ticket goes where. Compare controls for the same fields. Use an unseen version and an unavailable target to test what a negative result means. |
-| 19–22 | Follow one invocation and a sequence of commands in one child. Identify the defect each test can catch. Separate host behavior, extension support, HTTP transport semantics, file policy and downstream identity. |
-| 23–25 | Remove a tool and test an old name. Compare catalog pages with what the model can see. Check equivalent status, message and transcript handling in three workspaces. Include a launch failure with an exit status that can be mistaken for absence. |
+| Front matter | Can a reader start from a managed desktop, check three profiles, choose approved routes, locate materials and defer optional accounts? |
+| 1–7 | Identify the first model input with direct evidence from the DLL. Compare history and a response reference. Use both debugging routes, follow each hand-written exchange, remove and restore a schema constraint, and restore the real peer. |
+| 8–12 | Distinguish path from identity, progress from completion, cancellation from disconnection, and an empty answer from a failed investigation. Trace a changed case to the correct decision point. |
+| 13–17 | Explain a lost acknowledgement and a new intention. Compare prompts, provenance and question controls. Test gap recovery, an unseen version and an unavailable target. |
+| 18–20 | Follow commands in one child, identify what the tests prove, compare scripts and distinguish a task handle from a durable checkpoint. Interrupt the transaction, resume, and ask which results still cannot be inferred. |
+| 21–25 | Separate observed host behavior, extension support, HTTP semantics, authorization and downstream identity. Compare stale names and changing permissions. Compare visible catalogues with model-visible definitions. |
+| 26–27 | Reconcile the two providers and remove one connection. Compare an actual grant with remembered visibility. Distinguish an assistant’s proposal from the observed effect and identify the enforcement boundary. |
 | Capstone | Explain who chooses operations and who checks them. Compare all four evidence rows and audit events for separate and composed trials. Explain partial work and why a finished program can still leave an open investigation. |
+
+Exercise every animated step, seek backward, switch continuation modes, compare the effective model inputs and read the complete transcript without scripts. Check the narrow and wide layouts, reduced motion and print.
 
 Start at index.html. Check that the landing page contains only reading options, contents and downloads. Open every title, verify its own file and heading, and follow Contents back to index.html. Follow Next and Previous through the course. Try the earlier chapters.html address and a bookmark to a listing in the former combined index. Repeat with scripts disabled.
 

@@ -29,7 +29,9 @@ def loop(hosted):
               "The system instruction is shown first in our conceptual input. Actual APIs can carry it in a separate field.", RULE),
         event("MCP client", MCP, "Discover operations", "MCP request 2 · tools/list",
               "The server sees a request for its catalogue. The user’s conversation stays in the app."),
-        event(MCP, APP, "Read the advertised contract", "MCP reply 2 · search_api requires path and nameContains, both strings.",
+        event(MCP, "MCP client", "Read the advertised contract", "MCP reply 2 · search_api requires path and nameContains, both strings.",
+              "The client matches the reply to its request on this connection."),
+        event("MCP client", APP, "Prepare a local definition", "Name, purpose and argument schema for search_api",
               "The client passes the definition to the harness. No DLL has been inspected.", LOCAL),
         event(APP, API, "Request a response", "Instructions + local definition + " +
               ("enable hosted search + " if hosted else "") + "user question",

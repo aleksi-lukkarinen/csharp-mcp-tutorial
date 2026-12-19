@@ -32,6 +32,14 @@ def main(candidate):
         ("unreachable listing","dynamic-tools.html",'data-action="stage-insert"','data-action="read"'),
         ("standalone stylesheet missing","single-file.html","<style>","<style media=print>"),
         ("damaged embedded download","single-file.html","octet-stream;base64,","octet-stream;base64,x"),
+        ("no task recovery","tasks.html",None,None),
+        ("no second provider","multiple-servers.html",None,None),
+        ("missing security chapter","security.html",None,None),
+        ("wrong diagram","introduction.html",'data-sequence="chain"','data-sequence="agent"'),
+        ("changed task transcript","tasks.html","Commit the first framework","Commit one release"),
+        ("incorrect boolean controls","elicitation.html","Yes and No in the English","True and False in the English"),
+        ("missing guarded trial","resources.html",'id="guarded-retry"','id="lost-retry"'),
+        ("wrong policy bookmark","identity.html",'id="policy-test"','id="unknown-step"'),
         ("added starter","START.zip",None,None)]
     if (candidate/"site/atlas-replies-v1.zip").exists():
         tests.append(("changed comparison project", "atlas-replies-v1.zip", None, None))
