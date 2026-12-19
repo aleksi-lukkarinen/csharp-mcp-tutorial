@@ -5,6 +5,7 @@
 <p>The <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools">tool naming rules</a> apply within a server. A host combining several lists must handle collisions. It could display <strong>Assembly · search_api</strong> and <strong>Reference · search_api</strong>. It might expose shorter unique aliases to a model. Either way it needs a reversible mapping to the particular client connection and the original tool name. Suppose the server reports its name as “Assembly”. Why would it be unsafe to use that as the only key?</p>
 <details><summary>Identify who supplied the name</summary>
 <p>Two independent servers can describe themselves in exactly the same way. The host chooses how to identify a registration locally and which launch or authenticated endpoint belongs to it. Check the source of that registration before trusting it. A friendly label and a server’s self-description can both be misleading.</p></details>
+<p>Follow each use of <code>search_api</code> from the host through the selected client to its server. When the reference connection ends, predict which lookup the host can still offer. Check the arguments on the surviving connection. Could they identify the entry in the publisher’s catalogue?</p>
 <animation key="multiple"/>
 <h2 id="contracts">Read the two contracts side by side</h2>
 <div class="table" tabindex="0"><table><caption>One question for each provider</caption><thead><tr><th>Selected connection</th><th>Input to search_api</th><th>Meaning of the answer</th></tr></thead><tbody>

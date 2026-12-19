@@ -1,6 +1,7 @@
 """One trace drives the printed transcript, the interactive view and the model input."""
 from lxml import etree as x
 from .assets import require
+from .storyboard import CUES, columns, cue
 
 # Each event identifies sender, recipient, operation, payload, outcome, and
 # optional additions to the conceptual model input. These are teaching traces.
@@ -113,14 +114,14 @@ TRACES = {
 "lost": ("One intention, two delivery attempts", [
  E("Client","Server","Ask for a report","Request 51 · intention A · ReadAsync","The application key identifies this intended save."),
  E("Server","Report shelf","Publish and remember","A → atlas://reports/1","The change has happened."),
- E("Server","Lost reply","The caller misses the result","Reply 51 · report 1","An unanswered request leaves the outcome uncertain."),
+ E("Server","Client","The caller misses the result","Reply 51 · report 1","An unanswered request leaves the outcome uncertain."),
  E("Client","Server","Try to recover","Request 52 · same intention A and member","The server can return the recorded outcome without publishing again."),
  E("Client","Server","Make another deliberate save","Request 53 · intention B · ReadAsync","Same input, different intent. A second report is legitimate.")
 ]),
 "listen": ("Close the gap after a lost subscription", [
  E("Client","Server","Subscribe","subscriptions/listen · resource list changes","Wait for the accepted selection."),
  E("Server","Client","Accept the subscription","Subscription S1","While S1 is active, relist to establish a baseline."),
- E("Server","Lost link","Change the catalogue","A resource changes during disconnection","The client cannot infer what happened from later silence."),
+ E("Server","Client","Change the catalogue","A resource changes during disconnection","The client cannot infer what happened from later silence."),
  E("Client","Server","Listen again","New request · subscriptions/listen","Discard assumptions about the old child and its cache."),
  E("Server","Client","Acknowledge the new selection","Subscription S2","The new acknowledgement covers future notifications."),
  E("Client","Server","Refresh from the first page","resources/list","If another notice races the refresh, mark the result stale and refresh again.")
@@ -150,15 +151,15 @@ TRACES = {
  E("Reference client","Reference server","Request documentation","Atlas · 1.1.0 · net10.0 · ReadAsync","The source describes a published contract."),
  E("Host","Assembly client","Select the binary","Assembly · search_api","The wire name can remain identical. Its input schema changes."),
  E("Assembly client","Inspector","Read the selected file","path and nameContains","Check the declaring type and the identity of this binary."),
- E("Reference server","Disconnected","Lose one provider","Reference connection ended","The reference is unavailable. Silently substituting the DLL would change the question."),
+ E("Reference server","Reference client","Lose one provider","Reference connection ended","The reference is unavailable. Silently substituting the DLL would change the question."),
  E("Assembly client","Inspector","Repeat the local inspection","A fresh tools/call on the surviving connection","The other origin and its own permissions remain usable.")
 ]),
 "sandbox": ("Which process is confined?", [
  E("Host","Shell sandbox","Restrict a terminal command","Shell process starts inside a restricted environment","The policy applies to this process and covered descendants."),
  E("Host","MCP server","Start a separate child","Server launched by the host outside that environment","The shell restriction does not automatically govern this second child."),
  E("Host","Isolated worker","Change the launch boundary","Start the server under an independently restricted identity","File access now depends on the worker’s actual grants."),
- E("Worker","Read-only share","Open the course fixture","Allowed read of public Atlas data","Read-only sharing can still disclose everything the worker is allowed to read."),
- E("Worker","OS policy","Request an unrelated file","Denied by the worker’s access rules","This example assumes the operating system enforces the rule. Inspect network and inherited access separately.")
+ E("Isolated worker","Read-only share","Open the course fixture","Allowed read of public Atlas data","Read-only sharing can still disclose everything the worker is allowed to read."),
+ E("Isolated worker","OS policy","Request an unrelated file","Denied by the worker’s access rules","This example assumes the operating system enforces the rule. Inspect network and inherited access separately.")
 ])
 }
 
@@ -168,14 +169,16 @@ def expand(body):
         key = marker.attrib["key"]
         title, events = TRACES[key]
         root = x.Element("section", {"class":"motion", "data-sequence":key, "aria-label":title})
+        root.set("data-actors", columns(key))
+        require(len(CUES[key]) == len(events), "Missing operation cues")
         x.SubElement(root, "h3").text = title
         x.SubElement(root, "p", {"class":"motion-note"}).text = (
-            "Illustrative sequence · Each step shows selected fields. Follow the arrows in order or read the transcript.")
+            "Read from top to bottom. Each row shows one step in this example.")
         transcript = x.SubElement(root, "details", open="open")
         x.SubElement(transcript,"summary").text = "Step-by-step transcript"
         lines = x.SubElement(transcript,"ol")
         for a,b,name,packet,change,items in events:
-            row = x.SubElement(lines,"li")
+            row = x.SubElement(lines, "li", cue(key, len(lines), a, b))
             x.SubElement(row,"b").text = name
             x.SubElement(row,"div",{"class":"route"}).text = a+" → "+b
             x.SubElement(row,"samp").text = packet

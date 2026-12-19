@@ -64,7 +64,9 @@
 <p>What if both calculations produced 5? Comparing the answers would not identify which call was complete. Even with different results a client should not have to perform the work again to decide where the answer belongs. Give outstanding requests distinct identifiers. If a reply carries an unknown ID, keep it separate and investigate. Assigning it to the oldest pending request could quietly corrupt the worksheet.</p>
 <p>Strings and numbers can both serve as IDs in JSON-RPC. In our examples we use strings or whole numbers. The string <code>"2"</code> and the number <code>2</code> are different IDs. General JSON-RPC discourages null as a request ID because an error can use null when the original ID could not be determined. MCP makes its own choice of a string or integer for a request.</p>
 
+<p>Try a fresh pair of calculations. This time the service offers <code>add</code> and the caller uses numbers for IDs. Stop at the first arrow pointing back to the caller. Without doing any arithmetic, can you tell which sum the caller is still waiting for?</p>
 <animation key="rpc"/>
+<details><summary>Match the first reply</summary><p>The reply carries ID <code>42</code>. Follow that number back to the second request. The caller still needs the sum of 20 and 2, requested under ID <code>41</code>. Look at the final arrow too. It has no ID. We will see <a href="#notification">why no reply follows</a>.</p></details>
 <h2 id="failure">An error can be a valid response</h2>
 <p>Suppose the client misspells the operation. Read the request slowly enough to find the difference before examining the reply. Which of the service’s jobs can it still complete?</p>
 <listing id="typo" lang="json" caption="Request C · a well-formed request for an unknown method">{"jsonrpc":"2.0","id":"c","method":"subract","params":{"left":9,"right":4}}</listing>

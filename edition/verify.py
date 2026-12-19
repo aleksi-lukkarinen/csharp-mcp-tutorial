@@ -71,6 +71,7 @@ def verify(out, archive=None):
         if f not in {key+".html" for key in ACTIVE[ACTIVE.index("first-server"):]}:
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
     from .motion import TRACES
+    from .storyboard import columns, cue
     placed = [sc for d in docs.values() for sc in d.xpath('//section[@class="motion"]')]
     require(sorted(sc.get("data-sequence","") for sc in placed)==sorted(TRACES),
             "Each illustrated sequence must occur once")
@@ -78,9 +79,12 @@ def verify(out, archive=None):
         title, events = TRACES[sc.get("data-sequence")]
         require(sc.get("aria-label")==title and sc.xpath("./h3/text()")==[title],
                 "Name the diagram in both reading modes")
+        key=sc.get('data-sequence')
+        require(sc.get("data-actors")==columns(key),"Fixed participants changed in "+title)
         rows=sc.xpath("./details[@open]/ol/li")
         require(len(rows)==len(events), "Missing transcript steps in "+title)
-        for row,(a,b,operation,message,outcome,additions) in zip(rows,events,strict=True):
+        for i,(row,(a,b,operation,message,outcome,additions)) in enumerate(zip(rows,events,strict=True)):
+            require(dict(row.attrib)==cue(key,i,a,b),"Wrong diagram route or state in "+title)
             require(row.xpath("./div[@class='route']/text()")==[a+' → '+b] and
                     row.xpath("./b/text()")==[operation] and row.xpath("./samp/text()")==[message]
                     and row.xpath("./p/text()")==[outcome]

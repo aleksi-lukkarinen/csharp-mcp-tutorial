@@ -60,6 +60,24 @@ class Contracts(unittest.TestCase):
             self.assertEqual(seen,counts)
             self.assertEqual(items[0].split()[0],"System")
 
+    def test_visual_cues(self):
+        from .motion import TRACES
+        from .storyboard import ACTORS, CUES, cue
+        self.assertEqual(set(TRACES),set(ACTORS))
+        self.assertEqual(set(TRACES),set(CUES))
+        for key,(title,steps) in TRACES.items():
+            self.assertEqual(len(steps),len(CUES[key]),title)
+            self.assertEqual(len(ACTORS[key]),len(set(ACTORS[key])),title)
+            for i,(sender,recipient,*_) in enumerate(steps):
+                event=cue(key,i,sender,recipient)
+                self.assertNotEqual(event["data-from"],event["data-to"])
+                self.assertIn(event["data-kind"],("send","reply","lost","reject"))
+        self.assertEqual(ACTORS["discover"],["Client","Server"])
+        self.assertEqual([cue("discover",i,*e[:2])["data-from"]
+                          for i,e in enumerate(TRACES["discover"][1])],["0","1"]*3)
+        self.assertEqual(CUES["lost"][2][-1],"lost")
+        self.assertEqual(CUES["sandbox"][-1][-1],"reject")
+
     def test_group_scope(self):
         self.m["chapters"][7]["status"] = "planned"
         with self.assertRaises(ValueError):
