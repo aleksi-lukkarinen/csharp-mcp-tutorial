@@ -1,0 +1,244 @@
+{
+  "builds": {
+    "sha256": "fc2318e1e42217abe6846886cf844bfca099e266efd30485e5ded4abdde142ec",
+    "archives": {
+      "atlas-stdio-v1": {
+        "sha256": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+        "Inspector.slnx": "0 warnings, 0 errors",
+        "tests": {
+          "total": 1,
+          "failed": 0,
+          "succeeded": 1,
+          "skipped": 0
+        }
+      },
+      "assembly-inspector-final": {
+        "sha256": "01683e1e1d08add2f35386753311f7969ab7560d4ad0e3e24fc0ed05ba78b7c3",
+        "Inspector.slnx": "0 warnings, 0 errors",
+        "Loopback/Loopback.csproj": "0 warnings, 0 errors",
+        "Reference/Reference.csproj": "0 warnings, 0 errors",
+        "Witness/Witness.csproj": "0 warnings, 0 errors",
+        "tests": {
+          "total": 28,
+          "failed": 0,
+          "succeeded": 28,
+          "skipped": 0
+        }
+      }
+    }
+  },
+  "tracing": {
+    "reading_zip_sha256": "fc2318e1e42217abe6846886cf844bfca099e266efd30485e5ded4abdde142ec",
+    "input_checkpoint": "atlas-replies-v1.zip",
+    "chapters": [
+      "finding-assemblies",
+      "progress",
+      "cancellation",
+      "tracing"
+    ],
+    "actions_sha256": {
+      "finding-assemblies/step-2": "5208e33f95b8ad1c9486ef43c4136ffd009538336ed92e3c85e40e9dafdef22f",
+      "finding-assemblies/step-3": "a555056e80cd45a8125b63e19fca828a1b6cbaf9646dc29d3e7bb59c9162cee5",
+      "finding-assemblies/step-4": "ecc2560aeaa0c8d720fd84ca2b82187ad66cd1b332f2e5041f9fdcc7d1fb65a9",
+      "finding-assemblies/step-5": "064562fc1ee6138094ee76e35b0e6da7bdbe532cf57a0bfac39cddc38f66051f",
+      "finding-assemblies/step-6": "83110b964d3df739bed2a58d3554a9036f4dc1d97d2edb405ac7a0db8618a78e",
+      "finding-assemblies/step-7": "e0576c7af8033f6778abe60cfbb4f227dec27e7c78ddbd09f84f8d7096e297d7",
+      "finding-assemblies/step-8": "497fbb25dbea4300e14951189080d1429a059e0b496344f1f78a3608ce61f267",
+      "finding-assemblies/step-9": "1a7a0298538e0f016fb6de2cbcf2ef330388f004ea6d797743f6d3e2a4fc2c30",
+      "finding-assemblies/step-10": "eb7836fc6b4e16cf14eff1a80670bcdf30592607f943a5f5ca15071fa3985425",
+      "finding-assemblies/step-11": "185cd2eb6210e10b0adb98e18494a7e46df8ad8e4f430877a6daf02ce10e9e55",
+      "finding-assemblies/step-13": "9d88f9c5252122d3863d56d6f1fc3029ca168a5aff020c2bfb3fff35343fc250",
+      "finding-assemblies/step-14": "d2e44591d5eb088a114666e24591685bfcefe90285c15caf4991595c653369c5",
+      "finding-assemblies/step-15": "813b605058744274f0e181daa8cbef837978ac0c58ab4fef6dc0de4a752d77d9",
+      "finding-assemblies/step-24": "bcf775b46d614cb9890964590f4b7fa1c8e8c61e87be7f3ba511e82eab8ef878",
+      "progress/step-1": "1910c8db62e72d75fa0497f36423a99bdfabdcb93439b92fe9db22361d083945",
+      "progress/step-2": "b8cd3bc6a048072e4a0fead4fe67bfbe3357735300f2a53085e3e781376d02ff",
+      "progress/step-3": "785690cf79ec3ebc5e29b4b527a530ced9a2ee779271d38e08653308b5d97463",
+      "progress/step-4": "fd3c480d69c6f6314cd307f2f08c7a2dfebd05e4b002558c9a94cf9147a60e4c",
+      "progress/step-5": "7c85df676f74eb9a7f01ec34e4868c178b76e29147a043bafde8b621e8f230f7",
+      "progress/step-6": "bd70d9f6fb710061fd2a55086b0bb82d76f923874a4be10b1f5dd0ba17f60285",
+      "progress/step-8": "7e47c756f5343aa8369259189e0311ff59688d40d931cf4fe72687f6fcae48cd",
+      "progress/step-9": "24d65e7e80d3c53899ef682ee6b9ec047fc7f7cb5f364fad226b88369b2e010c",
+      "progress/step-10": "f9aa6bf220775a26bfd4894601636a4b0927af1fb774fd12ee6df6fc0abe66f6",
+      "progress/step-11": "2583a3d2ebdb115b00539168db19f196bc1f05e3a16b6b8b4a17f6504b968635",
+      "progress/step-17": "55c9721cd18be832fa15dc4244b6eef364e0c77a4c26fcb532b09f4753dfb0ca",
+      "cancellation/step-1": "c999a7be060d9591aec102b2bf1f00d36174d3b18819bde0dc9e7fcab3b41aa1",
+      "cancellation/step-2": "aaa0d3d8ebab6e127f8e287abc243e59c0e7c4d4f01f94ab684a8eb579196885",
+      "cancellation/step-3": "2b4548212cb94cad5d9776143e30e76ed5c36e66f9f233aedb4afed10ce09b56",
+      "cancellation/step-4": "87b4c75988586f0d428fd03eda716917d114ecc72517c7fcacb3bab3f089c1b9",
+      "cancellation/step-6": "a2872ce2088ab493d74e5f0f3a3fa73b3ad1a07f6fc3f4bc976cdbbbdba04668",
+      "cancellation/step-7": "1e3041af1b008cbe5fae79894c0a77fc4b045103c1ea7d9b016eab2531b9865b",
+      "cancellation/step-8": "7dd040600c0f0702d97922b405c4cee371ca200c8e96e2661699646fc9532ecd",
+      "cancellation/step-9": "3329529b15e431c8a43dbfc29bcc39fba28ebfb691aaa24ead8c0a345e0dd5f0",
+      "cancellation/step-12": "992bc5b3619bcbcc0a679394aa7cb1f8f8b2b5de2257452f887d28f79e98c6a0",
+      "cancellation/step-13": "c478a5c096f45a9d64c466a51a6d233c0ac13406224737f5b2ea51cbc8d2a8ce",
+      "cancellation/step-14": "662ce9bcbbbb2e02547e2a6645a1f36c0421efcf4db28dccb73f798003dc3228",
+      "cancellation/step-15": "74d10987065621f9fef7295d888f68a1e2b060ec8cff1e059ae48b8732582ee4",
+      "tracing/step-1": "ca441d8d13580196792b2cc1adc6aeb28a5e28dd864c17a7d149681e984959c7",
+      "tracing/step-2": "af8f56ef1de0be3729c1d305a35c8a02d3bc3152dbee631da94091921d928300",
+      "tracing/step-3": "abc90b9e0e975f8edc9e1578af8cabad11083d1d57e02769016255d90205fdcb",
+      "tracing/step-5": "9e3136b091f31c45249f795d499485bc4a2ae7ec26b54fb4fe99d90611221cd9",
+      "tracing/step-6": "4f6a1c6f3856d5e2a30de35e7375be3ef329b0fd902a074ab73f43203292d8e6",
+      "tracing/step-12": "6f18d77803658151b41afbcab02967a034558859716d2b89c8812dc2d95d35db"
+    },
+    "cases": [
+      {
+        "variant": "clean",
+        "build": 0,
+        "test": 0,
+        "counts": {
+          "total": 6,
+          "failed": 0,
+          "succeeded": 6,
+          "skipped": 0
+        }
+      },
+      {
+        "variant": "startup",
+        "build": 0,
+        "test": 2,
+        "counts": {
+          "total": 6,
+          "failed": 2,
+          "succeeded": 4,
+          "skipped": 0
+        },
+        "failed_tests": [
+          "CancelOneActiveScanThenIgnoreLateCancellation",
+          "SearchReturnsTwoDeclarationsOverStdio"
+        ],
+        "failure": "Rejected first JSON character R"
+      },
+      {
+        "variant": "handler",
+        "build": 0,
+        "test": 2,
+        "counts": {
+          "total": 6,
+          "failed": 1,
+          "succeeded": 5,
+          "skipped": 0
+        },
+        "failed_tests": [
+          "SearchReturnsTwoDeclarationsOverStdio"
+        ],
+        "failure": "Rejected first JSON character S"
+      },
+      {
+        "variant": "repaired",
+        "build": 0,
+        "test": 0,
+        "counts": {
+          "total": 6,
+          "failed": 0,
+          "succeeded": 6,
+          "skipped": 0
+        }
+      }
+    ],
+    "system": "Debian Linux x64, .NET SDK 10.0.405, direct process invocation. Disposable working copy reconstructed via checkpoint followed by the printed edits."
+  },
+  "first_server_web": {
+    "archive": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+    "system": "Linux, Inspector 2.19.0 Web, automated local Chromium 156",
+    "protocol": "2026-07-28",
+    "same_process": true,
+    "disconnect_verified": true,
+    "list_requests": 2,
+    "handler_during_listing": false,
+    "input_and_output_schemas": true,
+    "calls": [
+      {
+        "path": "fixtures/Atlas.dll",
+        "nameContains": "ReadAsync",
+        "observed": 2
+      },
+      {
+        "path": "fixtures/Atlas.dll",
+        "nameContains": "NoSuchMember",
+        "observed": 0
+      },
+      {
+        "path": "outside/Atlas.dll",
+        "nameContains": "ReadAsync",
+        "observed": "refused"
+      },
+      {
+        "path": "fixtures/Atlas.dll",
+        "nameContains": "ReadAsync",
+        "observed": 2
+      }
+    ]
+  },
+  "revised_builds": {
+    "sha256": "0889d7787f848cc136530279bd44409c4edbff9c7a01e4fcb2ffb95c6ffe0006",
+    "archives": {
+      "atlas-replies-v1": {
+        "sha256": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+        "Inspector.slnx": "0 warnings, 0 errors",
+        "tests": {
+          "total": 2,
+          "failed": 0,
+          "succeeded": 2,
+          "skipped": 0
+        }
+      },
+      "assembly-inspector-final": {
+        "sha256": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+        "Inspector.slnx": "0 warnings, 0 errors",
+        "Loopback/Loopback.csproj": "0 warnings, 0 errors",
+        "Reference/Reference.csproj": "0 warnings, 0 errors",
+        "Witness/Witness.csproj": "0 warnings, 0 errors",
+        "tests": {
+          "total": 28,
+          "failed": 0,
+          "succeeded": 28,
+          "skipped": 0
+        }
+      }
+    }
+  },
+  "revised_schema": {
+    "reading_zip_sha256": "0889d7787f848cc136530279bd44409c4edbff9c7a01e4fcb2ffb95c6ffe0006",
+    "source_sha256_by_archive": {
+      "assembly-inspector-final.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-evidence-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-hosts-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-integrations-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-replies-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-scans-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+      "atlas-tasks-v1.zip": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2"
+    },
+    "platform": "Debian Linux x64, separate fresh Unicode folders. Printed code matches the extracted replies checkpoint.",
+    "cases": [
+      {
+        "command": "dotnet run --file SchemaLab.cs",
+        "shell": "bash",
+        "exit": 0,
+        "stdout": [
+          "normal | Y Y Y",
+          "missing name | N Y N",
+          "missing path | N Y N",
+          "number | N N N",
+          "null | N N N",
+          "outside | Y Y Y",
+          "zero matches | Y Y Y"
+        ]
+      },
+      {
+        "command": "dotnet run --file SchemaLab.cs",
+        "shell": "pwsh",
+        "exit": 0,
+        "stdout": [
+          "normal | Y Y Y",
+          "missing name | N Y N",
+          "missing path | N Y N",
+          "number | N N N",
+          "null | N N N",
+          "outside | Y Y Y",
+          "zero matches | Y Y Y"
+        ]
+      }
+    ]
+  }
+}

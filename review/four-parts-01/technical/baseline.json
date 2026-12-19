@@ -1,0 +1,83 @@
+{
+  "checked": "2026-12-19T01:29:12+00:00",
+  "platform": "Debian Linux x64",
+  "versions": {
+    "dotnet-sdk": "10.0.405",
+    "python": "Python 3.12.14",
+    "node": "v26.15.0",
+    "npm": "11.21.3",
+    "pwsh": "PowerShell 7.7.1",
+    "postman": "1.97.2",
+    "bash": "GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)",
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "python-modules": "playwright 1.62.0 lxml 6.1.1 jsonschema 4.26.0 Pygments 2.21.0",
+    "mcp-inspector": "2.19.0",
+    "Microsoft.Testing.Platform": "2.5.3"
+  },
+  "root_solution": {
+    "source": "Independent clean copy of repository Inspector.slnx, project directories, global.json and Directory.Build.props, excluding build outputs. Linux filesystem tests included. This is separate from the learner solution.",
+    "commands": [
+      "dotnet build Inspector.slnx -m:1 --disable-build-servers",
+      "dotnet test --solution Inspector.slnx --no-build"
+    ],
+    "projects": 7,
+    "warnings": 0,
+    "errors": 0,
+    "tests": {
+      "total": 11,
+      "failed": 0,
+      "succeeded": 11,
+      "skipped": 0
+    }
+  },
+  "official_latest": {
+    "protocol": {
+      "revision": "2026-07-28",
+      "source": "https://modelcontextprotocol.io/specification/latest.md"
+    },
+    "tasks": {
+      "source": "https://modelcontextprotocol.io/extensions/overview.md",
+      "registry_row": "| [MCP Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md) | Beta, to Core | Asynchronous task execution for long-running operations, with polling, mid-flight input, and durable handles. |"
+    },
+    "published_nuget": {
+      "ModelContextProtocol.Core": {
+        "source": "https://api.nuget.org/v3-flatcontainer/modelcontextprotocol.core/index.json",
+        "latest_stable": "2.5.0"
+      },
+      "ModelContextProtocol.Extensions.Tasks": {
+        "source": "https://api.nuget.org/v3-flatcontainer/modelcontextprotocol.extensions.tasks/index.json",
+        "latest_stable": "2.5.0"
+      },
+      "Serilog": {
+        "source": "https://api.nuget.org/v3-flatcontainer/serilog/index.json",
+        "latest_stable": "4.4.2"
+      },
+      "Serilog.Sinks.Console": {
+        "source": "https://api.nuget.org/v3-flatcontainer/serilog.sinks.console/index.json",
+        "latest_stable": "6.1.2"
+      },
+      "MSTest.Sdk": {
+        "source": "https://api.nuget.org/v3-flatcontainer/mstest.sdk/index.json",
+        "latest_stable": "4.5.3"
+      },
+      "Microsoft.Testing.Platform": {
+        "source": "https://api.nuget.org/v3-flatcontainer/microsoft.testing.platform/index.json",
+        "latest_stable": "2.5.3"
+      },
+      "Microsoft.Data.Sqlite": {
+        "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlite/index.json",
+        "latest_stable": "11.0.1"
+      }
+    },
+    "npm": {
+      "inspector": {
+        "source": "https://registry.npmjs.org/@modelcontextprotocol%2finspector/latest",
+        "latest": "2.20.0"
+      },
+      "postman": {
+        "source": "https://registry.npmjs.org/postman-cli/latest",
+        "latest": "1.102.0"
+      }
+    }
+  }
+}

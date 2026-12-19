@@ -1,0 +1,26 @@
+{
+  "reading_zip_sha256": "ca777e1cb36dd6f3ba53f46f0d44a4612710f51f16286250a961876580935193",
+  "finished_utc": "2026-12-19T01:36:02+00:00",
+  "source": "Individual reader pages and index matched to continuous edition and compatibility index",
+  "checks": "The distinct HTTPS destinations were fetched for this revision, then matched by exact URL including fragments to the current reading copy. The CSV gives actual check times. GET, HTTPS redirects only, title screen, HTML anchors or line positions, registry package metadata. One GNU reference required a retry. URL handling is distinct from a review of the document itself. See reference-content.json for selected claims.",
+  "observations": 252,
+  "unique_urls": 200,
+  "unique_https_destinations": 194,
+  "unique_hosts": 23,
+  "unique_urls_with_fragment": 19,
+  "redirected_destinations": 20,
+  "outcomes": {
+    "OK": 200
+  },
+  "http_statuses": {
+    "200": 194
+  },
+  "prior_attempts": [
+    {
+      "URL": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-mapfile",
+      "Checked UTC": "2026-12-19T01:30:00+00:00",
+      "HTTP": "503",
+      "Result": "http error"
+    }
+  ]
+}

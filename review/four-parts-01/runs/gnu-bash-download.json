@@ -1,0 +1,2891 @@
+{
+  "client": [
+    {
+      "case": "list-client",
+      "exit": 0,
+      "stdout": []
+    },
+    {
+      "case": "run-found",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    },
+    {
+      "case": "run-miss",
+      "exit": 0,
+      "stdout": [
+        "Matches: 0"
+      ]
+    },
+    {
+      "case": "run-refusal",
+      "exit": 1,
+      "stdout": []
+    },
+    {
+      "case": "run-again",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    },
+    {
+      "case": "restore-real",
+      "exit": 0,
+      "stdout": [
+        "Matches: 2",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)",
+        "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+      ]
+    }
+  ],
+  "postman": [
+    {
+      "case": "postman-0",
+      "exit": 0,
+      "result": {
+        "tools": [
+          {
+            "name": "search_api",
+            "description": "Find public declarations by name in a permitted assembly.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "nameContains": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "nameContains"
+              ]
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "declarations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "declaringType": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "signature": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "declaringType",
+                      "name",
+                      "signature"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "declarations"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "postman-1",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": "postman-2",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": []
+        }
+      }
+    },
+    {
+      "case": "postman-3",
+      "exit": 1,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "case": "postman-4",
+      "exit": 0,
+      "result": {
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "assembly-inspector",
+            "version": "1.0.0"
+          }
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+          }
+        ],
+        "structuredContent": {
+          "declarations": [
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+            },
+            {
+              "declaringType": "Atlas.Reader",
+              "name": "ReadAsync",
+              "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "raw": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "supportedVersions": [
+            "2026-07-28"
+          ],
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "search_api",
+              "description": "Find public declarations by name in a permitted assembly.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "nameContains": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "nameContains"
+                ]
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "declarations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "declaringType": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "signature": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "declaringType",
+                        "name",
+                        "signature"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "declarations"
+                ]
+              }
+            }
+          ],
+          "ttlMs": 0,
+          "cacheScope": "private",
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 2,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "fixtures/Atlas.dll",
+            "nameContains": "ReadAsync"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "fixtures/Atlas.dll",
+            "nameContains": "ReadAsync"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": "3",
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "fixtures/Atlas.dll",
+            "nameContains": "NoSuchMember"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": []
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 4,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "outside/Atlas.dll",
+            "nameContains": "ReadAsync"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+            }
+          ],
+          "isError": true,
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 5,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2099-01-01",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "fixtures/Atlas.dll",
+            "nameContains": "ReadAsync"
+          }
+        }
+      },
+      "response": {
+        "error": {
+          "code": -32022,
+          "message": "Unsupported protocol version '2099-01-01'.",
+          "data": {
+            "supported": [
+              "2026-07-28"
+            ],
+            "requested": "2099-01-01"
+          }
+        },
+        "id": 6,
+        "jsonrpc": "2.0"
+      }
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          },
+          "name": "search_api",
+          "arguments": {
+            "path": "fixtures/Atlas.dll",
+            "nameContains": "ReadAsync"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          },
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          }
+        },
+        "id": 7,
+        "jsonrpc": "2.0"
+      }
+    }
+  ],
+  "manual": {
+    "true": {
+      "steps": [
+        {
+          "request": {
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "supportedVersions": [
+                "2026-07-28"
+              ],
+              "capabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "tools": [
+                {
+                  "name": "search_api",
+                  "description": "Find public declarations by name in a permitted assembly.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "nameContains": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "nameContains"
+                    ]
+                  },
+                  "outputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "declarations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "declaringType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "signature": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "declaringType",
+                            "name",
+                            "signature"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "declarations"
+                    ]
+                  }
+                }
+              ],
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/call",
+            "params": {
+              "name": "search_api",
+              "arguments": {
+                "path": "fixtures/Atlas.dll",
+                "nameContains": "ReadAsync"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+                }
+              ],
+              "structuredContent": {
+                "declarations": [
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+                  },
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+                  }
+                ]
+              },
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          }
+        }
+      ],
+      "exit": 0
+    },
+    "fake": {
+      "steps": [
+        {
+          "request": {
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "supportedVersions": [
+                "2026-07-28"
+              ],
+              "capabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "tools": [
+                {
+                  "name": "search_api",
+                  "description": "Find public declarations by name in a permitted assembly.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "nameContains": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "nameContains"
+                    ]
+                  },
+                  "outputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "declarations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "declaringType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "signature": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "declaringType",
+                            "name",
+                            "signature"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "declarations"
+                    ]
+                  }
+                }
+              ],
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/call",
+            "params": {
+              "name": "search_api",
+              "arguments": {
+                "path": "fixtures/Atlas.dll",
+                "nameContains": "ReadAsync"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Int32 retries)\"}]}"
+                }
+              ],
+              "structuredContent": {
+                "declarations": [
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+                  },
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Int32 retries)"
+                  }
+                ]
+              },
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          }
+        }
+      ],
+      "exit": 0
+    },
+    "error": {
+      "steps": [
+        {
+          "request": {
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "supportedVersions": [
+                "2026-07-28"
+              ],
+              "capabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "tools": [
+                {
+                  "name": "search_api",
+                  "description": "Find public declarations by name in a permitted assembly.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "nameContains": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "nameContains"
+                    ]
+                  },
+                  "outputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "declarations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "declaringType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "signature": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "declaringType",
+                            "name",
+                            "signature"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "declarations"
+                    ]
+                  }
+                }
+              ],
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/call",
+            "params": {
+              "name": "search_api",
+              "arguments": {
+                "path": "fixtures/Atlas.dll",
+                "nameContains": "ReadAsync"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "id": 3,
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32602,
+              "message": "Invalid params"
+            }
+          }
+        }
+      ],
+      "exit": 2
+    },
+    "mismatch": {
+      "steps": [
+        {
+          "request": {
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "supportedVersions": [
+                "2026-07-28"
+              ],
+              "capabilities": {
+                "tools": {
+                  "listChanged": true
+                }
+              },
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 1,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "tools": [
+                {
+                  "name": "search_api",
+                  "description": "Find public declarations by name in a permitted assembly.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "nameContains": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "nameContains"
+                    ]
+                  },
+                  "outputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "declarations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "declaringType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "signature": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "declaringType",
+                            "name",
+                            "signature"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "declarations"
+                    ]
+                  }
+                }
+              ],
+              "ttlMs": 0,
+              "cacheScope": "private",
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 2,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "tools/call",
+            "params": {
+              "name": "search_api",
+              "arguments": {
+                "path": "fixtures/Atlas.dll",
+                "nameContains": "ReadAsync"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "Client",
+                  "version": "1.0.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            },
+            "id": 3,
+            "jsonrpc": "2.0"
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+                }
+              ],
+              "structuredContent": {
+                "declarations": [
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+                  },
+                  {
+                    "declaringType": "Atlas.Reader",
+                    "name": "ReadAsync",
+                    "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+                  }
+                ]
+              },
+              "resultType": "complete",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "assembly-inspector",
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "id": 9999,
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "notification": {
+            "method": "notifications/cancelled",
+            "params": {
+              "requestId": 3
+            },
+            "jsonrpc": "2.0"
+          }
+        }
+      ],
+      "exit": 3
+    }
+  },
+  "projection": [
+    "normal | Y Y Y",
+    "missing name | N Y N",
+    "missing path | N Y N",
+    "number | N N N",
+    "null | N N N",
+    "outside | Y Y Y",
+    "zero matches | Y Y Y"
+  ],
+  "chapters": {
+    "8": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-12",
+        "section": "lab-identity"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "2 tests passed",
+        "listing": "step-12-tests",
+        "section": "lab-identity"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-16",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "2 tests passed",
+        "listing": "step-16-tests",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll find Atlas",
+        "exit": 0,
+        "observed": "copies/Atlas.dll",
+        "listing": "step-17",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll inspect copies/Atlas.dll",
+        "exit": 0,
+        "observed": "1.0.0.0",
+        "listing": "step-18",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll inspect fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "1.0.0.0",
+        "listing": "step-19",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync copies/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-20",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures-other/Atlas.dll",
+        "exit": 1,
+        "observed": "Tool failed",
+        "listing": "step-21",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-22",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll find Missing",
+        "exit": 0,
+        "observed": "\"paths\":[]",
+        "listing": "step-23",
+        "section": "lab-choose"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-25",
+        "section": "lab-fake"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "3 tests passed",
+        "listing": "step-25-tests",
+        "section": "lab-fake"
+      }
+    ],
+    "9": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-7",
+        "section": "lab-clock"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "3 tests passed",
+        "listing": "step-7-tests",
+        "section": "lab-clock"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-12",
+        "section": "lab-listen"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "3 tests passed",
+        "listing": "step-12-tests",
+        "section": "lab-listen"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress long",
+        "exit": 0,
+        "observed": "Update 1/2",
+        "listing": "step-13",
+        "section": "lab-cases"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress brief",
+        "exit": 0,
+        "observed": "\"matches\":4",
+        "listing": "step-14",
+        "section": "lab-cases"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress silent",
+        "exit": 0,
+        "observed": "\"matches\":4",
+        "listing": "step-15",
+        "section": "lab-cases"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress hold",
+        "exit": 0,
+        "observed": "Update 1/2",
+        "listing": "step-16",
+        "section": "lab-cases"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-18",
+        "section": "lab-boundary"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "4 tests passed",
+        "listing": "step-18-tests",
+        "section": "lab-boundary"
+      }
+    ],
+    "10": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-5",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "4 tests passed",
+        "listing": "step-5-tests",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-10",
+        "section": "lab-request"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "4 tests passed",
+        "listing": "step-10-tests",
+        "section": "lab-request"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll cancel",
+        "exit": 0,
+        "observed": "\"cancelled\":true",
+        "listing": "step-11",
+        "section": "lab-request"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-16",
+        "section": "lab-wire"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "5 tests passed",
+        "listing": "step-16-tests",
+        "section": "lab-wire"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress hold",
+        "exit": 0,
+        "observed": "\"matches\":4",
+        "listing": "step-17",
+        "section": "lab-break"
+      }
+    ],
+    "11": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-4",
+        "section": "lab-observations"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "5 tests passed",
+        "listing": "step-4-tests",
+        "section": "lab-observations"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-7",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "5 tests passed",
+        "listing": "step-7-tests",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll trace",
+        "exit": 0,
+        "observed": "Client received 2 declarations",
+        "listing": "step-8",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll NoSuchMember",
+        "exit": 0,
+        "observed": "Matches: 0",
+        "listing": "step-9",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll Reader",
+        "exit": 0,
+        "observed": "name [other]",
+        "listing": "step-10",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures-other/Atlas.dll",
+        "exit": 1,
+        "observed": "failed before return",
+        "listing": "step-11",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-13",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "6 tests passed",
+        "listing": "step-13-tests",
+        "section": "lab-direct"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll trace",
+        "exit": 0,
+        "observed": "Client received 2 declarations",
+        "listing": "step-14",
+        "section": "lab-noise"
+      }
+    ],
+    "12": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-5",
+        "section": "lab-report"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "6 tests passed",
+        "listing": "step-5-tests",
+        "section": "lab-report"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-9",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "6 tests passed",
+        "listing": "step-9-tests",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit full",
+        "exit": 0,
+        "observed": "\"completed\":2",
+        "listing": "step-10",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit empty",
+        "exit": 0,
+        "observed": "\"rows\":[]",
+        "listing": "step-11",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit invalid",
+        "exit": 1,
+        "observed": "Tool error",
+        "listing": "step-12",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit protocol",
+        "exit": 2,
+        "observed": "Protocol error -32602",
+        "listing": "step-13",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit refused",
+        "exit": 1,
+        "observed": "Tool error",
+        "listing": "step-14",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit read",
+        "exit": 4,
+        "observed": "\"status\":\"read-error\"",
+        "listing": "step-15",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit cut",
+        "exit": 4,
+        "observed": "\"status\":\"truncated\"",
+        "listing": "step-16",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit cancel",
+        "exit": 5,
+        "observed": "Original investigation cancelled",
+        "listing": "step-17",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit full",
+        "exit": 0,
+        "observed": "\"status\":\"complete\"",
+        "listing": "step-18",
+        "section": "lab-decision"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-20",
+        "section": "lab-fault"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "7 tests passed",
+        "listing": "step-20-tests",
+        "section": "lab-fault"
+      }
+    ],
+    "13": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-7",
+        "section": "lab-shelf"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "7 tests passed",
+        "listing": "step-7-tests",
+        "section": "lab-shelf"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-13",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "7 tests passed",
+        "listing": "step-13-tests",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll reports",
+        "exit": 0,
+        "observed": "Digest verified.",
+        "listing": "step-14",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll missing",
+        "exit": 2,
+        "observed": "-32602",
+        "listing": "step-15",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll forbidden",
+        "exit": 2,
+        "observed": "-32602",
+        "listing": "step-16",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll reports",
+        "exit": 0,
+        "observed": "2 matches",
+        "listing": "step-17",
+        "section": "lab-read"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll retry ordinary",
+        "exit": 0,
+        "observed": "A after two attempts = atlas://reports/2",
+        "listing": "step-18",
+        "section": "lost-reply"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll retry guarded",
+        "exit": 0,
+        "observed": "Changed A refused. B = atlas://reports/2",
+        "listing": "step-19",
+        "section": "lost-reply"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-21",
+        "section": "lab-bound"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "8 tests passed",
+        "listing": "step-21-tests",
+        "section": "lab-bound"
+      }
+    ],
+    "14": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-7",
+        "section": "lab-arguments"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "8 tests passed",
+        "listing": "step-7-tests",
+        "section": "lab-arguments"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-11",
+        "section": "lab-suggestions"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "8 tests passed",
+        "listing": "step-11-tests",
+        "section": "lab-suggestions"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts Re",
+        "exit": 0,
+        "observed": "Suggestion: ReadAsync",
+        "listing": "step-12",
+        "section": "lab-suggestions"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts No",
+        "exit": 0,
+        "observed": "Matches: 0",
+        "listing": "step-13",
+        "section": "lab-suggestions"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts Z",
+        "exit": 0,
+        "observed": "No suggestions. No prompt requested.",
+        "listing": "step-14",
+        "section": "lab-suggestions"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-16",
+        "section": "lab-reference"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "9 tests passed",
+        "listing": "step-16-tests",
+        "section": "lab-reference"
+      }
+    ],
+    "15": [
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-1",
+        "section": "lab-choice"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-13",
+        "section": "lab-state"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "9 tests passed",
+        "listing": "step-13-tests",
+        "section": "lab-state"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-21",
+        "section": "lab-response"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "9 tests passed",
+        "listing": "step-21-tests",
+        "section": "lab-response"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask accept",
+        "exit": 0,
+        "observed": "CancellationToken cancellationToken",
+        "listing": "step-22",
+        "section": "lab-response"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask decline",
+        "exit": 0,
+        "observed": "No selection: decline",
+        "listing": "step-23",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask cancel",
+        "exit": 0,
+        "observed": "No selection: cancel",
+        "listing": "step-24",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask incapable",
+        "exit": 2,
+        "observed": "Protocol error -32021",
+        "listing": "step-25",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask expired",
+        "exit": 1,
+        "observed": "Choice expired.",
+        "listing": "step-26",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask broken",
+        "exit": 1,
+        "observed": "Choose path or token.",
+        "listing": "step-27",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask accept",
+        "exit": 0,
+        "observed": "CancellationToken cancellationToken",
+        "listing": "step-28",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask survey",
+        "exit": 0,
+        "observed": "CancellationToken cancellationToken",
+        "listing": "step-29",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask confirm",
+        "exit": 0,
+        "observed": "Confirmed empty form.",
+        "listing": "step-30",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask url",
+        "exit": 0,
+        "observed": "No selection: cancel",
+        "listing": "step-31",
+        "section": "lab-trials"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-34",
+        "section": "lab-checks"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "11 tests passed",
+        "listing": "step-34-tests",
+        "section": "lab-checks"
+      }
+    ],
+    "16": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-4",
+        "section": "lab-revision"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "12 tests passed",
+        "listing": "step-4-tests",
+        "section": "lab-revision"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-14",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "12 tests passed",
+        "listing": "step-14-tests",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll pages",
+        "exit": 0,
+        "observed": "New list: 5 entries",
+        "listing": "step-15",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll bad-cursor",
+        "exit": 2,
+        "observed": "-32602",
+        "listing": "step-16",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll cache",
+        "exit": 0,
+        "observed": "3, 3, 4. Fetches: 2",
+        "listing": "step-17",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll watch",
+        "exit": 0,
+        "observed": "List changed at 0 seconds: 3 to 4",
+        "listing": "step-18",
+        "section": "lab-runs"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-20",
+        "section": "lab-test"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "13 tests passed",
+        "listing": "step-20-tests",
+        "section": "lab-test"
+      }
+    ],
+    "17": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-5",
+        "section": "lab-rows"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "14 tests passed",
+        "listing": "step-5-tests",
+        "section": "lab-rows"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-11",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "14 tests passed",
+        "listing": "step-11-tests",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0",
+        "exit": 4,
+        "observed": "unobserved",
+        "listing": "step-12",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net9.0",
+        "exit": 4,
+        "observed": "target unavailable",
+        "listing": "step-13",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.0.0",
+        "exit": 0,
+        "observed": "found",
+        "listing": "step-14",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0",
+        "exit": 1,
+        "observed": "absent",
+        "listing": "step-15",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.2.0",
+        "exit": 4,
+        "observed": "inconclusive",
+        "listing": "step-16",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide invalid",
+        "exit": 2,
+        "observed": "failed",
+        "listing": "step-17",
+        "section": "lab-history"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 1",
+        "listing": "step-18",
+        "section": "lab-history"
+      }
+    ],
+    "18": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-9",
+        "section": "lab-loop"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "14 tests passed",
+        "listing": "step-9-tests",
+        "section": "lab-loop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll race",
+        "exit": 0,
+        "observed": "ReadAsync=2 NoSuchMember=0",
+        "listing": "step-10",
+        "section": "lab-loop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll deadline",
+        "exit": 3,
+        "observed": "Local deadline reached.",
+        "listing": "step-11",
+        "section": "lab-loop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll read atlas://reports/1",
+        "exit": 2,
+        "observed": "-32602",
+        "listing": "step-12",
+        "section": "lab-prompt"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-21",
+        "section": "lab-pipes"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "18 tests passed",
+        "listing": "step-21-tests",
+        "section": "lab-pipes"
+      }
+    ],
+    "19": [
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.0.0",
+        "exit": 0,
+        "observed": "\"decision\":\"found\"",
+        "listing": "step-1",
+        "section": "lab-observe"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.3.0",
+        "exit": 1,
+        "observed": "\"decision\":\"absent\"",
+        "listing": "step-2",
+        "section": "lab-observe"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide 1.2.0",
+        "exit": 4,
+        "observed": "\"decision\":\"inconclusive\"",
+        "listing": "step-3",
+        "section": "lab-observe"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll decide invalid",
+        "exit": 2,
+        "observed": "\"decision\":\"failed\"",
+        "listing": "step-4",
+        "section": "lab-observe"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll audit protocol",
+        "exit": 2,
+        "observed": "Protocol error -32602",
+        "listing": "step-5",
+        "section": "lab-observe"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll race",
+        "exit": 0,
+        "observed": "ReadAsync=2 NoSuchMember=0",
+        "listing": "step-6",
+        "section": "lab-input"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll cancel",
+        "exit": 0,
+        "observed": "\"cancelled\":true",
+        "listing": "step-7",
+        "section": "lab-input"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll deadline",
+        "exit": 3,
+        "observed": "deadline",
+        "listing": "step-8",
+        "section": "lab-input"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-18",
+        "section": "lab-bash"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "18 tests passed",
+        "listing": "step-18-tests",
+        "section": "lab-bash"
+      }
+    ],
+    "20": [
+      {
+        "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-3",
+        "section": "lifetime"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll memory",
+        "exit": 0,
+        "observed": "Original store found it. New store did not.",
+        "listing": "step-4",
+        "section": "lifetime"
+      },
+      {
+        "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-12",
+        "section": "scanner"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll local",
+        "exit": 0,
+        "observed": "Reopened one report with four rows.",
+        "listing": "step-13",
+        "section": "scanner"
+      },
+      {
+        "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-26",
+        "section": "poll"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll quick",
+        "exit": 0,
+        "observed": "net10.0 | found, found, unobserved, absent",
+        "listing": "step-27",
+        "section": "poll"
+      },
+      {
+        "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-36",
+        "section": "worker"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll submit",
+        "exit": 0,
+        "observed": "First checkpoint saved.",
+        "listing": "step-37",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+        "exit": 0,
+        "observed": "Also check net9.0 in the same Atlas cache?",
+        "listing": "step-38",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll accept",
+        "exit": 0,
+        "observed": "Working",
+        "listing": "step-39",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll interrupt",
+        "exit": 0,
+        "observed": "Exit 17 before commit. Still working.",
+        "listing": "step-40",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll resume",
+        "exit": 0,
+        "observed": "Two targets. The history is still incomplete.",
+        "listing": "step-41",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+        "exit": 0,
+        "observed": "Completed",
+        "listing": "step-42",
+        "section": "recovery"
+      },
+      {
+        "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-48",
+        "section": "task-faults"
+      },
+      {
+        "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll checks",
+        "exit": 0,
+        "observed": "Completed won the late race.",
+        "listing": "step-49",
+        "section": "task-faults"
+      }
+    ],
+    "21": [
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-1",
+        "section": "lab-three-views"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-19",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "20 tests passed",
+        "listing": "step-19-tests",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit count",
+        "exit": 0,
+        "observed": "Matches in event: 2, gap: False",
+        "listing": "step-20",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit gap",
+        "exit": 0,
+        "observed": "Matches in event: 2, gap: True",
+        "listing": "step-21",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit invalid",
+        "exit": 2,
+        "observed": "Exhibit protocol error -32602",
+        "listing": "step-22",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll exhibit count",
+        "exit": 0,
+        "observed": "Matches in event: 2, gap: False",
+        "listing": "step-23",
+        "section": "lab-observer"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-25",
+        "section": "lab-extension-cli"
+      }
+    ],
+    "22": [
+      {
+        "command": "dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-9",
+        "section": "lab-stream"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-13",
+        "section": "lab-caller"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "20 tests passed",
+        "listing": "step-13-tests",
+        "section": "lab-caller"
+      }
+    ],
+    "23": [
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-1",
+        "section": "lab-baseline"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures-other/Atlas.dll",
+        "exit": 1,
+        "observed": "Tool failed for search_api",
+        "listing": "step-2",
+        "section": "lab-baseline"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-6",
+        "section": "lab-note"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "21 tests passed",
+        "listing": "step-6-tests",
+        "section": "lab-note"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-12",
+        "section": "policy"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "21 tests passed",
+        "listing": "step-12-tests",
+        "section": "policy"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll policy",
+        "exit": 0,
+        "observed": "stop before redemption | wrong audience | insufficient scope | no passthrough | read allowed",
+        "listing": "step-13",
+        "section": "policy"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity missing",
+        "exit": 0,
+        "observed": "missing | public 2 | sibling refused",
+        "listing": "step-14",
+        "section": "lab-cross"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity invalid",
+        "exit": 0,
+        "observed": "rejected | public 2 | sibling refused",
+        "listing": "step-15",
+        "section": "lab-cross"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll identity valid",
+        "exit": 0,
+        "observed": "accepted: compare both declarations | public 2 | sibling refused",
+        "listing": "step-16",
+        "section": "lab-cross"
+      }
+    ],
+    "24": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-10",
+        "section": "lab-catalog-edit"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "23 tests passed",
+        "listing": "step-10-tests",
+        "section": "lab-catalog-edit"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-19",
+        "section": "lab-catalog-client"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "23 tests passed",
+        "listing": "step-19-tests",
+        "section": "lab-catalog-client"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll catalog",
+        "exit": 0,
+        "observed": "Removed name refused (-32602)",
+        "listing": "step-20",
+        "section": "lab-catalog-client"
+      }
+    ],
+    "25": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-7",
+        "section": "lab-query"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "25 tests passed",
+        "listing": "step-7-tests",
+        "section": "lab-query"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-15",
+        "section": "lab-measure"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "25 tests passed",
+        "listing": "step-15-tests",
+        "section": "lab-measure"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll discover eager",
+        "exit": 0,
+        "observed": "eager repeat: pages=10 tools=500 calls=1",
+        "listing": "step-16",
+        "section": "lab-measure"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll discover query",
+        "exit": 0,
+        "observed": "Refused op_000 revision 1",
+        "listing": "step-17",
+        "section": "lab-measure"
+      }
+    ],
+    "26": [
+      {
+        "command": "dotnet build Reference/Reference.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-5",
+        "section": "catalogue"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-12",
+        "section": "routes"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "25 tests passed",
+        "listing": "step-12-tests",
+        "section": "routes"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins compare",
+        "exit": 0,
+        "observed": "assembly 1.3.0 | token=False",
+        "listing": "step-13",
+        "section": "compare"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins permissions",
+        "exit": 0,
+        "observed": "Private lists isolated. Visitor and stale call refused.",
+        "listing": "step-14",
+        "section": "compare"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins disconnect",
+        "exit": 0,
+        "observed": "Reference offline. Assembly still available.",
+        "listing": "step-15",
+        "section": "compare"
+      }
+    ],
+    "27": [
+      {
+        "command": "dotnet build Witness/Witness.csproj --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-4",
+        "section": "witness"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-8",
+        "section": "control"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "25 tests passed",
+        "listing": "step-8-tests",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness baseline",
+        "exit": 0,
+        "observed": "baseline | claims=1 marks=0",
+        "listing": "step-9",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-10",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness mistake",
+        "exit": 0,
+        "observed": "mistake | claims=1 marks=0",
+        "listing": "step-11",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness extra",
+        "exit": 0,
+        "observed": "extra | claims=1 marks=0",
+        "listing": "step-12",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness changed",
+        "exit": 0,
+        "observed": "changed | claims=1 marks=0",
+        "listing": "step-13",
+        "section": "control"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness restricted",
+        "exit": 0,
+        "observed": "restricted | claims=1 marks=0",
+        "listing": "step-14",
+        "section": "control"
+      }
+    ],
+    "capstone": [
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-4",
+        "section": "lab-share"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "25 tests passed",
+        "listing": "step-4-tests",
+        "section": "lab-share"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0",
+        "exit": 4,
+        "observed": "unobserved",
+        "listing": "step-5",
+        "section": "lab-share"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-11",
+        "section": "lab-bounds"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "28 tests passed",
+        "listing": "step-11-tests",
+        "section": "lab-bounds"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-17",
+        "section": "lab-call"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "28 tests passed",
+        "listing": "step-17-tests",
+        "section": "lab-call"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+        "exit": 0,
+        "observed": "\"calls\":4",
+        "listing": "step-18",
+        "section": "lab-call"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+        "exit": 0,
+        "observed": "\"calls\":1",
+        "listing": "step-19",
+        "section": "lab-call"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose over-budget",
+        "exit": 4,
+        "observed": "\"stop\":\"step limit\"",
+        "listing": "step-20",
+        "section": "lab-stop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose denied",
+        "exit": 4,
+        "observed": "\"stop\":\"denied\"",
+        "listing": "step-21",
+        "section": "lab-stop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose cancelled",
+        "exit": 4,
+        "observed": "\"stop\":\"cancelled\"",
+        "listing": "step-22",
+        "section": "lab-stop"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose limited",
+        "exit": 4,
+        "observed": "\"stop\":\"row limit\"",
+        "listing": "step-23",
+        "section": "lab-stop"
+      },
+      {
+        "command": "dotnet build Inspector.slnx --disable-build-servers -m:1",
+        "exit": 0,
+        "observed": "0 warnings and 0 errors",
+        "listing": "step-24",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet test --project Tests/Tests.csproj",
+        "exit": 0,
+        "observed": "28 tests passed",
+        "listing": "step-24-tests",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-25",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll reports",
+        "exit": 0,
+        "observed": "matches",
+        "listing": "step-26",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll prompts Re",
+        "exit": 0,
+        "observed": "ReadAsync",
+        "listing": "step-27",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ask accept",
+        "exit": 0,
+        "observed": "CancellationToken cancellationToken",
+        "listing": "step-28",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll progress hold",
+        "exit": 0,
+        "observed": "Update 1/2",
+        "listing": "step-29",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll cancel",
+        "exit": 0,
+        "observed": "cancelled",
+        "listing": "step-30",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll watch",
+        "exit": 0,
+        "observed": "3 to 4",
+        "listing": "step-31",
+        "section": "lab-final"
+      },
+      {
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll",
+        "exit": 0,
+        "observed": "Matches: 2",
+        "listing": "step-32",
+        "section": "lab-final"
+      }
+    ]
+  },
+  "shell": "GNU Bash",
+  "helper": "download",
+  "inventory_sha256": "4a205eccbd58325ecd95c92fe40a56b5b27538bb3adaffce08e0b5336bc4d861"
+}

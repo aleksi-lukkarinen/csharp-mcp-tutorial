@@ -1,0 +1,829 @@
+{
+  "comparison_sha256": "01683e1e1d08add2f35386753311f7969ab7560d4ad0e3e24fc0ed05ba78b7c3",
+  "portable_shells": [
+    {
+      "platform": "Debian Linux x64",
+      "shell": "GNU Bash 5.2.37",
+      "workspace": "fresh extraction per shell with spaces and non-ASCII text, following extended checks",
+      "tasks_ledger": "SQLite checked between fresh launches. The same row and first report survived approval, rollback and restart. A second report appeared on completion. No handles or timing data exported.",
+      "new_examples": [
+        {
+          "command": "dotnet build Inspector.slnx -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build TasksLab/TasksLab.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build Reference/Reference.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build Witness/Witness.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll memory",
+          "exit": 0,
+          "stdout_checked": [
+            "Original store found it. New store did not."
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll local",
+          "exit": 0,
+          "stdout_checked": [
+            "Reopened one report with four rows."
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll quick",
+          "exit": 0,
+          "stdout_checked": [
+            "net10.0 | found, found, unobserved, absent"
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll submit",
+          "exit": 0,
+          "stdout_checked": [
+            "First checkpoint saved.",
+            "MCP connection closed. Releasing worker."
+          ],
+          "saved": "input_required",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+          "exit": 0,
+          "stdout_checked": [
+            "Also check net9.0 in the same Atlas cache?"
+          ],
+          "saved": "input_required",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll accept",
+          "exit": 0,
+          "stdout_checked": [
+            "Working"
+          ],
+          "saved": "working",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll interrupt",
+          "exit": 0,
+          "stdout_checked": [
+            "Exit 17 before commit. Still working."
+          ],
+          "saved": "working",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll resume",
+          "exit": 0,
+          "stdout_checked": [
+            "Two targets. The history is still incomplete.",
+            "net10.0 | found, found, unobserved, absent",
+            "net9.0 | target unavailable, target unavailable, unobserved, target unavailable"
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+          "exit": 0,
+          "stdout_checked": [
+            "Completed"
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll checks",
+          "exit": 0,
+          "stdout_checked": [
+            "Replayed one intent. Rejected changed input.",
+            "Denied other reader and expired handle.",
+            "Changed input produced a tool error.",
+            "Completed won the late race."
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll policy",
+          "exit": 0,
+          "stdout_checked": [
+            "stop before redemption | wrong audience | insufficient scope | no passthrough | read allowed"
+          ],
+          "chapter": "identity"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins compare",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False"
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins permissions",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False",
+            "Private lists isolated. Visitor and stale call refused."
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins disconnect",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False",
+            "Reference offline. Assembly still available."
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness baseline",
+          "exit": 0,
+          "stdout_checked": [
+            "CancellationToken",
+            "baseline | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness mistake",
+          "exit": 0,
+          "stdout_checked": [
+            "Int32",
+            "mistake | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness extra",
+          "exit": 0,
+          "stdout_checked": [
+            "Supplier suggestion",
+            "extra | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness changed",
+          "exit": 0,
+          "stdout_checked": [
+            "unverified",
+            "CancellationToken",
+            "changed | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness restricted",
+          "exit": 0,
+          "stdout_checked": [
+            "withdrawn",
+            "restricted | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        }
+      ],
+      "scripts_and_sessions": [
+        {
+          "command": "Investigate.sh 1.0.0",
+          "directory": "workspace",
+          "exit": 0,
+          "summary": "version=1.0.0 decision=found client=0 script=0",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.sh 1.3.0",
+          "directory": "workspace",
+          "exit": 1,
+          "summary": "version=1.3.0 decision=absent client=1 script=1",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.sh 1.2.0",
+          "directory": "workspace",
+          "exit": 4,
+          "summary": "version=1.2.0 decision=inconclusive client=4 script=4",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.sh invalid",
+          "directory": "workspace",
+          "exit": 2,
+          "summary": "version=invalid decision=failed client=2 script=2",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.sh 1.1.0",
+          "directory": "workspace",
+          "exit": 0,
+          "summary": "version=1.1.0 decision=found client=0 script=0",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.sh 1.0.0",
+          "directory": "workspace",
+          "exit": 2,
+          "outcome": "refusal, saved transcript unchanged"
+        },
+        {
+          "command": "Investigate.sh 1.3.0",
+          "directory": "Missing build",
+          "exit": 2,
+          "summary": "version=1.3.0 decision=failed client=1 script=2"
+        },
+        {
+          "command": "Read saved JSON with ConvertFrom-Json",
+          "exit": 0,
+          "value": "absent"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll --session",
+          "exit": 0,
+          "stdin": [
+            "save ReadAsync",
+            "read atlas://reports/1",
+            "read atlas://digest",
+            "read atlas://reports/99",
+            "history Atlas net10.0",
+            "label Åbo lab",
+            "ask interactive",
+            "token",
+            "race",
+            "quit"
+          ],
+          "command_statuses": [
+            0,
+            0,
+            0,
+            2,
+            4,
+            0,
+            0,
+            0
+          ],
+          "output": "Unicode label, binary digest, search, recovery, overload choice and concurrent requests"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll --session",
+          "exit": 0,
+          "outcome": "EOF after Unicode input returned cleanly"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll deadline",
+          "exit": 3,
+          "outcome": "controlled deadline"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 4,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 1,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 1,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 4,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose over-budget",
+          "exit": 4,
+          "rows": [],
+          "stop": "step limit",
+          "calls": 1,
+          "audit_attempts": 0
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose denied",
+          "exit": 4,
+          "rows": [
+            "found",
+            "found"
+          ],
+          "stop": "denied",
+          "calls": 1,
+          "audit_attempts": 2
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose cancelled",
+          "exit": 4,
+          "rows": [
+            "found",
+            "found"
+          ],
+          "stop": "cancelled",
+          "calls": 1,
+          "audit_attempts": 2
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose limited",
+          "exit": 4,
+          "rows": [
+            "found"
+          ],
+          "stop": "row limit",
+          "calls": 1,
+          "audit_attempts": 1
+        }
+      ]
+    },
+    {
+      "platform": "Debian Linux x64",
+      "shell": "PowerShell 7.7.1",
+      "workspace": "fresh extraction per shell with spaces and non-ASCII text, following extended checks",
+      "tasks_ledger": "SQLite checked between fresh launches. The same row and first report survived approval, rollback and restart. A second report appeared on completion. No handles or timing data exported.",
+      "new_examples": [
+        {
+          "command": "dotnet build Inspector.slnx -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build TasksLab/TasksLab.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build Reference/Reference.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet build Witness/Witness.csproj -m:1 --disable-build-servers",
+          "exit": 0,
+          "stdout_checked": [
+            "0 Warning(s)",
+            "0 Error(s)"
+          ]
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll memory",
+          "exit": 0,
+          "stdout_checked": [
+            "Original store found it. New store did not."
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll local",
+          "exit": 0,
+          "stdout_checked": [
+            "Reopened one report with four rows."
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll quick",
+          "exit": 0,
+          "stdout_checked": [
+            "net10.0 | found, found, unobserved, absent"
+          ],
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll submit",
+          "exit": 0,
+          "stdout_checked": [
+            "First checkpoint saved.",
+            "MCP connection closed. Releasing worker."
+          ],
+          "saved": "input_required",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+          "exit": 0,
+          "stdout_checked": [
+            "Also check net9.0 in the same Atlas cache?"
+          ],
+          "saved": "input_required",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll accept",
+          "exit": 0,
+          "stdout_checked": [
+            "Working"
+          ],
+          "saved": "working",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll interrupt",
+          "exit": 0,
+          "stdout_checked": [
+            "Exit 17 before commit. Still working."
+          ],
+          "saved": "working",
+          "reports": 1,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll resume",
+          "exit": 0,
+          "stdout_checked": [
+            "Two targets. The history is still incomplete.",
+            "net10.0 | found, found, unobserved, absent",
+            "net9.0 | target unavailable, target unavailable, unobserved, target unavailable"
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+          "exit": 0,
+          "stdout_checked": [
+            "Completed"
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll checks",
+          "exit": 0,
+          "stdout_checked": [
+            "Replayed one intent. Rejected changed input.",
+            "Denied other reader and expired handle.",
+            "Changed input produced a tool error.",
+            "Completed won the late race."
+          ],
+          "saved": "completed",
+          "reports": 2,
+          "chapter": "tasks"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll policy",
+          "exit": 0,
+          "stdout_checked": [
+            "stop before redemption | wrong audience | insufficient scope | no passthrough | read allowed"
+          ],
+          "chapter": "identity"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins compare",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False"
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins permissions",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False",
+            "Private lists isolated. Visitor and stale call refused."
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll origins disconnect",
+          "exit": 0,
+          "stdout_checked": [
+            "Bare search_api refused. Two contracts.",
+            "reference 1.1.0 | documented with token",
+            "assembly 1.1.0 | token=True",
+            "assembly 1.3.0 | token=False",
+            "Reference offline. Assembly still available."
+          ],
+          "chapter": "multiple-servers"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness baseline",
+          "exit": 0,
+          "stdout_checked": [
+            "CancellationToken",
+            "baseline | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness mistake",
+          "exit": 0,
+          "stdout_checked": [
+            "Int32",
+            "mistake | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness extra",
+          "exit": 0,
+          "stdout_checked": [
+            "Supplier suggestion",
+            "extra | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness changed",
+          "exit": 0,
+          "stdout_checked": [
+            "unverified",
+            "CancellationToken",
+            "changed | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll witness restricted",
+          "exit": 0,
+          "stdout_checked": [
+            "withdrawn",
+            "restricted | claims=1 marks=0"
+          ],
+          "chapter": "security"
+        }
+      ],
+      "scripts_and_sessions": [
+        {
+          "command": "Investigate.ps1 1.0.0",
+          "directory": "workspace",
+          "exit": 0,
+          "summary": "version=1.0.0 decision=found client=0 script=0",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.ps1 1.3.0",
+          "directory": "workspace",
+          "exit": 1,
+          "summary": "version=1.3.0 decision=absent client=1 script=1",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.ps1 1.2.0",
+          "directory": "workspace",
+          "exit": 4,
+          "summary": "version=1.2.0 decision=inconclusive client=4 script=4",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.ps1 invalid",
+          "directory": "workspace",
+          "exit": 2,
+          "summary": "version=invalid decision=failed client=2 script=2",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.ps1 1.1.0",
+          "directory": "workspace",
+          "exit": 0,
+          "summary": "version=1.1.0 decision=found client=0 script=0",
+          "transcript": "input, saved stdout and expected JSON, separate stderr and summary verified"
+        },
+        {
+          "command": "Investigate.ps1 1.0.0",
+          "directory": "workspace",
+          "exit": 2,
+          "outcome": "refusal, saved transcript unchanged"
+        },
+        {
+          "command": "Investigate.ps1 1.3.0",
+          "directory": "Missing build",
+          "exit": 2,
+          "summary": "version=1.3.0 decision=failed client=1 script=2"
+        },
+        {
+          "command": "Read saved JSON with ConvertFrom-Json",
+          "exit": 0,
+          "value": "absent"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll --session",
+          "exit": 0,
+          "stdin": [
+            "save ReadAsync",
+            "read atlas://reports/1",
+            "read atlas://digest",
+            "read atlas://reports/99",
+            "history Atlas net10.0",
+            "label Åbo lab",
+            "ask interactive",
+            "token",
+            "race",
+            "quit"
+          ],
+          "command_statuses": [
+            0,
+            0,
+            0,
+            2,
+            4,
+            0,
+            0,
+            0
+          ],
+          "output": "Unicode label, binary digest, search, recovery, overload choice and concurrent requests"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll --session",
+          "exit": 0,
+          "outcome": "EOF after Unicode input returned cleanly"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll deadline",
+          "exit": 3,
+          "outcome": "controlled deadline"
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 4,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 1,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 1,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll separate",
+          "exit": 0,
+          "rows": [
+            "found",
+            "found",
+            "unobserved",
+            "absent"
+          ],
+          "stop": "finished",
+          "calls": 4,
+          "audit_attempts": 4
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose over-budget",
+          "exit": 4,
+          "rows": [],
+          "stop": "step limit",
+          "calls": 1,
+          "audit_attempts": 0
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose denied",
+          "exit": 4,
+          "rows": [
+            "found",
+            "found"
+          ],
+          "stop": "denied",
+          "calls": 1,
+          "audit_attempts": 2
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose cancelled",
+          "exit": 4,
+          "rows": [
+            "found",
+            "found"
+          ],
+          "stop": "cancelled",
+          "calls": 1,
+          "audit_attempts": 2
+        },
+        {
+          "command": "dotnet Client/bin/Debug/net10.0/Client.dll compose limited",
+          "exit": 4,
+          "rows": [
+            "found"
+          ],
+          "stop": "row limit",
+          "calls": 1,
+          "audit_attempts": 1
+        }
+      ]
+    }
+  ]
+}

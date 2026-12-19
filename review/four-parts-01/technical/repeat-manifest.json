@@ -1,0 +1,241 @@
+{
+  "run_reading_copy_sha256": "fc2318e1e42217abe6846886cf844bfca099e266efd30485e5ded4abdde142ec",
+  "changed_sources_reading_copy_sha256": "0889d7787f848cc136530279bd44409c4edbff9c7a01e4fcb2ffb95c6ffe0006",
+  "current_reading_copy_sha256": "ca777e1cb36dd6f3ba53f46f0d44a4612710f51f16286250a961876580935193",
+  "archive_comparison": {
+    "assembly-inspector-final.zip": {
+      "run_sha256": "01683e1e1d08add2f35386753311f7969ab7560d4ad0e3e24fc0ed05ba78b7c3",
+      "revised_and_current_sha256": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+      "file_count": 101,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-client-v1.zip": {
+      "run_sha256": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "revised_and_current_sha256": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "file_count": 14,
+      "changed_files": []
+    },
+    "atlas-evidence-v1.zip": {
+      "run_sha256": "58fd4fec2a643c7898e30a2ed5920e42e73469667f1678a112cd0f229f45df01",
+      "revised_and_current_sha256": "6a39101a87efaf01eb86f47f6168a1e9b7df1ae81ebff8a8cf871344c2bf04fe",
+      "file_count": 60,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-history.zip": {
+      "run_sha256": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "revised_and_current_sha256": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "file_count": 5,
+      "changed_files": []
+    },
+    "atlas-hosts-v1.zip": {
+      "run_sha256": "7a16dcadc01edebee95ccb8746aa9b86efd95067cda5d1d861e8fe571c51b4e6",
+      "revised_and_current_sha256": "716d169add2a862ba0fae312b4239b511fcab8a65efeafa701de736f82086e79",
+      "file_count": 85,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-integrations-v1.zip": {
+      "run_sha256": "743e35246653ee7a82669fc9f384371861c42bf2ca50bcb38fee17cc8fbc0a3f",
+      "revised_and_current_sha256": "09d733553864147f6c681374275564b8b7e8080bbcc2bb356ec9d875dcb5b5e7",
+      "file_count": 98,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-replies-v1.zip": {
+      "run_sha256": "190e83b386cbe985bcc6db0df4c04ca909bcaabb0aad3623cd37aef470ab6fbb",
+      "revised_and_current_sha256": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+      "file_count": 16,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-scans-v1.zip": {
+      "run_sha256": "cc816ab05fdc8bb9c8f1c29c4f5d426deeeccc735bafa9d5d4ff0c2d1122c184",
+      "revised_and_current_sha256": "1b9db200eedda58eef8a732fa1e01563678e4e55d3692ba7214c84e26639d67c",
+      "file_count": 33,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-stdio-v1.zip": {
+      "run_sha256": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "revised_and_current_sha256": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "file_count": 11,
+      "changed_files": []
+    },
+    "atlas-tasks-v1.zip": {
+      "run_sha256": "3bb669f1a20fe305b689b0694937baf7c36223143498daa4d0c0799dfc2fbc13",
+      "revised_and_current_sha256": "5487802719888e141582f7a17f6340cf75c46e55010ed1eb26f856895f51cb87",
+      "file_count": 73,
+      "changed_files": [
+        "SchemaLab.cs"
+      ]
+    },
+    "atlas-wire-v1.zip": {
+      "run_sha256": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039",
+      "revised_and_current_sha256": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039",
+      "file_count": 12,
+      "changed_files": []
+    }
+  },
+  "final_checkpoint_files_sha256": {
+    "Client/AuditDemo.cs": "ae47ae8271faeea583597d0ee3e5554e841c510e3ececc8c790260461ef889c3",
+    "Client/CancelDemo.cs": "2075387a4d6f25e496a92e8c7a589ace7ce6cc1c26b17fc1bb2bf3c3ced4b195",
+    "Client/CatalogDemo.cs": "6e1320841744937ccb696745f6c0b7a9f45d79cd59acf94656bf71e794375191",
+    "Client/ChoiceDemo.cs": "54cb2ee23158c04287fff1c5868c95a10ba204c2a22bdc486468e7901350d8a8",
+    "Client/Client.csproj": "55e40c71ca86a4db17044e70a986f912136a1d01e7bdd2b46518fef0a9dad7cf",
+    "Client/ComparePlans.cs": "97b9201ed4e2a42d0d9b4142d1599437064bde1ff5948164297dfe5653fdf710",
+    "Client/DiscoveryDemo.cs": "d78afc6d332e93146ff29ea9396d27fd12c39c39b62dd5237a448d920aef8cb4",
+    "Client/ExhibitDemo.cs": "a84ebaecf4611bf3cdebaa7039983cf2d3201494c0668318ddcb0bcfceacaf15",
+    "Client/HandTransport.cs": "2c10777146269aec15ab24ba9cd0f211cf954388f623b6663d52bce211256922",
+    "Client/HistoryDemo.cs": "f39b30201b3ead2b7bbc866327cc2e1ec65a9c03b3a14059dd29503e5765231d",
+    "Client/HttpDemo.cs": "93da5a37d3866f304027aa9c06854851f4194fae9cdf1212222d1aace8c4d9a9",
+    "Client/IdentityDemo.cs": "36f550120cfc336ced74f10217363fbaba16a0e811b7341103b271ed223b61a7",
+    "Client/Origins.cs": "b01bdc2aaaf7d2066b2afb690f80abce01bf3ea844cb5b82f45b371aeddc7fbc",
+    "Client/PageDemo.cs": "6b236521681991c0d0fd9f11bf1af99c08cee6ccd7c163029df962cf9ddfaedb",
+    "Client/ParallelChecks.cs": "758d3999105c1de27448d612b869064a6cc8eb1c447dcf473962c35d9455704c",
+    "Client/PolicyCases.cs": "f8cc7d0d88d38bda60737568dada2bb064024dbc24cc0d7de0c41a2dd4d51742",
+    "Client/Program.cs": "f241bef09ade3377c5d3c0b7de92c9794ad9d1fec698f5824ac313d50db0c03f",
+    "Client/ProgressDemo.cs": "e88fd7a08f94dc9ce06c8843286484cc93f98649b9a3cbd798f3510b2868415d",
+    "Client/PromptDemo.cs": "4ec317446e8d80772f8c8a7058618e4bd352f3214b15db1ed4830eeb29a738a5",
+    "Client/ReportCache.cs": "ed55705f2d8f28fee1f6b4f8aada473486965c81bfd718dbe1fd07072778017a",
+    "Client/ReportDemo.cs": "7806ecef82c06bebd0ab376b02799d157b0479166925caa058a2b95c9a2ced25",
+    "Client/ReportWatch.cs": "ab950733acbea5f94ad3a5713be5bf0df6d4d106ceb695d3db45a738d1a575af",
+    "Client/RetryDemo.cs": "0c1aa79fc170ba3cd0beb122a4316eebf98b2bfec6f2351638a2314b120aec85",
+    "Client/TraceDemo.cs": "9e3136b091f31c45249f795d499485bc4a2ae7ec26b54fb4fe99d90611221cd9",
+    "Client/WitnessDemo.cs": "8c2a09570f8afb789b01cf102b6d682ba24b2a8613899c2d6b116cd0896f5043",
+    "Inspector.slnx": "e08ce43ac840aa4a1df1477831b8e6c89369d23119f0ec7f198982b44ecc9c34",
+    "Investigate.cmd": "c6bb42b028a260aac67b89e9182614120de31f91cbb1c26fa3690b09ce8bd460",
+    "Investigate.ps1": "26907de9d4d11ea7428ede270e5f5c401c2528b2cd6af3692062e03a26d33b9f",
+    "Investigate.sh": "be50db7a500f38ec26c49d46f39be06ca43e865f4deb5d89143224cfc2312cd7",
+    "Loopback/Loopback.csproj": "d4fa61557cf0199ed93fbe5ef42374181ee73127af25d939e6e42b7cfd97e2bc",
+    "Loopback/Program.cs": "7d23a50725171389023d72e30cf5e606ed068b32f03606b2f60ea94e36f8ca0e",
+    "Reference/Program.cs": "fcad5952044c25d5f1132ed0aced8ae9726e0c41429589f835b093a80385b412",
+    "Reference/Reference.csproj": "dc2f25ad0d57d15a8b5088aa810c75b4126bd9e03efe4c1a80c21cb2541c3cbd",
+    "SchemaLab.cs": "1999f9cbd20a306652586b40a69920dd39a33128d242cc668a60b262abcb59e2",
+    "Server/ApiPrompts.cs": "e39b34d66ad3e376301ae5c163cb68286dde203c151e6bed27c901e685306d9d",
+    "Server/AssemblyMetadata.cs": "cfeb11fa90bb6f9dc4f1385f71f6380888694a81a2710beb22bcbc9775dbe2b4",
+    "Server/AssemblyStore.cs": "d98c211750b0dfca3d43666510f87c9af6052140d6087f6393588d99562b217e",
+    "Server/AuditTools.cs": "4267929d3f5f098c1ad84c854f46abc42553a157475af024c1baa2d7a8ebbb7e",
+    "Server/Exhibit.cs": "4168bc0557052bea8ee12e3ac0272f822e869ce688b4ddfe3cfbd5e748a5f7e1",
+    "Server/History.cs": "2f49620f464655bcc2d8ae06fb62f682e306f139871172911c9b18a4afc8d0c0",
+    "Server/Investigation.cs": "e449d064269b9508d6e83de1d09564edda7a20b42c7f057c16ecfa9f6ad3b0cd",
+    "Server/MatchEvents.cs": "78a0993c68c268f91976ab1f465990679e840bb8fae6e95ea38dda866c686918",
+    "Server/MatchView.cs": "feb538e1045ec417b71cbbc042eeac87062b460aa13f62f1ccf1fb3ca1d839a5",
+    "Server/NoteService.cs": "3297086c6ee1f662b2d5a2dab6e50bc84004ad5b7b90ba34472462f220f3c22d",
+    "Server/OverloadQuestions.cs": "f847312870096d3c1e9313facbc88c5091324ed3bfae545d48156b15f04b40e5",
+    "Server/OverloadTool.cs": "9da4fadf99cef98acc6dc0f1028b152fc68612af8e5234b954274f22731ec0ac",
+    "Server/PracticeCatalog.cs": "b6ae0aee29eab81633ed0cba362a07c2e6b2dcdf983629381cb870ac8fdf5e45",
+    "Server/ProbeIndex.cs": "b97c0ac0b24484e97da0136458e88c746839bf9c8d0fabc29ff675407cf62cba",
+    "Server/Program.cs": "af745efd56d8df4708a95fad7601d2ac7180ab3cdd255e52287df3620b77bb0c",
+    "Server/Receipts.cs": "f7135d1faf2502358915cab9d97624b79937f1f97a1d6ec9f574d9b09b507a32",
+    "Server/ReportLifetime.cs": "64a83e9329753e44b12617d24edbb389b884a2654b20f63f929a1918e106c1e2",
+    "Server/ReportPages.cs": "dc52cdfec68b1e4a8fc2e78a88ca7b4be7145fadafca047a4795aeeda461f619",
+    "Server/ReportShelf.cs": "ee1e098e2fe1abe5bc7aa2c711aea1c25f0eb7bd25443d1cae9e1782c688ade5",
+    "Server/SampleAccess.cs": "dc159a3f1a0bbc7d27532e74993e52b4ec2cab588073f6f1b1160b7db8662d7f",
+    "Server/ScanObserver.cs": "4bfa139f185d2780138fa2914d68bf1a5edf88299677a65114fe8aef5907b4ba",
+    "Server/ScanTools.cs": "487449116abdecd20426919ef9a032c9a3292c45c86b1749ff738d742fd01186",
+    "Server/SearchTools.cs": "b3f46a4c27f0103c9322bc666ae74f1f5ecf8b7952b7459f24cb682934b9f305",
+    "Server/Server.csproj": "55e40c71ca86a4db17044e70a986f912136a1d01e7bdd2b46518fef0a9dad7cf",
+    "Server/ToolPages.cs": "399b3bda2a24b39f316cc6a7802310810dacd6bcae5387b6ce4bb8c12f210484",
+    "Server/TracedSearch.cs": "069cc4f4e71461834abb3be3240c4272a42c4c36716b137c0e4d3412d5077bb1",
+    "TasksLab/Checks.cs": "d2fdef73459f189915c082754c76b0ba3ca738f850e846f67b9271dcc8603988",
+    "TasksLab/Ledger.cs": "79d70845351dea480b9a41d5fb6064663419678361bf42252ab6b0fcd6510adc",
+    "TasksLab/Peer.cs": "bdab273adcd45c05aef2fcd2b7fcd0516579e4f7288fb420d7eaf7f92ac0abf7",
+    "TasksLab/Program.cs": "15fb077252176d07dba88c237ce5b88111234c3aadef88e7552a691d92a1b1bb",
+    "TasksLab/Reader.cs": "9f26d09e1e8d800e939b5a5ef93b06538ebe412d9cd49de5d81e364513d97bdf",
+    "TasksLab/Scan.cs": "617eeee2e933364b67b32a0ac3897a347d76393e67f39213e2400ac20eea90a9",
+    "TasksLab/TasksLab.csproj": "83a1de17e2847ccf0ef34fe257e82391b0f17b96e50390abe6c686f4942ea392",
+    "TasksLab/Work.cs": "0c9fcba093c4aa004434950b9b345ee8e539f19a2b2521845f01582512f6ab85",
+    "Tests/AccessTests.cs": "2a099c6775911baee1536fff050e173f59e23a0f0936a21c13fe43444bae0d2c",
+    "Tests/AuditTests.cs": "8809ab6b4d08594291be0fafcd06ecd33821920107356d8fccd55af890363f62",
+    "Tests/CatalogTests.cs": "e036598993694202d86809f0b39a1a4de379bbe256c040909d863960abbe9e44",
+    "Tests/ChoiceTests.cs": "b274ebe3d91583727bd64b5c0e1c55d51922e357121aea2bf2a3b1ea152b44fa",
+    "Tests/FreshnessTests.cs": "f70606424a0d41897538cdd27c6130d001f0396904049b8ccce03b43b6b100f1",
+    "Tests/HistoryTests.cs": "e8f97cdf9a74068886ef662251714d3c7cc7810150bdb7f3ba7a0cbcc007ace5",
+    "Tests/InvestigationTests.cs": "075a12c136469c4e2c7c9c52688827eb8ae9be28e83e8a6817cb611dd223960c",
+    "Tests/MatchEventTests.cs": "4b188979da836746db27434e9d22e95c58755c62480d6395e3b6b8ca4be50f2e",
+    "Tests/NoteTests.cs": "36f8807453a9c52d1139319cedea70122b4f58b25ebcb74859c4fcbbc6997faf",
+    "Tests/PageTests.cs": "233ab8194e48bc05046a30039948f6c8dcfbd603ed0707d2bf1fbdd536f0382d",
+    "Tests/PeerTests.cs": "8435fc8b674ade92d64cb76ead7cc12257b964a47fef742082df889b8976cfbe",
+    "Tests/ProbeIndexTests.cs": "429af9dc1fe16ff062748710ad41f91794ac652704541bda23432264895f03b6",
+    "Tests/PromptTests.cs": "a3ecbd111dd1571662da7318f719da406715d8430dc1b6678b9b98dbe360a779",
+    "Tests/ReportTests.cs": "829cd560c90a06ff1945472c8df11e70d34575d7b1dff39925261da46e5c146d",
+    "Tests/StopTests.cs": "9c1706a65c7d61a1e66a4b6d7eb98fae99585324da4495cae574f70463b0d45e",
+    "Tests/StoreTests.cs": "bcf775b46d614cb9890964590f4b7fa1c8e8c61e87be7f3ba511e82eab8ef878",
+    "Tests/Tests.csproj": "52129f9f983bd36ad3ce7645565f30f951b9206b5135ff657b77143b83da4ab9",
+    "Tests/TraceTests.cs": "6f18d77803658151b41afbcab02967a034558859716d2b89c8812dc2d95d35db",
+    "Tests/WindowTests.cs": "55c9721cd18be832fa15dc4244b6eef364e0c77a4c26fcb532b09f4753dfb0ca",
+    "Tests/WireTests.cs": "4d8ace82cd2542ecb7e0ecd00801c6898f9b18f33b7dce87d431a3b8d465e9f9",
+    "Witness/Program.cs": "99364b6b56225bd48d9bee40fcbb03680c9137ce9216b3c00df528c1665e68f7",
+    "Witness/Witness.csproj": "dc2f25ad0d57d15a8b5088aa810c75b4126bd9e03efe4c1a80c21cb2541c3cbd",
+    "copies/Atlas.dll": "c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1",
+    "fixtures-other/Atlas.dll": "c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1",
+    "fixtures/Atlas-NOTICE.txt": "9911cfca50975b15b026f798ae87cc243372ec32b4adf1e3e9929b22587c5b6c",
+    "fixtures/Atlas.dll": "c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1",
+    "fixtures/cache/NOTICE.txt": "559c52565a23b199fad4138367ed71b214b3134106cd350d13858561dc787d73",
+    "fixtures/cache/SHA256SUMS.txt": "a712acada183495009b52a4359fc1e572ea6db8bd3fd4730c2fe8c298ebc1ea6",
+    "fixtures/cache/atlas/1.0.0/lib/net10.0/Atlas.dll": "c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1",
+    "fixtures/cache/atlas/1.1.0/lib/net10.0/Atlas.dll": "58965b6aa2e4a419eeb70c6f1d6235755deefaa7eb933002b1b96dc433037c05",
+    "fixtures/cache/atlas/1.3.0/lib/net10.0/Atlas.dll": "f534fe29414d63f892ca0417c820f2b33c68b8eff88f43e524f9532962076fb2",
+    "global.json": "e413a4b2c8e2a4ee3f96acb0e2834308f6db3c6ec74e89f1e8e70f18ed8faae1",
+    "outside/Atlas.dll": "c6e9e29a6f1d025de355c9ab5ab592d54d6e84dc11afdf4d0139ef450f4d06d1"
+  },
+  "printed_listings": {
+    "comparison": "Ordered command blocks and all example listings, grouped by unit and text with surrounding whitespace stripped. Changes from initial to revised reading copy shown below. Revised and current matched.",
+    "current_count": 765,
+    "commands_starting_with_dotnet_npx_postman_bash_or_pwsh": 315,
+    "commands_sequence_sha256": "9bd25f549058c4872a4ffe46a5d626ec1403ddb285477716b047cdc1bd265c54",
+    "initial_removed_or_changed": [
+      {
+        "page": "handwritten-replies.html",
+        "count": 1,
+        "first_line": "// Check only this contract's object, presence and string constraints.",
+        "listing_sha256": "2d9c73b4f9874a5c7fa74a0e357141a0c52f92fcc1da432f68aa89e11ab1ceca"
+      },
+      {
+        "page": "identity.html",
+        "count": 1,
+        "first_line": "dotnet Client/bin/Debug/net10.0/Client.dll policy",
+        "listing_sha256": "6f105a11bc08c69dd34c0c4ef7ccca1c79446ed308f38108da3d9cdf26418dc1"
+      }
+    ],
+    "revised_added_or_changed": [
+      {
+        "page": "handwritten-replies.html",
+        "count": 1,
+        "first_line": "// Check only this contract's object, presence and string constraints.",
+        "listing_sha256": "aef2480db0e40af4c7b77de4d847e1cd4bf93dd7e2bac9b3fd38ce9ce1812948"
+      }
+    ]
+  },
+  "repeat_commands": {
+    "checkpoint_builds": [
+      "dotnet build Inspector.slnx -m:1 --disable-build-servers",
+      "dotnet test --project Tests/Tests.csproj --no-build",
+      "dotnet build Loopback/Loopback.csproj -m:1 --disable-build-servers",
+      "dotnet build Reference/Reference.csproj -m:1 --disable-build-servers",
+      "dotnet build Witness/Witness.csproj -m:1 --disable-build-servers"
+    ],
+    "tracing": "Replay the listed chapter edits, build Inspector.slnx, then dotnet test --project Tests/Tests.csproj for each variant.",
+    "first_launch": "mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures",
+    "interactive_lab_commands": {
+      "elicitation.html#lab-web-ask": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+      "elicitation.html#lab-tui-ask": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --tui --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+      "host-capabilities.html#lab-search-web": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+      "host-capabilities.html#lab-search-tui": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --tui --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+      "host-capabilities.html#lab-app-web": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+      "host-capabilities.html#lab-app-tui": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --tui --protocol-era modern -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+      "transport.html#lab-http-inspector": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --web --protocol-era modern --transport http --server-url http://127.0.0.1:5187/mcp"
+    },
+    "witness_and_reference": "mcp-inspector --web --protocol-era modern -- dotnet <Project>/bin/Debug/net10.0/<Project>.dll <profile>. Use Reference with reader, or Witness with each recorded mode.",
+    "revised_standalone": "dotnet run --file SchemaLab.cs",
+    "other_commands": "See shell-checks.json and host-checks.json for command, inputs and status. Multi-step Inspector checks used the installed Inspector 2.19.0 launcher in place of Windows npx.cmd."
+  }
+}

@@ -1,0 +1,340 @@
+[
+  {
+    "helper": "copy",
+    "shell": "PowerShell 7.7.1 on Linux",
+    "cli": "Postman CLI 1.97.2",
+    "inventory_sha256": "c2f3c78645c5f9f43806bebbd73a05bd79aca5b9f9652174f6aeb010ec742711",
+    "postman": [
+      {
+        "case": "postman-0",
+        "exit": 0,
+        "result": {
+          "tools": [
+            {
+              "name": "search_api",
+              "description": "Find public declarations by name in a permitted assembly.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "nameContains": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "nameContains"
+                ]
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "declarations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "declaringType": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "signature": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "declaringType",
+                        "name",
+                        "signature"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "declarations"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "case": "postman-1",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "postman-2",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": []
+          }
+        }
+      },
+      {
+        "case": "postman-3",
+        "exit": 1,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+            }
+          ],
+          "isError": true
+        }
+      },
+      {
+        "case": "postman-4",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "helper": "download",
+    "shell": "PowerShell 7.7.1 on Linux",
+    "cli": "Postman CLI 1.97.2",
+    "inventory_sha256": "c2f3c78645c5f9f43806bebbd73a05bd79aca5b9f9652174f6aeb010ec742711",
+    "postman": [
+      {
+        "case": "postman-0",
+        "exit": 0,
+        "result": {
+          "tools": [
+            {
+              "name": "search_api",
+              "description": "Find public declarations by name in a permitted assembly.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "nameContains": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "nameContains"
+                ]
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "declarations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "declaringType": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "signature": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "declaringType",
+                        "name",
+                        "signature"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "declarations"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "case": "postman-1",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "case": "postman-2",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": []
+          }
+        }
+      },
+      {
+        "case": "postman-3",
+        "exit": 1,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "An error occurred invoking 'search_api': Only fixtures/Atlas.dll is permitted."
+            }
+          ],
+          "isError": true
+        }
+      },
+      {
+        "case": "postman-4",
+        "exit": 0,
+        "result": {
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "assembly-inspector",
+              "version": "1.0.0"
+            }
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"declarations\":[{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path)\"},{\"declaringType\":\"Atlas.Reader\",\"name\":\"ReadAsync\",\"signature\":\"System.Threading.Tasks.Task\\u003CSystem.String\\u003E ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)\"}]}"
+            }
+          ],
+          "structuredContent": {
+            "declarations": [
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path)"
+              },
+              {
+                "declaringType": "Atlas.Reader",
+                "name": "ReadAsync",
+                "signature": "System.Threading.Tasks.Task<System.String> ReadAsync(System.String path, System.Threading.CancellationToken cancellationToken)"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+]

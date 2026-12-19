@@ -1,0 +1,137 @@
+{
+  "method": "Selected claims checked against public documentation or source text. The linked upstream branches may move. No inference API was called, and internal services were not examined.",
+  "selected_checks": [
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/platform/mcp/common/modelContextProtocol.ts#L43",
+      "observation": "This workbench snapshot declares the older revision. This is a source observation only.",
+      "checked": "2026-12-19T01:30:22+00:00",
+      "source_body_sha256": "f73e872de6ec13237484a258b80ed1793d235247d537224b87442862a9b7ee31"
+    },
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L580-L706",
+      "observation": "This workbench maps Boolean values to a single selection, multi-valued choices to multiple selection and text formats to validation metadata.",
+      "checked": "2026-12-19T01:30:25+00:00",
+      "source_body_sha256": "07307172a15eee1c522a37a4289b1aba618b8afde6c1b287affaf5f483755947"
+    },
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatQuestionCarouselPart.ts#L1361-L1710",
+      "observation": "The renderer maps a recognized Boolean pair to English Yes and No labels. Its multiple-selection path creates checkboxes.",
+      "checked": "2026-12-19T01:30:24+00:00",
+      "source_body_sha256": "010664247368d32aa38319fe6ce2e29897543430f2eb860e557b71c14a3de039"
+    },
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/chat/common/chatService/chatQuestionCarouselHelpers.ts#L18-L24",
+      "observation": "The Boolean recognition predicate requires a single choice with exactly the true and false values.",
+      "checked": "2026-12-19T01:35:59+00:00",
+      "source_body_sha256": "d9a6d7fd193c8942ae1d956d39d900ac918b3ed68350f42e0c4e123108c68f62"
+    },
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L102-L180",
+      "observation": "The chat path includes an Accept or Decline confirmation. A fallback uses a notification and quick pick.",
+      "checked": "2026-12-19T01:30:25+00:00",
+      "source_body_sha256": "07307172a15eee1c522a37a4289b1aba618b8afde6c1b287affaf5f483755947"
+    },
+    {
+      "url": "https://github.com/microsoft/vscode/blob/1.150.0/src/vs/workbench/contrib/mcp/browser/mcpElicitationService.ts#L208-L232",
+      "observation": "In this URL-mode implementation the action labelled Cancel answers with decline. No running workbench was needed to inspect this branch.",
+      "checked": "2026-12-19T01:30:25+00:00",
+      "source_body_sha256": "07307172a15eee1c522a37a4289b1aba618b8afde6c1b287affaf5f483755947"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation",
+      "observation": "The Windows description covers credential isolation and how network and other resource access are constrained.",
+      "checked": "2026-12-19T01:30:43+00:00",
+      "source_body_sha256": "0ec34f86dea49a34dcb94036a573d17b64523154c8aa7813fa3765664e66fad2"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file",
+      "observation": "The Sandbox configuration reference supports the networking, clipboard and mapped-folder controls used in the paper exercise.",
+      "checked": "2026-12-19T01:30:38+00:00",
+      "source_body_sha256": "7719c356c0941fdce7eba51f74034abbe3befd2ebae3a821d0e2efe135c20134"
+    },
+    {
+      "url": "https://github.com/OWASP/www-project-mcp-top-10/blob/main/index.md",
+      "observation": "The project index lists the ten 2025 categories. The category labels match the ten rows in the reader, normalizing ampersands and capitalization.",
+      "checked": "2026-12-19T01:29:51+00:00",
+      "source_body_sha256": "de468d0ef9e6f5535032580428a58b1087645e337fbbed7c8a86c1e7ec8bac60"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/context-window",
+      "observation": "Claude Code documents preloaded context and separate subagent context.",
+      "checked": "2026-12-19T01:29:51+00:00",
+      "source_body_sha256": "b8374c9b6c8449b44599f81bb9b656aa33aafe9fab71b4049487bab9686e31fb"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/how-claude-code-works",
+      "observation": "Claude Code distinguishes the loop, built-in tools and discovery of tools from MCP servers.",
+      "checked": "2026-12-19T01:29:51+00:00",
+      "source_body_sha256": "e7cb70446c120203200eb5d35c3ac80372b2d0b3223c6c766fb54b86c8494ac3"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sandboxing",
+      "observation": "The Bash sandbox does not cover local MCP servers.",
+      "checked": "2026-12-19T01:29:52+00:00",
+      "source_body_sha256": "3e371cf227f978c774774c6c052078f06a5df525748cc1ef8eebfc7386442456"
+    },
+    {
+      "url": "https://code.visualstudio.com/docs/agents/concepts/agent-harnesses",
+      "observation": "The editor supports multiple harnesses and describes the harness coordinating context, calls and approvals.",
+      "checked": "2026-12-19T01:29:51+00:00",
+      "source_body_sha256": "0792b9f54733f53d1c1d9365a2c5f7faa8fe3fdd5897aae8cbbf1a98995270a4"
+    },
+    {
+      "url": "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/message_create_params.py",
+      "observation": "The Messages request exposes separate system instructions and distinguishes client and server tools.",
+      "checked": "2026-12-19T01:29:57+00:00",
+      "source_body_sha256": "abe0c4ffb3036742a7a059f8e252352135beb8dd93bb88999a33beeec10be667"
+    },
+    {
+      "url": "https://github.com/openai/codex/blob/main/codex-rs/core/src/client.rs",
+      "observation": "The public client prepares tool data and handles continuation by prior response ID.",
+      "checked": "2026-12-19T01:31:05+00:00",
+      "source_body_sha256": "420e449c31ddedef7b674e415e3ded3920e7ab17e3b473a5c2031869b1ee1179"
+    },
+    {
+      "url": "https://github.com/openai/openai-python/blob/main/src/openai/types/responses/response_create_params.py",
+      "observation": "Response chaining does not by itself carry forward the previous instructions.",
+      "checked": "2026-12-19T01:31:07+00:00",
+      "source_body_sha256": "0650e16c5e4f5a2cbd9c5a8e998a81241677880ae2cfa280ec938951f2f38496"
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/ext-tasks/blob/main/schema/2026-07-28/schema.ts",
+      "observation": "The extension snapshot specifies task handles, polling guidance, input during execution and the three task methods.",
+      "checked": "2026-12-19T01:30:58+00:00",
+      "source_body_sha256": "f6a971519efccff5c611ecb54731886e48150680beb7a72051c0bc2fb3c94025"
+    },
+    {
+      "url": "https://modelcontextprotocol.io/specification/2024-11-05/basic/lifecycle",
+      "observation": "The earlier protocol documents the startup exchange.",
+      "checked": "2026-12-19T01:29:56+00:00",
+      "source_body_sha256": "5733e4b2894c694f9581713a506fec42bd87c1462f746f2505979f3ee556f5fb"
+    },
+    {
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning",
+      "observation": "The selected revision documents discovery and unsupported-revision errors.",
+      "checked": "2026-12-19T01:30:06+00:00",
+      "source_body_sha256": "64013629b82db8b0c3f3ab6822d6eed6def08317509cdaf920ca62205faa5466"
+    },
+    {
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/deprecated",
+      "observation": "The registry includes Sampling.",
+      "checked": "2026-12-19T01:30:09+00:00",
+      "source_body_sha256": "ab35c5725971ffd183bdd907485a5f58780a4a3dddef398f531ffc7821007856"
+    },
+    {
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+      "observation": "The current server tool description distinguishes machine-readable input and structured output.",
+      "checked": "2026-12-19T01:30:12+00:00",
+      "source_body_sha256": "87841165ff0729a2424eb974ce1ebcc9557b46fef3b1c451940abd5472fc7347"
+    },
+    {
+      "url": "https://modelcontextprotocol.io/extensions/overview",
+      "observation": "The extension registry describes Tasks as Beta, to Core.",
+      "checked": "2026-12-19T01:29:54+00:00",
+      "source_body_sha256": "b6a96bd12a7738dc5bc9414bdf8c356d85d6e18747efd44c5657e1959c864b87"
+    }
+  ]
+}

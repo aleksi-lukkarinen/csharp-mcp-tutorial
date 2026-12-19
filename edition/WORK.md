@@ -121,15 +121,15 @@ Use the inventory and the visible exercises to track checks outside automatic re
 Mark each finished unit and each remedy ready in manifest.json. A review build rejects omitted or unfinished units. The human reviewer and agent reviewer should see the exact final bytes. Run the checks on the candidate and keep its edition-specific ID consistent.
 
 ~~~text
-python -m edition.build --mode review --name full-01
-python -m edition.verify artifacts/full-01
-python -m edition.mutations artifacts/full-01
-python -m edition.replay artifacts/full-01 --evidence artifacts/full-01/direct
-python -m edition.schema artifacts/full-01 artifacts/schema.json
-python -m edition.check_archive artifacts/full-01 artifacts/schema.json --evidence artifacts/full-01/messages
-python -m edition.browser artifacts/full-01
-python -m edition.motion_test artifacts/full-01
-python -m edition.review artifacts/full-01 artifacts/full-01/editorial.json --template
+python -m edition.build --mode review --name four-parts-01
+python -m edition.verify artifacts/four-parts-01
+python -m edition.mutations artifacts/four-parts-01
+python -m edition.replay artifacts/four-parts-01 --evidence artifacts/four-parts-01/direct
+python -m edition.schema artifacts/four-parts-01 artifacts/schema.json
+python -m edition.check_archive artifacts/four-parts-01 artifacts/schema.json --evidence artifacts/four-parts-01/messages
+python -m edition.browser artifacts/four-parts-01
+python -m edition.motion_test artifacts/four-parts-01
+python -m edition.review artifacts/four-parts-01 artifacts/four-parts-01/editorial.json --template
 ~~~
 
 An animation element selects a trace in motion.py. Each event supplies its visible transcript and playback state. Keep every trace in exactly one reading chapter. Check actor positions, message contents, the count at each inference, both continuation modes, keyboard and reduced motion. Verify the transcript in print and with scripts off. Check prior fragment identifiers against the preceding review ZIP before distributing a new one.
@@ -137,7 +137,7 @@ An animation element selects a trace in motion.py. Each event supplies its visib
 To check the downloaded bytes independently, extract reading-copy.zip to a fresh candidate directory under site/ with a copy of the exact ZIP beside site/. Run verify, schema, browser, replay and check_archive on this extracted candidate. Use fresh destinations for evidence. Direct replay checks both helper routes. The optional CLI check runs the installed Postman executable against the local server. It never uses an account or a saved request. For example, on a Unix author host with GNU Bash and PowerShell 7 installed, run the following from the repository root.
 
 ~~~text
-python -m edition.replay artifacts/full-01 --portable-shells --postman --evidence artifacts/full-01/unix
+python -m edition.replay artifacts/four-parts-01 --portable-shells --postman --evidence artifacts/four-parts-01/unix
 ~~~
 
 These are supplemental Linux checks. They do not establish native Windows behavior. Keep the executable version and shell versions with the evidence. Check the actual Postman Web field and Desktop Agent separately. Matching the JSON options with a working absolute command only tests their argument values.
@@ -149,14 +149,14 @@ The optional check_archive command verifies the comparison download separately. 
 Follow REVIEW.md for the independent review. An empty template must fail. After review, run the following command. It checks decisions and supporting quotations and repeats both execution routes.
 
 ~~~text
-python -m edition.review artifacts/full-01 artifacts/full-01/editorial.json --evidence artifacts/full-01/review-replay
+python -m edition.review artifacts/four-parts-01 artifacts/four-parts-01/editorial.json --evidence artifacts/four-parts-01/review-replay
 ~~~
 
 Use a new name after each repair. A changed inventory invalidates the editorial record. The inventory is a consistency check, not a signature, a security control or an automatic judgment of the writing. Do not assign success to a native host solely on the basis of a different client. Report every remaining limitation.
 
 ## Save a durable, reviewable result
 
-The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP, the final assembly-inspector-final.zip extracted from it and a sanitized review record into review/full-01 with a short report of verification results, exits, environments and remaining limitations. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
+The artifacts folder is ignored. Never rely on it as the sole copy of a deliverable. Once all required checks are complete, copy the exact ZIP, the final assembly-inspector-final.zip extracted from it and a sanitized review record into a new directory such as review/four-parts-01. Include a short report of verification results, exits, environments and remaining limitations. Preserve all earlier review copies and their evidence. Exclude credentials, environment dumps, account information and unrelated outputs. Verify its digest before and after the copy. Never force-add the whole artifacts folder.
 
 On the authorized review branch commit the changed chapter sources, scripts, manifest, evidence and ZIP. Before each push verify the expected repository and compare the latest remote branch with the local history. Use a normal push to that branch only. Stop on divergence or denied access. Give the user a patch and exact recovery instructions if a push is blocked. Confirm the remote SHA and link directly to the pinned commit and review ZIP. GitHub may show raw HTML as source. Ask the owner to download the ZIP, extract it, and open index.html. Wait for human evaluation before further work.
 

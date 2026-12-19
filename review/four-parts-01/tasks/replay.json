@@ -1,0 +1,92 @@
+[
+  {
+    "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+    "exit": 0,
+    "observed": "0 warnings and 0 errors",
+    "section": "lifetime"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll memory",
+    "exit": 0,
+    "observed": "Original store found it. New store did not.",
+    "section": "lifetime"
+  },
+  {
+    "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+    "exit": 0,
+    "observed": "0 warnings and 0 errors",
+    "section": "scanner"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll local",
+    "exit": 0,
+    "observed": "Reopened one report with four rows.",
+    "section": "scanner"
+  },
+  {
+    "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+    "exit": 0,
+    "observed": "0 warnings and 0 errors",
+    "section": "poll"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll quick",
+    "exit": 0,
+    "observed": "net10.0 | found, found, unobserved, absent",
+    "section": "poll"
+  },
+  {
+    "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+    "exit": 0,
+    "observed": "0 warnings and 0 errors",
+    "section": "worker"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll submit",
+    "exit": 0,
+    "observed": "First checkpoint saved.",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+    "exit": 0,
+    "observed": "Also check net9.0 in the same Atlas cache?",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll accept",
+    "exit": 0,
+    "observed": "Working",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll interrupt",
+    "exit": 0,
+    "observed": "Exit 17 before commit. Still working.",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll resume",
+    "exit": 0,
+    "observed": "Two targets. The history is still incomplete.",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll status",
+    "exit": 0,
+    "observed": "Completed",
+    "section": "recovery"
+  },
+  {
+    "command": "dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1",
+    "exit": 0,
+    "observed": "0 warnings and 0 errors",
+    "section": "task-faults"
+  },
+  {
+    "command": "dotnet TasksLab/bin/Debug/net10.0/TasksLab.dll checks",
+    "exit": 0,
+    "observed": "Completed won the late race.",
+    "section": "task-faults"
+  }
+]

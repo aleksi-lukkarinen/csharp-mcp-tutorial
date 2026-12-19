@@ -1,0 +1,221 @@
+Verification excerpts · Debian Linux x64 · 19 December 2026
+Reading copy SHA-256 9bd608680cfea0f1065f638464657e97d78618cebd37a973f6118d3410cab417
+See report.md and revisions.json for the scope of each run.
+These excerpts omit repeated status lines, paths, local process details and timing noise.
+Browser file URLs were blocked by administrator policy. Local-origin checks follow.
+
+Candidate 05 · unit tests, chapters, protocol examples, corruption cases and animations
+---------------------------------------------------------------------------------------
+Ran 26 tests in 0.278s
+OK
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · standalone · 1096 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · six worksheet pairs and two notifications, including distinct string and number IDs
+PASS · 12 MCP frames, paired IDs, schemas, outcomes and result equivalence
+PASS · eight expanded and one-line pairs, test request and six hand replies
+Correctly rejected: combined landing page - The index must not contain lessons
+Correctly rejected: chapter replaced with inline jump - Broken local link index.html single-file.html#unit-prerequisites
+Correctly rejected: wrong contents link - Broken local link first-server.html chapters.html#contents
+Correctly rejected: missing optional reader - Missing or unexpected file in site
+Correctly rejected: wrong fragment - Broken local link index.html introduction.html#lost
+Correctly rejected: wrong previous or next link - Navigation mismatch introduction
+Correctly rejected: renumbered bookmark - Bookmark mapping changed
+Correctly rejected: hidden edit - Stale page first-server.html
+Correctly rejected: hidden request - Stale page handwritten-requests.html
+Correctly rejected: missing client - Missing or unexpected file in site
+Correctly rejected: hidden reply - Stale page handwritten-replies.html
+Correctly rejected: duplicate section - Broken local link index.html prerequisites.html#sdk
+Correctly rejected: missing page - Missing or unexpected file in site
+Correctly rejected: modified binary - Checkpoint drift
+Correctly rejected: broken single-file target - Stale single-file edition
+Correctly rejected: missing capstone - Missing or unexpected file in site
+Correctly rejected: missing application instructions - Missing or unexpected file in site
+Correctly rejected: unreachable listing - Stale page dynamic-tools.html
+Correctly rejected: standalone stylesheet missing - Stale single-file edition
+Correctly rejected: damaged embedded download - Stale single-file edition
+Correctly rejected: no task recovery - Missing or unexpected file in site
+Correctly rejected: no second provider - Missing or unexpected file in site
+Correctly rejected: missing security chapter - Missing or unexpected file in site
+Correctly rejected: wrong diagram - Each illustrated sequence must occur once
+Correctly rejected: changed task transcript - Transcript changed in What survives a restart?
+Correctly rejected: incorrect boolean controls - Stale page elicitation.html
+Correctly rejected: missing guarded trial - Broken local link index.html resources.html#guarded-retry
+Correctly rejected: wrong policy bookmark - Broken local link index.html identity.html#policy-test
+Correctly rejected: added starter - Missing or unexpected file in site
+Correctly rejected: changed comparison project - Checkpoint drift in atlas-replies-v1
+Correctly rejected: changed final project - Comparison drift assembly-inspector-final
+PASS · 31 corrupted candidates rejected
+PASS · 13 animations · 102 steps
+PASS · 1 animations · 5 steps
+PASS · 1 animations · 10 steps
+PASS · 1 animations · 6 steps
+PASS · 2 animations · 10 steps
+PASS · 3 animations · 44 steps
+PASS · both readers · static transcripts, desktop participants, phone reflow, reduced motion, continuation payloads, print state and no external assets
+
+Candidate 05 · browser and offline reader
+-----------------------------------------
+PASS · standalone · 1096 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · 37 separate pages and returns, 32 Next and Previous pairs, optional reader and old bookmarks · scripts True
+PASS · 15 browser downloads from loopback
+PASS · isolated HTML with scripts off · all chapter and remedy links
+PASS · 765 exact Copy payloads
+PASS · isolated HTML with scripts on · all chapter and remedy links
+PASS · 37 separate pages and returns, 32 Next and Previous pairs, optional reader and old bookmarks · scripts False
+PASS · 228 layouts, keyboard, storage, copy payload, Back, aliases, print, no JS via local origin only (file URLs untested)
+
+Candidate 05 · emulated touch and text in printed PDFs
+------------------------------------------------------
+cancellation.html · 5 transcript entries
+changes.html · 6 transcript entries
+introduction.html · 44 transcript entries
+json-rpc.html · 5 transcript entries
+mcp.html · 10 transcript entries
+multiple-servers.html · 6 transcript entries
+resources.html · 5 transcript entries
+security.html · 5 transcript entries
+tasks.html · 10 transcript entries
+transport.html · 6 transcript entries
+PASS · Chromium touch emulation at 360 CSS pixels · 38 pages within viewport · Next and Back on 13 sequences
+PASS · A4 PDF text in 10 chapters · 102 transcript titles, payloads and explanations
+
+Candidate 05 · default screen text with details expanded, no ratio below 4.5 to 1 reported
+------------------------------------------------------------------------------------------
+Checked 95 text style/background pairs
+
+Candidate 05 · fresh build from tracked source
+----------------------------------------------
+PASS · standalone · 1096 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · clean build of tracked source f33ce60 produces the delivered ZIP byte for byte
+
+Candidate 03 · comparison ZIPs identical to the downloads in 05
+---------------------------------------------------------------
+PASS · standalone · 1096 local links · 21 embedded download links
+PASS · 38 pages · two learner inputs · review
+PASS · reconstructed project and supplied inputs agree with atlas-stdio-v1
+total: 1
+failed: 0
+succeeded: 1
+skipped: 0
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · 12 live frames, advertised input and structured output schemas
+PASS · reconstructed project and supplied inputs agree with atlas-wire-v1
+PASS · eight typed messages, refusal, unsupported revision, recovery, EOF exit 0
+PASS · reconstructed project and supplied inputs agree with atlas-client-v1
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · equivalent absolute launch from another folder. Web UI untested.
+PASS · reconstructed project and supplied inputs agree with atlas-replies-v1
+PASS · manual true · exit 0
+PASS · manual fake · exit 0
+PASS · manual error · exit 2
+PASS · manual mismatch · exit 3
+PASS · first four comparison projects and their protocol cases
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 7 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+PASS · extracted atlas-scans-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 14 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0 · exit 4 · 1.2.0
+PASS · extracted atlas-evidence-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 18 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0 · exit 4 · 1.2.0
+dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+PASS · extracted atlas-tasks-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 21 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0 · exit 4 · 1.2.0
+dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+PASS · extracted atlas-hosts-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 25 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0 · exit 4 · 1.2.0
+dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build Reference/Reference.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build Witness/Witness.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+PASS · extracted atlas-integrations-v1
+dotnet build Inspector.slnx --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet test --project Tests/Tests.csproj · exit 0 · 28 tests passed
+dotnet Client/bin/Debug/net10.0/Client.dll ReadAsync fixtures/Atlas.dll · exit 0 · Matches: 2
+dotnet Client/bin/Debug/net10.0/Client.dll history Atlas net10.0 · exit 4 · 1.2.0
+dotnet build Loopback/Loopback.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build TasksLab/TasksLab.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build Reference/Reference.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet build Witness/Witness.csproj --disable-build-servers -m:1 · exit 0 · 0 warnings and 0 errors
+dotnet Client/bin/Debug/net10.0/Client.dll compose · exit 0 · 1.2.0
+PASS · extracted assembly-inspector-final
+
+Candidate 04 · same Tasks project as in 05
+------------------------------------------
+PASS 24 validated Tasks requests and results
+
+Candidate 02 · GNU Bash
+-----------------------
+postman-0 · verified Postman 2026-07-28 · exit 0
+postman-1 · verified Postman 2026-07-28 · exit 0
+postman-2 · verified Postman 2026-07-28 · exit 0
+postman-3 · verified Postman 2026-07-28 · exit 1
+postman-4 · verified Postman 2026-07-28 · exit 0
+PASS · GNU Bash · copy · through the capstone · real server restored
+postman-0 · verified Postman 2026-07-28 · exit 0
+postman-1 · verified Postman 2026-07-28 · exit 0
+postman-2 · verified Postman 2026-07-28 · exit 0
+postman-3 · verified Postman 2026-07-28 · exit 1
+postman-4 · verified Postman 2026-07-28 · exit 0
+PASS · GNU Bash · download · through the capstone · real server restored
+
+Candidate 02 · PowerShell
+-------------------------
+PASS · PowerShell 7 · copy · through the capstone · real server restored
+PASS · PowerShell 7 · download · through the capstone · real server restored
+
+Candidate 05 · supplemental PowerShell and Postman CLI
+------------------------------------------------------
+postman-0 · verified Postman 2026-07-28 · exit 0
+postman-1 · verified Postman 2026-07-28 · exit 0
+postman-2 · verified Postman 2026-07-28 · exit 0
+postman-3 · verified Postman 2026-07-28 · exit 1
+postman-4 · verified Postman 2026-07-28 · exit 0
+PASS · supplemental Chapters 4–7 · PowerShell 7 · Postman CLI · copy
+postman-0 · verified Postman 2026-07-28 · exit 0
+postman-1 · verified Postman 2026-07-28 · exit 0
+postman-2 · verified Postman 2026-07-28 · exit 0
+postman-3 · verified Postman 2026-07-28 · exit 1
+postman-4 · verified Postman 2026-07-28 · exit 0
+PASS · supplemental Chapters 4–7 · PowerShell 7 · Postman CLI · download
+PASS · same five Postman CLI results as GNU Bash
+
+Candidate 05 · independent editorial record and both direct replays
+-------------------------------------------------------------------
+PASS · SDK schemas, equivalent payloads and stderr sequence
+PASS · discovery, list, match, absence, refusal, recovery, EOF
+PASS · reconstructed project and supplied inputs agree with atlas-stdio-v1
+PASS · eight typed messages, refusal, unsupported revision, recovery, EOF exit 0
+PASS · reconstructed project and supplied inputs agree with atlas-wire-v1
+PASS · reconstructed project and supplied inputs agree with atlas-client-v1
+PASS · manual true · exit 0
+PASS · manual fake · exit 0
+PASS · manual error · exit 2
+PASS · manual mismatch · exit 3
+PASS · reconstructed project and supplied inputs agree with atlas-replies-v1
+PASS · direct · copy · through the capstone · real server restored
+PASS · direct · download · through the capstone · real server restored
+Record and evidence locations checked. Human assessment pending. Publication disabled.
+
+Comparison of the saved records
+-------------------------------
+PASS · review ZIP, inventory, editorial record, downloads and revision comparisons
+PASS · six equivalent replays, including 218 later trials per workspace
+PASS · five identical Postman CLI outcomes per shell and helper route

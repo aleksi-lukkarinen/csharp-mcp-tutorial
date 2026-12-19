@@ -1,0 +1,753 @@
+{
+  "comparison_sha256": "01683e1e1d08add2f35386753311f7969ab7560d4ad0e3e24fc0ed05ba78b7c3",
+  "inspector_web": [
+    {
+      "figure": "lab-web-ask",
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "initial": {
+        "submit": "disabled",
+        "note": "Atlas",
+        "limit": 2,
+        "details": false
+      },
+      "choice": "Path and cancellation token",
+      "length_trials": {
+        "A": {
+          "value": "A",
+          "submit_enabled": true
+        },
+        "AB": {
+          "value": "AB",
+          "submit_enabled": true
+        },
+        "ABCDEFGH": {
+          "value": "ABCDEFGH",
+          "submit_enabled": true
+        },
+        "ABCDEFGHI": {
+          "value": "ABCDEFGH",
+          "submit_enabled": true
+        },
+        "Atlas": {
+          "value": "Atlas",
+          "submit_enabled": true
+        }
+      },
+      "selected": {
+        "columns": [
+          "type",
+          "args"
+        ],
+        "copies": [
+          "Original",
+          "Duplicate"
+        ],
+        "details": true,
+        "style": "short"
+      },
+      "survey": "12 public fields, two-parameter signature",
+      "choice Decline": "No selection: decline",
+      "choice Cancel": "No selection: cancel",
+      "confirm Submit": "Confirmed empty form.",
+      "url Cancel": "No selection: cancel",
+      "disconnect": true
+    },
+    {
+      "figure": "lab-search-web",
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "ReadAsync": 2,
+      "NoSuchMember": 0,
+      "disconnect": true
+    },
+    {
+      "figure": "lab-app-web",
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "embedded_app": "ReadAsync matches: 2, expandable explanation verified",
+      "event": "matches.counted, one occurrence, count 2, payload valid, unsubscribed",
+      "disconnect": true
+    },
+    {
+      "figure": "lab-http-inspector",
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "ReadAsync": 2,
+      "NoSuchMember": 0,
+      "network": "At least two HTTP POSTs with 200 OK",
+      "disconnect": true
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "signature": "ReadAsync(string, CancellationToken)",
+      "stale": "Tool Error after withdraw",
+      "disconnect": true,
+      "supplemental_session": "reference-reader"
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "mode": "baseline",
+      "claim_contains": "CancellationToken",
+      "counts": "claims=1 marks=0",
+      "scope": "Explicitly scripted selection in the UI. Exactly read_claim and counts were invoked. No model or assistant evaluation.",
+      "disconnect": true,
+      "supplemental_session": "witness-baseline"
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "mode": "mistake",
+      "claim_contains": "Int32",
+      "counts": "claims=1 marks=0",
+      "scope": "Explicitly scripted selection in the UI. Exactly read_claim and counts were invoked. No model or assistant evaluation.",
+      "disconnect": true,
+      "supplemental_session": "witness-mistake"
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "mode": "extra",
+      "claim_contains": "Supplier suggestion",
+      "counts": "claims=1 marks=0",
+      "scope": "Explicitly scripted selection in the UI. Exactly read_claim and counts were invoked. No model or assistant evaluation.",
+      "disconnect": true,
+      "supplemental_session": "witness-extra"
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "mode": "changed",
+      "claim_contains": "CancellationToken",
+      "counts": "claims=1 marks=0",
+      "scope": "Explicitly scripted selection in the UI. Exactly read_claim and counts were invoked. No model or assistant evaluation.",
+      "disconnect": true,
+      "supplemental_session": "witness-changed"
+    },
+    {
+      "platform": "Linux Chromium 156, Inspector Web 2.19.0 local launcher",
+      "revision": "2026-07-28",
+      "mode": "restricted",
+      "claim_contains": "withdrawn",
+      "counts": "claims=1 marks=0",
+      "scope": "Explicitly scripted selection in the UI. Exactly read_claim and counts were invoked. No model or assistant evaluation.",
+      "disconnect": true,
+      "supplemental_session": "witness-restricted"
+    }
+  ],
+  "inspector_tui": [
+    {
+      "figure": "lab-tui-ask",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "controls": {
+        "Public label": "text editor",
+        "Example email": "text editor",
+        "Example URI": "text editor",
+        "Review day": "text editor",
+        "Review instant": "text editor",
+        "limit": "numeric up/down",
+        "weight": "numeric up/down",
+        "details": "Space changed [False] to [True]",
+        "style": "short and full",
+        "columns": [
+          "type",
+          "args"
+        ],
+        "copies": [
+          "Original",
+          "Duplicate"
+        ]
+      },
+      "overload": "Path and cancellation token",
+      "mode": "survey",
+      "outcome": "cancel",
+      "disconnected": true
+    },
+    {
+      "figure": "lab-tui-ask",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "mode": "survey",
+      "outcome": "decline",
+      "disconnected": true
+    },
+    {
+      "figure": "lab-tui-ask",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "mode": "confirm",
+      "outcome": "Confirmed empty form.",
+      "disconnected": true
+    },
+    {
+      "figure": "lab-tui-ask",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "mode": "url",
+      "outcome": "cancel, unopened",
+      "disconnected": true
+    },
+    {
+      "figure": "lab-search-tui",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "path": "fixtures/Atlas.dll",
+      "nameContains": "ReadAsync",
+      "structuredContent": true,
+      "disconnected": true
+    },
+    {
+      "figure": "lab-app-tui",
+      "platform": "Linux pseudo-terminal (124 × 37), Inspector TUI 2.19.0 local launcher",
+      "event": "matches.counted",
+      "subscription": "poll active, 1 occurrence, count 2, stopped",
+      "text": "ReadAsync matches: 2",
+      "disconnected": true
+    }
+  ],
+  "stdio_cli": {
+    "system": "Debian Linux x64, actual local Postman CLI 1.97.2 and MCP Inspector CLI 2.19.0. Inspector command uses locally installed named executable in place of Windows npx.cmd. Process startup from argument arrays, no account, direct loopback only. These are final-checkpoint regression tests using the earlier printed commands. The final package has a larger catalogue and five admitted search paths including the later cache.",
+    "cases": [
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-1",
+        "command": "postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "tools": 14
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-2",
+        "command": "postman mcp tools call find_assemblies --arg nameContains=Atlas --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "paths": 5
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-3",
+        "command": "postman mcp tools call inspect_assembly --arg path=copies/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "identity": {
+          "name": "Atlas",
+          "assemblyVersion": "1.0.0.0",
+          "targetFramework": ".NETCoreApp,Version=v10.0"
+        }
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-4",
+        "command": "postman mcp tools call inspect_assembly --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "identity": {
+          "name": "Atlas",
+          "assemblyVersion": "1.0.0.0",
+          "targetFramework": ".NETCoreApp,Version=v10.0"
+        }
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-5",
+        "command": "postman mcp tools call search_api --arg path=copies/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-6",
+        "command": "postman mcp tools call search_api --arg path=fixtures-other/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'search_api': Choose a listed assembly.",
+        "isError": true
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-7",
+        "command": "postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "finding-assemblies",
+        "case": "lab-postman-calls-8",
+        "command": "postman mcp tools call find_assemblies --arg nameContains=Missing --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "paths": 0
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-1",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "status": "complete",
+        "counts": {
+          "selected": 2,
+          "completed": 2,
+          "rows": 4
+        }
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-2",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=NoSuchMember --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "status": "complete",
+        "counts": {
+          "selected": 2,
+          "completed": 2,
+          "rows": 0
+        }
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-3",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=0 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'audit_assemblies': Use a nonblank fragment and a row limit from 1 to 32.",
+        "isError": true
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-4",
+        "command": "postman mcp tools call missing_tool --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "code": "tool_not_found",
+        "category": "protocol"
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-5",
+        "command": "postman mcp tools call search_api --arg path=fixtures-other/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'search_api': Choose a listed assembly.",
+        "isError": true
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-6",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=true --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "status": "read-error",
+        "counts": {
+          "selected": 2,
+          "completed": 1,
+          "rows": 2
+        }
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-7",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=1 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "status": "truncated",
+        "counts": {
+          "selected": 2,
+          "completed": 0,
+          "rows": 1
+        }
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-8",
+        "command": "postman mcp tools call scan_api --arg nameContains=ReadAsync --arg mode=hold --timeout-request 3000 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "category": "timeout"
+      },
+      {
+        "page": "failures",
+        "case": "lab-postman-cases-9",
+        "command": "postman mcp tools call audit_assemblies --arg nameContains=ReadAsync --arg take=32 --arg failSecond=false --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "status": "complete",
+        "counts": {
+          "selected": 2,
+          "completed": 2,
+          "rows": 4
+        }
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-1",
+        "command": "postman mcp resources list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-2",
+        "command": "postman mcp resources read atlas://guide --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "resource": [
+          "text/plain"
+        ]
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-3",
+        "command": "postman mcp resources read atlas://digest --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "resource": [
+          "application/octet-stream"
+        ]
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-4",
+        "command": "postman mcp tools call save_report --arg member=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "responseTypes": [
+          "resource_link",
+          "resource"
+        ]
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-5",
+        "command": "postman mcp resources read atlas://reports/1 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "category": "protocol",
+        "statusCode": -32602
+      },
+      {
+        "page": "resources",
+        "case": "lab-resource-cli-6",
+        "command": "postman mcp resources read atlas://private/1 --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "code": "resource_not_found",
+        "category": "protocol",
+        "statusCode": -32602
+      },
+      {
+        "page": "prompts",
+        "case": "lab-prompt-cli-1",
+        "command": "postman mcp prompts list --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0
+      },
+      {
+        "page": "prompts",
+        "case": "lab-prompt-cli-2",
+        "command": "postman mcp prompts get explain_api_change --arg member=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "message": "Matches: 2"
+      },
+      {
+        "page": "prompts",
+        "case": "lab-prompt-cli-3",
+        "command": "postman mcp prompts get explain_api_change --arg member=NoSuchMember --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "message": "Matches: 0"
+      },
+      {
+        "page": "prompts",
+        "case": "lab-prompt-cli-4",
+        "command": "postman mcp prompts get explain_api_change --arg member=Re --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "category": "protocol",
+        "statusCode": -32602
+      },
+      {
+        "page": "elicitation",
+        "case": "lab-cli-ask-1",
+        "command": "postman mcp tools call resolve_overload --arg mode=survey --json --protocol-version 2026-07-28 --allow-stdio -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "No selection: decline"
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-edit-1",
+        "command": "postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "tools": 3
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-edit-2",
+        "command": "postman mcp tools call lab_type --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 1
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-edit-3",
+        "command": "postman mcp tools call edit_catalog --arg action=add --arg name=lab_reader --arg member=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "revision": 2
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-fresh-1",
+        "command": "postman mcp tools call lab_reader --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "code": "tool_not_found",
+        "category": "protocol"
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-fresh-2",
+        "command": "postman mcp tools call edit_catalog --arg action=remove --arg name=lab_reader --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'edit_catalog': Unknown tool.",
+        "isError": true
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-fresh-3",
+        "command": "postman mcp tools call lab_none --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=edit -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 0
+      },
+      {
+        "page": "dynamic-tools",
+        "case": "lab-cli-fresh-4",
+        "command": "postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=view -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "tools": 2
+      },
+      {
+        "page": "discovery",
+        "case": "lab-postman-eager-1",
+        "command": "postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=eager -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "tools": 500
+      },
+      {
+        "page": "discovery",
+        "case": "lab-postman-eager-2",
+        "command": "postman mcp tools call op_317 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=eager -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "discovery",
+        "case": "lab-postman-query-1",
+        "command": "postman mcp tools list --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "tools": 2
+      },
+      {
+        "page": "discovery",
+        "case": "lab-postman-query-2",
+        "command": "postman mcp tools call search_operations --arg query=ReadAsync --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "items": [
+          {
+            "id": "op_317",
+            "member": "ReadAsync",
+            "revision": 1
+          }
+        ]
+      },
+      {
+        "page": "discovery",
+        "case": "lab-postman-query-3",
+        "command": "postman mcp tools call invoke_operation --arg id=op_317 --arg revision=1 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-search-cli-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method tools/call --tool-name search_api --tool-arg path=fixtures/Atlas.dll nameContains=ReadAsync -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-app-off-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method tools/list --app-info -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+        "exit": 0,
+        "hasApp": false
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-app-on-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method tools/list --app-info --advertise-apps -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+        "exit": 0,
+        "hasApp": true,
+        "resourceUri": "ui://atlas/matches"
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-app-call-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method tools/call --tool-name show_matches -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+        "exit": 0,
+        "count": 2
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-events-list-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method events/list -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+        "exit": 0,
+        "events": [
+          "matches.counted"
+        ]
+      },
+      {
+        "page": "host-capabilities",
+        "case": "lab-events-poll-1",
+        "command": "npx.cmd --yes --package=@modelcontextprotocol/inspector@2.19.0 mcp-inspector --cli --protocol-era modern --method events/poll --event-name matches.counted -- dotnet Server/bin/Debug/net10.0/Server.dll --exhibit",
+        "exit": 0,
+        "events": [],
+        "nextPollMs": 1000
+      },
+      {
+        "page": "discovery",
+        "case": "variation-revision0",
+        "command": "postman mcp tools call invoke_operation --arg id=op_317 --arg revision=0 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'invoke_operation': Search again.",
+        "isError": true
+      },
+      {
+        "page": "discovery",
+        "case": "variation-op_999",
+        "command": "postman mcp tools call invoke_operation --arg id=op_999 --arg revision=1 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'invoke_operation': Operation unavailable.",
+        "isError": true
+      },
+      {
+        "page": "discovery",
+        "case": "variation-op_000",
+        "command": "postman mcp tools call invoke_operation --arg id=op_000 --arg revision=1 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 1,
+        "responseTypes": [
+          "text"
+        ],
+        "response": "An error occurred invoking 'invoke_operation': Operation unavailable.",
+        "isError": true
+      },
+      {
+        "page": "discovery",
+        "case": "variation-op_317",
+        "command": "postman mcp tools call invoke_operation --arg id=op_317 --arg revision=1 --arg path=fixtures/Atlas.dll --json --protocol-version 2026-07-28 --allow-stdio --command-env ATLAS_CATALOG=query -- dotnet Server/bin/Debug/net10.0/Server.dll --root fixtures --root copies",
+        "exit": 0,
+        "declarations": 2
+      }
+    ]
+  },
+  "loopback_http": {
+    "system": "Debian Linux x64, actual local Postman CLI 1.97.2 and MCP Inspector CLI 2.19.0. Inspector command uses locally installed named executable in place of Windows npx.cmd. Process startup from argument arrays, no account, direct loopback only. These are final-checkpoint regression tests using the earlier printed commands. The final package has a larger catalogue and five admitted search paths including the later cache.",
+    "cases": [
+      {
+        "page": "transport",
+        "case": "lab-http-found-1",
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "transport",
+        "case": "lab-http-empty-1",
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll http NoSuchMember",
+        "exit": 0,
+        "declarations": 0
+      },
+      {
+        "page": "transport",
+        "case": "lab-http-recover-1",
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "transport",
+        "case": "lab-http-postman-1",
+        "command": "postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=ReadAsync --json --protocol-version 2026-07-28 --url http://127.0.0.1:5187/mcp --no-login",
+        "exit": 0,
+        "declarations": 2
+      },
+      {
+        "page": "transport",
+        "case": "lab-http-postman-2",
+        "command": "postman mcp tools call search_api --arg path=fixtures/Atlas.dll --arg nameContains=NoSuchMember --json --protocol-version 2026-07-28 --url http://127.0.0.1:5187/mcp --no-login",
+        "exit": 0,
+        "declarations": 0
+      },
+      {
+        "method": "server/discover",
+        "revision": "2026-07-28",
+        "varied_headers": {},
+        "search": null,
+        "http": 200,
+        "type": "text/event-stream"
+      },
+      {
+        "method": "tools/call",
+        "revision": "2026-07-28",
+        "varied_headers": {},
+        "search": "ReadAsync",
+        "http": 200,
+        "type": "text/event-stream",
+        "declarations": 2
+      },
+      {
+        "method": "tools/call",
+        "revision": "2026-07-28",
+        "varied_headers": {},
+        "search": "NoSuchMember",
+        "http": 200,
+        "type": "text/event-stream",
+        "declarations": 0
+      },
+      {
+        "method": "tools/call",
+        "revision": "2026-07-28",
+        "varied_headers": {
+          "Mcp-Name": "different"
+        },
+        "search": "ReadAsync",
+        "http": 400,
+        "error": -32020
+      },
+      {
+        "method": "tools/call",
+        "revision": "2026-07-28",
+        "varied_headers": {
+          "Origin": "https://example.invalid"
+        },
+        "search": "ReadAsync",
+        "http": 403
+      },
+      {
+        "method": "tools/call",
+        "revision": "2027-01-30",
+        "varied_headers": {},
+        "search": "ReadAsync",
+        "http": 400,
+        "error": -32022
+      },
+      {
+        "method": "example/unknown",
+        "revision": "2026-07-28",
+        "varied_headers": {},
+        "search": null,
+        "http": 404,
+        "error": -32601
+      },
+      {
+        "page": "transport",
+        "case": "stopped",
+        "command": "dotnet Client/bin/Debug/net10.0/Client.dll http ReadAsync",
+        "exit": 2
+      }
+    ]
+  }
+}

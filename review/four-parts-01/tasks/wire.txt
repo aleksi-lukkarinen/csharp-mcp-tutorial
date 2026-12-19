@@ -1,0 +1,19 @@
+server/discover complete
+tools/list complete
+tools/call complete
+tools/call task working
+tasks/get complete working
+tasks/get usual denied -32021
+tasks/get guest denied -32602
+tasks/cancel future denied -32602
+tasks/get complete input_required
+tasks/update complete
+tasks/get complete completed
+tasks/cancel complete
+tasks/get complete completed
+tools/call task working
+tasks/cancel complete
+tasks/get complete cancelled
+tools/call task working
+tasks/get complete failed
+PASS 24 validated Tasks requests and results

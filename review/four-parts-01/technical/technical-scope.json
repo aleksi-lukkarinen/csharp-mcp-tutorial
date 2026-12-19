@@ -1,0 +1,13 @@
+{
+  "run_reading_copy_sha256": "fc2318e1e42217abe6846886cf844bfca099e266efd30485e5ded4abdde142ec",
+  "current_reading_copy_sha256": "ca777e1cb36dd6f3ba53f46f0d44a4612710f51f16286250a961876580935193",
+  "platform": "Linux x64. Browser work used local headless Chromium and the genuine Inspector launcher. The TUI ran in a pseudo-terminal. The npm Windows launcher was replaced by the corresponding installed executable. Commands entered through Bash or PowerShell are identified separately from direct argument-array launches.",
+  "limitations": [
+    "The results cover the opening and final checkpoints and a tracing-stage reconstruction from the replies checkpoint. These checks supplement independent reconstruction from the printed steps.",
+    "The same earlier commands can list more tools and paths in the final package because it includes later work.",
+    "No claim of a native Windows run, managed installation, debugger UI session, live paid assistant, inference service or Postman Web session. The witness UI cases use explicitly scripted Inspector controls. The protocol monitor and diagnostic client do not imitate a model.",
+    "No external target was probed with tutorial protocol requests. External checks covered public reference pages and package registries."
+  ],
+  "changed_sources_reading_copy_sha256": "0889d7787f848cc136530279bd44409c4edbff9c7a01e4fcb2ffb95c6ffe0006",
+  "method": "Live checks ran on the first reading copy. The revised copy changed one standalone file and removed an early duplicate policy command. We ran that source in each portable shell and separately built and tested the revised replies and final examples. Every other project file and each command used by the live checks remains byte-identical. The external links and code comparisons are against the current reading copy."
+}

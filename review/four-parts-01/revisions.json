@@ -1,0 +1,141 @@
+{
+  "02": {
+    "all_listing_payloads": {
+      "count": 765,
+      "sha256": "9cb449194bd5db44e203af45652c843e3cb0450945d155b91fc7e4d9aedc74e8"
+    },
+    "replay_actions": {
+      "count": 597,
+      "sha256": "8caa08dcaf377d5d1a46d5a350c835911fbd73a10cc3b9f6db0ae8318f8b7988"
+    },
+    "external_links": {
+      "count": 251,
+      "sha256": "b2eb1967e12d30308c63b42d47374f58c66f82ebbc241c3ffe3ef06a4007c9ca"
+    },
+    "local_links": {
+      "count": 2315,
+      "sha256": "6679b89bbb591a9dba2b36b6a0c7fbfc68f08ecb7a99460f323df4b4c8d06d5b"
+    },
+    "archives": {
+      "assembly-inspector-final.zip": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+      "atlas-client-v1.zip": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "atlas-evidence-v1.zip": "6a39101a87efaf01eb86f47f6168a1e9b7df1ae81ebff8a8cf871344c2bf04fe",
+      "atlas-history.zip": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "atlas-hosts-v1.zip": "716d169add2a862ba0fae312b4239b511fcab8a65efeafa701de736f82086e79",
+      "atlas-integrations-v1.zip": "09d733553864147f6c681374275564b8b7e8080bbcc2bb356ec9d875dcb5b5e7",
+      "atlas-replies-v1.zip": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+      "atlas-scans-v1.zip": "1b9db200eedda58eef8a732fa1e01563678e4e55d3692ba7214c84e26639d67c",
+      "atlas-stdio-v1.zip": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "atlas-tasks-v1.zip": "5487802719888e141582f7a17f6340cf75c46e55010ed1eb26f856895f51cb87",
+      "atlas-wire-v1.zip": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039"
+    },
+    "inventory_sha256": "4a205eccbd58325ecd95c92fe40a56b5b27538bb3adaffce08e0b5336bc4d861",
+    "zip_sha256": "0889d7787f848cc136530279bd44409c4edbff9c7a01e4fcb2ffb95c6ffe0006"
+  },
+  "03": {
+    "all_listing_payloads": {
+      "count": 765,
+      "sha256": "9cb449194bd5db44e203af45652c843e3cb0450945d155b91fc7e4d9aedc74e8"
+    },
+    "replay_actions": {
+      "count": 597,
+      "sha256": "8caa08dcaf377d5d1a46d5a350c835911fbd73a10cc3b9f6db0ae8318f8b7988"
+    },
+    "external_links": {
+      "count": 252,
+      "sha256": "801c1c112b2cf5905eedaab8433afed930f519498ff75d827235d66d2f2b5675"
+    },
+    "local_links": {
+      "count": 2317,
+      "sha256": "cbe95dd892710cb25df22bc5a6f05feec154fad359c5214334c8bc0a6e76261a"
+    },
+    "archives": {
+      "assembly-inspector-final.zip": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+      "atlas-client-v1.zip": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "atlas-evidence-v1.zip": "6a39101a87efaf01eb86f47f6168a1e9b7df1ae81ebff8a8cf871344c2bf04fe",
+      "atlas-history.zip": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "atlas-hosts-v1.zip": "716d169add2a862ba0fae312b4239b511fcab8a65efeafa701de736f82086e79",
+      "atlas-integrations-v1.zip": "09d733553864147f6c681374275564b8b7e8080bbcc2bb356ec9d875dcb5b5e7",
+      "atlas-replies-v1.zip": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+      "atlas-scans-v1.zip": "1b9db200eedda58eef8a732fa1e01563678e4e55d3692ba7214c84e26639d67c",
+      "atlas-stdio-v1.zip": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "atlas-tasks-v1.zip": "5487802719888e141582f7a17f6340cf75c46e55010ed1eb26f856895f51cb87",
+      "atlas-wire-v1.zip": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039"
+    },
+    "inventory_sha256": "87573b5ae96d252e68f44eb46cf995f084bb93f298727928d120d092da09b3c5",
+    "zip_sha256": "ca777e1cb36dd6f3ba53f46f0d44a4612710f51f16286250a961876580935193"
+  },
+  "04": {
+    "all_listing_payloads": {
+      "count": 765,
+      "sha256": "9cb449194bd5db44e203af45652c843e3cb0450945d155b91fc7e4d9aedc74e8"
+    },
+    "replay_actions": {
+      "count": 597,
+      "sha256": "8caa08dcaf377d5d1a46d5a350c835911fbd73a10cc3b9f6db0ae8318f8b7988"
+    },
+    "external_links": {
+      "count": 252,
+      "sha256": "801c1c112b2cf5905eedaab8433afed930f519498ff75d827235d66d2f2b5675"
+    },
+    "local_links": {
+      "count": 2317,
+      "sha256": "a82cec1838a4a97d341540b38fbcdf3b362233387cf30e71936caa98392ff8df"
+    },
+    "archives": {
+      "assembly-inspector-final.zip": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+      "atlas-client-v1.zip": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "atlas-evidence-v1.zip": "6a39101a87efaf01eb86f47f6168a1e9b7df1ae81ebff8a8cf871344c2bf04fe",
+      "atlas-history.zip": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "atlas-hosts-v1.zip": "716d169add2a862ba0fae312b4239b511fcab8a65efeafa701de736f82086e79",
+      "atlas-integrations-v1.zip": "09d733553864147f6c681374275564b8b7e8080bbcc2bb356ec9d875dcb5b5e7",
+      "atlas-replies-v1.zip": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+      "atlas-scans-v1.zip": "1b9db200eedda58eef8a732fa1e01563678e4e55d3692ba7214c84e26639d67c",
+      "atlas-stdio-v1.zip": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "atlas-tasks-v1.zip": "5487802719888e141582f7a17f6340cf75c46e55010ed1eb26f856895f51cb87",
+      "atlas-wire-v1.zip": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039"
+    },
+    "inventory_sha256": "480a7a767dfb4da94cbddaf786fe93266ccc775b6067434d0714d4532401c26d",
+    "zip_sha256": "67be022f80c5156d835c81c62856327c1c8ebfa4c6642f2db6663b34b0a2740d"
+  },
+  "05": {
+    "all_listing_payloads": {
+      "count": 765,
+      "sha256": "9cb449194bd5db44e203af45652c843e3cb0450945d155b91fc7e4d9aedc74e8"
+    },
+    "replay_actions": {
+      "count": 597,
+      "sha256": "8caa08dcaf377d5d1a46d5a350c835911fbd73a10cc3b9f6db0ae8318f8b7988"
+    },
+    "external_links": {
+      "count": 252,
+      "sha256": "801c1c112b2cf5905eedaab8433afed930f519498ff75d827235d66d2f2b5675"
+    },
+    "local_links": {
+      "count": 2317,
+      "sha256": "a82cec1838a4a97d341540b38fbcdf3b362233387cf30e71936caa98392ff8df"
+    },
+    "archives": {
+      "assembly-inspector-final.zip": "c49793b6327ba6823875343cfedc46beda44b181d6c7dad5d39e34ce44d05733",
+      "atlas-client-v1.zip": "1cfbcc459db8f1826af26db7f2eb93ad925ce98220cad9cba6b22badf03ebea1",
+      "atlas-evidence-v1.zip": "6a39101a87efaf01eb86f47f6168a1e9b7df1ae81ebff8a8cf871344c2bf04fe",
+      "atlas-history.zip": "264f2b24d56cf2c1e1b604e51ffae583a84e7351727562038c625dbc9c713b63",
+      "atlas-hosts-v1.zip": "716d169add2a862ba0fae312b4239b511fcab8a65efeafa701de736f82086e79",
+      "atlas-integrations-v1.zip": "09d733553864147f6c681374275564b8b7e8080bbcc2bb356ec9d875dcb5b5e7",
+      "atlas-replies-v1.zip": "3b3b4066ea4ce98b827a92c0ef49be980b34dc04867c005f79bd982a9d18325b",
+      "atlas-scans-v1.zip": "1b9db200eedda58eef8a732fa1e01563678e4e55d3692ba7214c84e26639d67c",
+      "atlas-stdio-v1.zip": "8c20fee8eb8708c20d861f5f940eddf9cde962ae8dcd2c34e709be4c49d110c3",
+      "atlas-tasks-v1.zip": "5487802719888e141582f7a17f6340cf75c46e55010ed1eb26f856895f51cb87",
+      "atlas-wire-v1.zip": "99a0570437ab900eb7f4d7dbaf11da2f2d7403082538612cb9b60093f5f1d039"
+    },
+    "inventory_sha256": "c2f3c78645c5f9f43806bebbd73a05bd79aca5b9f9652174f6aeb010ec742711",
+    "zip_sha256": "9bd608680cfea0f1065f638464657e97d78618cebd37a973f6118d3410cab417"
+  },
+  "navigation": {
+    "previous_reading_copy": "d4f305ee8d0113fcacbc51b44cf273c3cd23d58e84d48770fc8cd61b62cb9e43",
+    "previous_bookmarks_unchanged": 1101,
+    "previous_listings_same_action_and_file": 673,
+    "current_bookmarks": 1253
+  },
+  "method": "Ordered listing comparison uses each separate page, sorted by filename, preserving the edit sequence, action, file and exact Unicode payload. For stage runs it includes the exit and expected marker. The link comparison preserves every external occurrence, page and fragment. Archives use byte comparisons. The earlier bookmark map compares each identifier and its destination. Candidate 04 preserves old step targets after insertions. Candidate 05 adds two explanatory paragraphs in the introduction."
+}

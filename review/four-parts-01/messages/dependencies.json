@@ -1,0 +1,33 @@
+{
+  "Server": [
+    "Microsoft.Extensions.AI.Abstractions/10.11.0",
+    "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.14",
+    "Microsoft.Extensions.Logging.Abstractions/10.0.14",
+    "ModelContextProtocol.Core/2.4.1",
+    "Serilog.Sinks.Console/6.1.2",
+    "Serilog/4.4.2"
+  ],
+  "Tests": [
+    "MSTest.Analyzers/4.5.3",
+    "MSTest.TestAdapter/4.5.3",
+    "MSTest.TestFramework/4.5.3",
+    "Microsoft.ApplicationInsights/2.23.0",
+    "Microsoft.DiaSymReader/2.2.10",
+    "Microsoft.Extensions.AI.Abstractions/10.11.0",
+    "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.14",
+    "Microsoft.Extensions.DependencyModel/10.0.10",
+    "Microsoft.Extensions.Logging.Abstractions/10.0.14",
+    "Microsoft.TestPlatform.ObjectModel/18.10.2",
+    "Microsoft.Testing.Extensions.CodeCoverage/18.12.0",
+    "Microsoft.Testing.Extensions.Telemetry/2.5.3",
+    "Microsoft.Testing.Extensions.TrxReport.Abstractions/2.5.3",
+    "Microsoft.Testing.Extensions.TrxReport/2.5.3",
+    "Microsoft.Testing.Platform.MSBuild/2.5.3",
+    "Microsoft.Testing.Platform/2.5.3",
+    "ModelContextProtocol.Core/2.4.1",
+    "Mono.Cecil/0.11.6",
+    "Serilog.Sinks.Console/6.1.2",
+    "Serilog/4.4.2",
+    "Server/1.0.0"
+  ]
+}
