@@ -21,7 +21,7 @@
 <h2 id="proof">Plan a test that can catch the wrong cancellation</h2>
 <p>Use the known pause from <a href="progress.html#time">the progress exercise</a>. Let A reach it and wait until you have independent evidence of that event. A fixed delay would only guess when it happened. Give B its own identity and keep the child alive. Cancel A. Look for an observation that could only come from the server’s path out of A, such as a cleanup action. Then look for B’s normal result and the same server process ID. If B finished successfully on a newly launched server, you would have proved recovery by restarting, a different claim.</p>
 <practice/>
-<p>Try a different ending for request <code>41</code>. Stop when the server puts its reply in the output pipe. What does the server know that the client has yet to learn? Advance one step and check what the client sends.</p>
+<p>Try a different ending for request <code>41</code>. Follow the progress signal to the client. Now follow the server’s write to the output pipe. The bytes contain the reply to request 41. The open arrowhead shows the write itself. The pipe never requested the scan. What does the server know that the client has yet to learn? Advance one step and check what the client sends.</p>
 <animation key="cancel"/>
 <h2 id="race">What if the answer was already on its way?</h2>
 <p>When comparing your two debugger runs, account for the pauses you introduced yourself. A stopped process can be unable to receive the very message you are waiting for. Use an uninterrupted run to check timing.</p>

@@ -32,474 +32,638 @@
     return node
   }
 
-  // Local gradients, prisms and circuit traces keep the diagrams self-contained.
-  const ice = '#65ecff', mint = '#5cf3c1', violet = '#b3a1ff', amber = '#ffbc80'
-  const white = '#f2f7ff', faint = '#a4b8d5'
-  function paint(board, id) {
-    const defs = svg(board,'defs')
-    const ink = key => 'url(#' + id + '-' + key + ')'
-    const gradient = (name, stops, radial=false, vertical=false) => {
-      const props = {id:id+'-'+name}
-      if (vertical) Object.assign(props, {x1:0,x2:0,y1:0,y2:1})
-      const g = svg(defs,radial?'radialGradient':'linearGradient',props)
-      for (const [i,[color,opacity=1]] of stops.entries()) {
-        svg(g,'stop',{offset:i/(stops.length-1),'stop-color':color,'stop-opacity':opacity})
+  // Theme colors are inherited by both SVGs, including gradients, arrowheads
+  // and active packets. Every illustration is accompanied by the actor's name.
+  const pen=name=>'var(--d-'+name+')'
+  const ink=pen('ink'), quiet=pen('quiet'), paper=pen('paper'), rule=pen('rule')
+  const blue=pen('blue'), green=pen('green'), purple=pen('purple'), alert=pen('alert')
+
+  function paint(board,id){
+    const defs=svg(board,'defs')
+    const fill=name=>'url(#'+id+'-'+name+')'
+    for(const [name,stops] of Object.entries({
+      enamel:['ridge','enamel','rim'],screen:['sky','ocean'],page:['sheet','paper-edge'],
+      metal:['pearl','metal'],sea:['foam','lagoon'],iris:['lilac','iris'],
+      local:['back','local'],provider:['back','provider']
+    })){
+      const g=svg(defs,'linearGradient',{id:id+'-'+name,x1:0,y1:0,x2:.55,y2:1})
+      stops.forEach((v,j)=>svg(g,'stop',{offset:j/(stops.length-1),'stop-color':pen(v)}))
+    }
+    for(const [name,color] of [['shine','shine'],['receive','success'],['heat','heat']]){
+      const g=svg(defs,'radialGradient',{id:id+'-'+name})
+      for(const [offset,opacity] of [[0,.76],[.55,.29],[1,0]]){
+        svg(g,'stop',{offset,'stop-color':pen(color),'stop-opacity':opacity})
       }
     }
-    gradient('sky',[['#101d39'],['#0b1329'],['#0b172b']],false,true)
-    gradient('focus',[[ice,.18],[ice,.065],[violet,.1]])
-    gradient('glass',[['#c5fbff'],['#5dc8ff'],['#5276ff']])
-    gradient('edge',[['#417fff'],['#6d56c9'],['#34257b']])
-    gradient('face',[['#2a4678'],['#10284d'],['#161e43']],false,true)
-    gradient('lid',[['#3357af'],['#7988ff'],['#bcb1ff']])
-    gradient('crystal',[['#bcceff'],['#9579ff'],['#493ca6']],false,true)
-    gradient('pool',[[ice,.22],[ice,.075],[ice,0]],true)
-    gradient('indigo',[[violet,.24],[violet,.08],[violet,0]],true)
-    gradient('halo',[[mint,.4],[mint,.13],[mint,0]],true)
-    gradient('flare',[[white],[ice,.5],[ice,0]],true)
-    gradient('heat',[[amber,.3],[amber,0]],true)
     const grid=svg(defs,'pattern',{id:id+'-grid',width:18,height:18,patternUnits:'userSpaceOnUse'})
-    circle(grid,2,2,.8,'#87aaff',{opacity:.22})
-    return ink
+    circle(grid,2,2,.95,rule,{opacity:.28})
+    return fill
   }
 
-  // The silhouettes also distinguish roles when the reader cannot see color.
-  function sculpture(node, role, ink) {
-    const g=group(node)
-    attr(g,{'stroke-linejoin':'round','stroke-linecap':'round'})
-    const hair='#a2c6ff', glass=ink('glass'), face=ink('face'), edge=ink('edge')
-    const poly=(d,fill,stroke='#9db9ff',width=.85)=>path(g,d,stroke,width,fill)
-    const stroke=(d,color=ice,w=2)=>path(g,d,color,w)
-    const platform=(y,top=ink('lid'))=>{
-      poly(`M-43 ${y}l43 -17 43 17v8l-43 18 -43 -18Z`,edge,'#769dff')
-      poly(`M-43 ${y}l43 -17 43 17 -43 18Z`,top,hair)
-      stroke(`M-37 ${y+4}l37 16 37 -16`,ice,1.3)
+  // Small original illustrations show concrete objects. The documents, plug,
+  // controller, chip and books distinguish the roles even without color.
+  function illustrate(g,name,fill){
+    attr(g,{'stroke-linecap':'round','stroke-linejoin':'round'})
+    const edge=pen('outline'), snow=pen('snow'), teal=pen('foam')
+    const metal=fill('metal'), panel=fill('enamel'), sheet=fill('page'), screen=fill('screen')
+    const stroke=(d,c=edge,w=2.2)=>path(g,d,c,w)
+    const shape=(d,f,c=edge,w=1.8)=>path(g,d,c,w,f)
+    const tile=(x,y,w,h,r,f,c=edge,s=1.8)=>rect(g,x,y,w,h,r,f,{stroke:c,'stroke-width':s})
+    const dot=(x,y,r,f,c=edge,s=1.8)=>circle(g,x,y,r,f,{stroke:c,'stroke-width':s})
+    const shadow=()=>{
+      for(let j=0;j<4;j++)svg(g,'ellipse',{cx:1,cy:39,rx:52-5*j,ry:9-1.6*j,fill:pen('shadow'),opacity:.105})
     }
-    const server=()=>{
-      for(const y of [10,-8,-26]){
-        poly(`M-33 ${y}l33 -12 33 12v13l-33 13 -33 -13Z`,face,'#6a8ee0')
-        poly(`M0 ${y+13}l33 -13v13l-33 13Z`,edge,'#738bff')
-        poly(`M-33 ${y}l33 -12 33 12 -33 13Z`,glass,hair)
-        stroke(`M-26 ${y+8}l14 5.5`,ice,2.4)
-        for(const x of [19,24])circle(g,x,y+19-x*.38,1.4,mint)
-      }
+    const glass=(x,y)=>{
+      const lens=group(g,x,y)
+      path(lens,'M9 10L23 24',edge,10)
+      path(lens,'M9 10L23 24',pen('iris'),6)
+      circle(lens,0,0,18,fill('sea'),{stroke:edge,'stroke-width':2.5})
+      circle(lens,0,0,13,pen('lens'),{stroke:snow,'stroke-width':1.5})
+      path(lens,'M-9 0Q-8 -7 -1 -9',snow,3)
     }
-    if (role==='Model') {
-      // A cut crystal with an illuminated internal network.
-      for(const turn of [-28,28]){
-        svg(g,'ellipse',{rx:51,ry:17,transform:'rotate('+turn+')',fill:'none',stroke:'#9ba3ff',opacity:.8})
-      }
-      poly('M0 -43L33 -16 29 20 0 42 -29 20 -33 -16Z',ink('crystal'),'#dbd2ff',1.6)
-      poly('M0 -43L14 -4 -19 -12Z','#c6bdff')
-      poly('M0 -43L33 -16 14 -4Z','#9a8bff')
-      poly('M-33 -16L-19 -12 0 42 -29 20Z','#6354cb')
-      poly('M14 -4L33 -16 29 20 0 42Z',edge)
-      poly('M14 -4L-19 -12 0 42Z','#8174ff')
-      stroke('M-33 -16L14 -4 29 20M-29 20L14 -4 0 -43','#e4deff',1)
-      for(const [x,y] of [[-19,-12],[14,-4],[0,-43],[29,20],[-29,20]]){
-        circle(g,x,y,10,ink('flare'));circle(g,x,y,2,white)
-      }
-    } else if (role==='App harness'||role==='Host'||role==='Input builder'||role==='OS policy') {
-      platform(16,face)
-      platform(4,face)
-      platform(-9,ink('glass'))
-      poly('M0 -39L26 -26 26 1 0 14 -26 1 -26 -26Z',edge)
-      poly('M0 -39L26 -26 0 -13 -26 -26Z',ink('lid'))
-      poly('M-26 -26L0 -13V14L-26 1Z',face)
-      stroke('M-19 -14L-7 -8M-19 -8L-11 -4',mint,2.5)
-      stroke('M8 -7L17 -12M8 -1L22 -8',hair,2)
-      if(role==='OS policy') {
-        poly('M0 -21L20 -13Q20 11 0 22Q-20 11 -20 -13Z',face,ice,2)
-        stroke('M-9 0L-3 6 10 -7',mint,3)
-      }
-    } else if (role==='Inference service'||role==='MCP endpoint'||role==='Output pipe') {
-      for(let i=2;i>=0;i--){
-        const x=i*12-13
-        poly(`M${x} -38l23 13v48l-23 13 -22 -13v-48Z`,i===0?face:edge,i===0?ice:hair,1.8)
-      }
-      stroke('M-26 -17L-14 -24 -2 -17V-4L-14 3 -26 -4Z',ice,2)
-      stroke('M-14 4V19M-22 0V13M-6 0V13',mint)
-      for(const [x,y] of [[-14,19],[-6,13],[-22,13]])circle(g,x,y,2.5,white)
-    } else if (role==='Hosted search'||role==='Reference server') {
-      platform(16,face)
-      for(let i=0;i<3;i++) {
-        const x=-31+i*8,y=-27-i*6
-        poly(`M${x} ${y}l42 9v43l-42 -9Z`,i===2?face:ink('crystal'),hair,1.3)
-        stroke(`M${x+6} ${y+9}l28 6M${x+6} ${y+17}l22 5M${x+6} ${y+25}l26 6`,ice,1.6)
-      }
-      stroke('M22 9L37 25','#66a9fe',7)
-      circle(g,14,0,15,'#142d5c',{'fill-opacity':.82,stroke:mint,'stroke-width':4})
-      stroke('M5 -1Q6 -8 12 -9',white)
-    } else if (/store|shelf|share/.test(role)) {
-      for(const y of [15,-4,-23]){
-        poly(`M-32 ${y}v12a32 11 0 0 0 64 0v-12`,edge,hair)
-        svg(g,'ellipse',{cx:0,cy:y,rx:32,ry:11,fill:y===-23?glass:face,stroke:hair})
-        stroke(`M-24 ${y+16}q22 9 44 1`,mint,1.6)
-      }
-    } else if (/server|Service|Server|Inspector|service/.test(role)) {
-      server()
-      if (/Inspector/.test(role)) {
-        stroke('M29 22L40 34',mint,6)
-        circle(g,19,12,14,face,{stroke:mint,'stroke-width':3.5})
-        stroke('M13 13L18 17 26 7',mint,2.5)
-      }
-    } else if(role==='User'){
-      circle(g,0,-18,18,glass,{stroke:white})
-      poly('M-32 26Q-30 4 0 4Q30 4 32 26Q0 45 -32 26Z',ink('crystal'))
-    } else {
-      poly('M-43 20L21 8 45 22 44 27 -18 40 -43 25Z',edge,hair,1.35)
-      poly('M-43 20L21 8 45 22 -18 35Z',glass)
-      poly('M-31 21L15 13 29 20 -16 29Z','#284878','#285fb1')
-      stroke('M-25 21L13 15M-19 24L19 17M-14 26L22 20',hair,1.25)
-      poly('M-40 19V-28L20 -40 24 -37V10L-37 23Z',edge,hair,1.35)
-      poly('M-36 17V-24L18 -35V6Z',face,ice,1.3)
-      if (/worker|Worker|sandbox/.test(role)){
-        stroke('M-18 -9L-25 -2 -18 3M0 -13L7 -7 0 1M-6 -15L-12 5',mint,2.7)
+    const page=(x,y,tag)=>{
+      const p=group(g,x,y)
+      path(p,'M-26 -34H9L25 -18V34H-26Z',edge,2,sheet)
+      path(p,'M9 -34V-18H25',edge,1.8,metal)
+      if(tag){
+        rect(p,-33,-11,48,23,4,fill('enamel'))
+        label(p,-9,6,tag,16,snow,800)
+        path(p,'M-17 20H13M-17 26H5',pen('ocean'),2)
       } else {
-        stroke('M-26 -12L-17 -6 -26 4M-11 0L5 -3',mint,3.8)
-        stroke('M-27 9L8 2',ice,1)
+        for(let i=0;i<4;i++)path(p,'M-16 '+(-8+i*10)+'h'+(i===3?17:31),pen('ocean'),2.8)
       }
     }
+    const laptop=()=>{
+      shape('M-42 -27L-36 -35H40Q47 -35 47 -28V19L42 26H-39Z',panel)
+      tile(-42,-33,84,59,6,metal)
+      tile(-37,-28,74,49,3,screen,edge,1.4)
+      shape('M-36 19L-36 -27H10L-12 19Z',snow,'none').setAttribute('opacity',.12)
+      shape('M-42 24H42L51 32Q50 37 44 37H-44Q-50 37 -51 32Z',metal)
+      stroke('M-47 32H47',edge,1.4)
+      stroke('M-10 29H10',pen('ocean'),3)
+    }
+    const rack=()=>{
+      for(const y of [-21,0,21]){
+        shape('M-34 '+(y-5)+'l13 -11h62l-8 12Z',metal)
+        shape('M30 '+(y-5)+'l13 -11v16l-13 12Z',fill('iris'))
+        tile(-36,y-6,69,18,5,panel)
+        stroke('M-29 '+(y-4)+'h54',pen('pearl'),1.2)
+        stroke('M-26 '+(y+3)+'h22',snow,2.7)
+        dot(27,y+3,3,teal,'none')
+        dot(17,y+3,2.3,snow,'none')
+      }
+    }
+    const lock=(x,y)=>{
+      stroke('M'+(x-10)+' '+y+'v-8a10 10 0 0 1 20 0v8',edge,8)
+      stroke('M'+(x-10)+' '+y+'v-8a10 10 0 0 1 20 0v8',pen('pearl'),3)
+      tile(x-18,y-2,36,28,5,fill('sea'))
+      dot(x,y+9,4,edge,'none')
+      stroke('M'+x+' '+(y+9)+'v8',edge,4)
+    }
+    shadow()
+    if(name==='User'){
+      dot(0,-16,18,sheet)
+      shape('M-18 -14Q-23 -37 1 -37Q20 -34 18 -15L6 -24Q-2 -15 -18 -14Z',panel)
+      shape('M-34 34Q-31 6 -10 6L0 17 10 6Q31 6 34 34Z',panel)
+      stroke('M-10 6L0 17 10 6',teal,3)
+    }else if(name==='Model'){
+      for(const x of [-21,-7,7,21]){
+        stroke('M'+x+' -39v10M'+x+' 29v10M-42 '+x+'h10M32 '+x+'h10',edge,4)
+      }
+      tile(-31,-28,68,64,10,fill('iris'))
+      tile(-34,-32,68,64,10,metal)
+      tile(-28,-26,56,52,7,fill('iris'))
+      label(g,0,6,'LLM',20,snow,830)
+      shape('M12 -43H48Q53 -43 53 -37V-19Q53 -13 48 -13H29L19 -5V-13H12Q8 -13 8 -19V-37Q8 -43 12 -43Z',sheet)
+      for(const x of [20,30,40]) dot(x,-28,2.7,edge,'none')
+    }else if(['Hosted search','Reference server'].includes(name)){
+      shape('M-45 -25Q-24 -32 -3 -20Q17 -32 38 -25V31Q20 25 -3 36Q-25 25 -45 31Z',panel)
+      shape('M-40 -32Q-22 -37 -3 -26Q15 -37 34 -32V23Q14 19 -3 29Q-22 19 -40 23Z',sheet)
+      stroke('M-3 -26V28',edge,1.5)
+      for(const y of [-20,-10,0,10])stroke('M-32 '+y+'q11 -2 21 3M5 '+(y+3)+'q10 -5 21 -3',pen('ocean'),2)
+      glass(22,9)
+    }else if(['Assembly Inspector','Inspector'].includes(name)){
+      shape('M-52 -24L-10 -38 4 25 -37 36Z',panel)
+      page(-13,-3,'DLL')
+      glass(19,10)
+    }else if(name==='App harness'||name==='Host'){
+      laptop()
+      stroke('M-36 -16H36',snow,1.4)
+      for(const x of [-29,-22,-15])dot(x,-22,1.7,snow,'none')
+      for(const [y,x] of [[-8,-10],[2,4],[12,-17]]){
+        stroke('M-28 '+y+'H17',snow,2)
+        dot(x,y,3.8,teal,edge,1)
+      }
+      shape('M17 0L45 16 32 19 39 33 31 37 24 22 15 31Z',sheet)
+    }else if(name==='Input builder'){
+      page(6,-6,'')
+      page(-9,2,'')
+      dot(23,16,17,fill('sea'))
+      stroke('M14 16h18M23 7v18',edge,4)
+    }else if(name==='Inference service'||name==='MCP endpoint'){
+      rack()
+      // One incoming request can be routed to either of two operations.
+      tile(-33,-39,65,46,7,screen)
+      stroke('M-23 -16H-5L6 -28H22M-5 -16L6 -4H22M16 -34L23 -28 16 -22M16 -10L23 -4 16 2',snow,3.7)
+    }else if(name==='Report shelf'||name==='Read-only share'){
+      shape('M-44 30V-25H-9L0 -16H41V30Z',metal)
+      page(0,-5,'')
+      shape('M-43 34L-38 -6H46L39 34Z',fill('sea'))
+      if(name==='Read-only share')lock(22,8)
+      else stroke('M-16 7H16M-16 17H5',edge,3)
+    }else if(name==='Persistent store'){
+      for(const y of [16,-7,-29]){
+        shape('M-36 '+y+'v16a36 10 0 0 0 72 0v-16Z',panel)
+        svg(g,'ellipse',{cx:0,cy:y,rx:36,ry:10,fill:metal,stroke:edge,'stroke-width':2})
+        dot(23,y+16,2.5,teal,'none')
+      }
+    }else if(name==='OS policy'||name==='Isolated worker'){
+      shape('M0 -39L35 -25V-9Q34 24 0 39Q-34 24 -35 -9V-25Z',panel)
+      if(name==='OS policy')lock(0,-6)
+      else stroke('M-17 0l11 12 23 -26',teal,7)
+    }else if(name==='Shell sandbox'){
+      laptop()
+      stroke('M-25 -14l11 10 -11 10M-9 8H5',teal,4)
+      lock(23,6)
+    }else if(name==='Diagnostic reader'){
+      page(-2,-3,'LOG')
+      glass(25,11)
+    }else if(name==='Output pipe'){
+      tile(-40,-20,80,40,9,metal)
+      svg(g,'ellipse',{cx:34,cy:0,rx:11,ry:21,fill:panel,stroke:edge,'stroke-width':2})
+      stroke('M-49 0H10M0 -10L10 0 0 10',pen('ocean'),5)
+    }else if(name==='Worker'||name==='New worker'||name==='Task service'){
+      page(-12,-3,'')
+      for(const y of [-12,0,12])stroke('M-28 '+y+'l4 4 7 -8',pen('ocean'),2.5)
+      dot(17,11,23,panel)
+      if(name==='Task service')stroke('M17 -3V11L28 17',snow,4)
+      else shape('M11 -1L31 11 11 23Z',teal,'none')
+      if(name==='New worker')stroke('M-1 -5Q15 -22 34 -6M32 -16L35 -5 24 -3',green,4)
+    }else if(name==='Caller'||name.toLowerCase().includes('client')){
+      laptop()
+      stroke('M-27 -12H17M10 -19L18 -12 10 -5M13 6H-27M-20 0L-28 6 -20 12',snow,3.8)
+      // A connector marks a client that talks to another process.
+      stroke('M24 33H51Q55 33 55 27',edge,5)
+      shape('M9 14V2H39V14Q38 26 24 26Q10 26 9 14Z',fill('sea'))
+      stroke('M16 1V-9M32 1V-9M24 26V33',edge,4.2)
+    }else rack()
   }
 
-  // Two linked views. Large figures show the execution path above the lifelines.
-  // For a pair of actors the same two centers also head the two lifelines.
-  function diagram(container,key,actors,frames) {
-    const pair = actors.length === 2
-    const loop = ['chain','agent','context'].includes(key)
-    const w = pair ? 820 : 1120
-    const step = pair ? 59 : frames.length > 12 ? 34 : 43
-    const mapEnd = pair ? 198 : 221
-    const stripEnd = mapEnd + (pair ? 0 : 55)
-    const header = stripEnd + (loop ? 47 : 0)
-    const first = header + (pair ? 38 : 45 + step/2)
-    const height = first + step * (frames.length - .5) + 10
-    const upper = i => pair ? (i? w-108 : 108) : w*(i+.5)/actors.length
-    const lower = i => pair ? upper(i) : 282+(w-290)*(i+.5)/actors.length
-    const board = svg(container,'svg',{viewBox:`0 0 ${w} ${header}`, class:'flow-chart',
-      'aria-hidden':'true', focusable:'false'})
-    container.style.setProperty('--diagram-size', (w/16)+'rem')
-    container.style.setProperty('--fit-width', (100*w/height)+'cqh')
-    const sequence=svg(container,'svg',{viewBox:`0 ${header} ${w} ${height-header}`,class:'order-chart',
+  // Coordinates describe placement only. Connections come exclusively from
+  // the transcript. A disconnected pair of transports stays disconnected.
+  function topology(key){
+    const pair=[[160,98],[960,98]]
+    const loop=[[183,495],[183,305],[183,115],[576,115],[937,115]]
+    const branch=[[176,112],[560,112],[944,264]]
+    const sites={
+      chain:[576,[...loop,[576,305]]],agent:[576,loop],
+      context:[452,[[177,291],[560,104],[560,291],[943,291]]],
+      rpc:[187,pair],discover:[187,pair],listen:[187,pair],
+      stdio:[356,branch],cancel:[356,branch],lost:[356,branch],
+      http:[393,[[226,112],[894,112],[226,306],[894,306]]],
+      tasks:[576,[[260,115],[260,495],[260,305],[860,115],[860,495],[860,305]]],
+      multiple:[576,[[259,495],[259,305],[560,115],[861,305],[861,495]]],
+      sandbox:[576,[[560,115],[560,305],[168,305],[560,495],[948,305],[948,495]]]
+    }
+    return sites[key]
+  }
+  function connection(points,a,b){
+    const [x,y]=points[a],[u,v]=points[b]
+    if(y===v){
+      const s=Math.sign(u-x)
+      return [[x+s*63,y],[u-s*63,v]]
+    }
+    if(x===u){
+      return [[x,y+(y<v?83:-51)],[u,v+(v>y?-51:83)]]
+    }
+    // A bend goes around the outside of a branch, never through an
+    // unrelated participant. Both directions use the same path.
+    const bottomFirst=y>v
+    const [lx,ly,rx,ry]=bottomFirst?[u,v,x,y]:[x,y,u,v]
+    const direction=Math.sign(rx-lx)
+    // The isolated worker has two destinations. Route the read between
+    // them, not through the OS-policy actor.
+    if(lx===948){
+      const read=[[lx-63,ly],[754,ly],[754,ry-25],[rx+63,ry-25]]
+      return bottomFirst?read.reverse():read
+    }
+    const chain=lx===168
+      ? [[lx,ly+83],[lx,ry],[rx-63*direction,ry]]
+      : [[lx+63*direction,ly],[rx,ly],[rx,ry-51]]
+    return bottomFirst?chain.reverse():chain
+  }
+  function track(points){
+    const [a,b,c]=points
+    if(points.length===4){
+      const d=points[3],sx=Math.sign(b[0]-a[0]),sy=Math.sign(c[1]-b[1])
+      return 'M'+a+'H'+(b[0]-16*sx)+'Q'+b+' '+b[0]+' '+(b[1]+16*sy)+
+        'V'+(c[1]-16*sy)+'Q'+c+' '+(c[0]+16*sx)+' '+c[1]+'L'+d
+    }
+    if(!c) return 'M'+a+'L'+b
+    const near=(v,i)=>b[i]+Math.sign(v-b[i])*Math.min(23,Math.abs(v-b[i])/2)
+    return 'M'+a+'L'+a.map(near)+'Q'+b+' '+c.map(near)+'L'+c
+  }
+
+  function diagram(container,key,actors,frames,notation){
+    const {executions,packets,asynchronous}=notation
+    const pair=actors.length===2, investigation=key==='chain'||key==='agent'
+    const loop=investigation||key==='context'
+    const w=1120,[mapEnd,points]=topology(key)
+    const header=mapEnd+80
+    const board=svg(container,'svg',{viewBox:'0 0 '+w+' '+header,class:'flow-chart',
       'aria-hidden':'true',focusable:'false'})
-    const ink=paint(board, 'art-'+key)
-    rect(board,0,0,w,height,0,ink('sky'))
-    rect(board,0,0,w,mapEnd,0,ink('grid'))
-    svg(board,'ellipse',{cx:w*.23,cy:0,rx:w*.45,ry:mapEnd,fill:ink('pool'),opacity:.67})
-    svg(board,'ellipse',{cx:w*.83,cy:mapEnd,rx:w*.47,ry:mapEnd*1.6,fill:ink('indigo'),opacity:.58})
-    const zone=(a,b,name)=>{
-      const x=(a+b)/2, gap=name.length*4.55+12
-      path(board,`M${a} 21H${x-gap}M${x+gap} 21H${b}`,'#485a80')
-      label(board,x,26,name,13,faint,650,'middle','zone')
+    const fill=paint(board,'scene-'+key)
+    const sequence=svg(container,'svg',{class:'order-chart','aria-hidden':'true',focusable:'false'})
+    const zone=(x,y,width,h,name,shade='local')=>{
+      rect(board,x,y,width,h,16,fill(shade),{stroke:pen('divider'),'stroke-width':1.4})
+      rect(board,x,y,width,h,16,fill('grid'))
+      if(name)label(board,x+23,y+32,name,20,shade==='local'?blue:green,750,'start','zone')
     }
-    if (key==='chain'||key==='agent') {
-      // Persistent, undirected links show the two separate call paths.
-      // The luminous track below the names shows the direction of this step.
-      for (let i=0;i<4;i++){
-        const a=upper(i)+54,b=upper(i+1)-54
-        path(board,`M${a} 88H${b}`,'#6983ab',1.6)
-        for(const x of [a,b]) circle(board,x,88,2.4,'#a2bbdd')
-      }
-      if(key==='chain'){
-        path(board,`M${upper(3)} 178v8q0 12 12 12H${upper(5)-12}q12 0 12 -12v-8`,'#5e7296',1.6)
-        for(const i of [3,5])circle(board,upper(i),178,2.4,'#90a7cd')
-      }
-      const split=w*3/actors.length
-      zone(22,split-14,'PRACTICE COMPUTER')
-      zone(split+14,w-22,'PROVIDER')
-      path(board,`M${split} 15V${mapEnd-8}`,'#697c9e',1,'none',{'stroke-dasharray':'4 6'})
-    } else if (key==='http') {
-      zone(22,w/2-14,'LEGACY HTTP + SSE')
-      zone(w/2+14,w-22,'STREAMABLE HTTP')
-    } else if (!pair) zone(22,w-22,'PARTICIPANTS')
-    const people = actors.map(([name],i)=>{
-      const g = group(board,upper(i),pair?79:88,'actor')
-      g.dataset.name=name
-      const tile = group(g,0,0,'portrait')
-      const ambient = circle(tile,0,0,75,ink(i%2?'indigo':'pool'))
-      const orbit=group(tile,0,0,'orbit')
-      for(const r of [49,54]){
-        circle(orbit,0,0,r,'none',{stroke:'#6f93d2',opacity:.36,'stroke-width':.85,
-          'stroke-dasharray':r===49?'3 5':'36 9 2 6'})
-      }
-      const pulse=circle(tile,0,0,55,'none',{stroke:ice,opacity:0,'stroke-width':2})
-      const work=group(tile,0,0,'processing')
-      circle(work,0,0,53,'none',{stroke:mint,'stroke-width':3.5,
-        'stroke-dasharray':'56 37 10 54 88 88','stroke-linecap':'round'})
-      circle(work,0,0,48,'none',{stroke:mint,opacity:.65,'stroke-width':1.5,'stroke-dasharray':'2 6'})
-      const light=group(tile,0,0,'device')
-      sculpture(light,name,ink)
-      const title=label(g,0,pair?83:79,name,pair?23:17,white,650)
-      if(!pair && name.length>15 && actors.length===6) title.setAttribute('font-size',16)
-      const role=pair&&label(g,0,104,'',13,ice,700,'middle','actor-role')
-      const port=circle(g,0,pair?0:90,4,ice)
-      if (pair) port.setAttribute('visibility','hidden')
-      return {g,ambient,orbit,work,pulse,title,role,port,light}
-    })
-    const ribbon=group(board,0,mapEnd)
-    if(!pair)rect(ribbon,0,0,w,55,0,'#1a2a46')
-    const phase=label(ribbon,pair?w/2:24,pair?-154:34,'',pair?15:15,ice,700,pair?'middle':'start','phase')
-    const token=label(ribbon,pair?w/2:225,pair?-120:35,'',pair?22:20,white,660,pair?'middle':'start','signal')
-    const operation=label(ribbon,pair?w/2:w-25,pair?-52:35,'',pair?19:19,mint,600,pair?'middle':'end','operation')
-    const context=group(board,0,stripEnd,'counts')
-    if(loop) rect(context,0,0,w,47,0,'#11233c')
-    const totals = (x,title,size,color) => {
-      const g=group(context,x)
-      const t=label(g,0,29,'',17,white,600,'start')
-      const cells=Array.from({length:size},(_,i)=>rect(g,225+i*28,17,23,12,3,'#354667'))
-      return count=>{
-        t.textContent=title+'  '+count
-        cells.forEach((c,i)=>c.setAttribute('fill',i<count?color:'#354667'))
-      }
-    }
-    const max = Math.max(...frames.map(f=>f.input.length))
-    const logical = loop && totals(24,'Logical context',max,violet)
-    const last = loop && totals(w/2+14,'Last model input',max,mint)
-    rect(sequence,0,header,w,height-header,0,'#0b152a')
-    const ladder=group(sequence,0,0,'lifelines')
-    path(ladder,`M0 ${header}H${w}`,'#374968')
-    if (!pair) label(ladder,25,header+28,'SEQUENCE',14,faint,700,'start','zone')
-    for (const [i,[name,short]] of actors.entries()) {
-      if (!pair) label(ladder,lower(i),header+29,short,16,'#c7d7f0')
-      const y1=pair?header+4:header+41
-      const x=lower(i)
-      path(ladder,`M${x} ${y1}V${height-16}`,'#536891',1,'none',{'stroke-dasharray':'4 4'})
-      circle(ladder,x,y1,3,'#7c93bb')
+    if(investigation){
+      zone(10,9,353,mapEnd-4,'PRACTICE COMPUTER')
+      zone(375,9,735,key==='chain'?388:222,'PROVIDER','provider')
+    }else if(key==='http'){
+      zone(10,8,1100,189,'LEGACY HTTP + SSE')
+      zone(10,201,1100,194,'STREAMABLE HTTP','provider')
+    }else{
+      zone(10,8,1100,mapEnd-4,{
+        context:'BUILDING THE MODEL INPUT',stdio:'STANDARD STREAMS',cancel:'CANCELLATION',
+        lost:'SAVING REPORTS',tasks:'DURABLE TASKS',multiple:'TWO PROVIDERS',sandbox:'ACCESS BOUNDARIES'
+      }[key])
     }
 
-    // Labels and lanes remain in reading order. An interrupted path has no head
-    // at its intended destination. That participant never gets a processing cue.
-    const routeColor = f => f.kind==='lost'||f.kind==='reject' ? amber : f.kind==='reply'?mint:ice
-    function route(root,x1,x2,y,dropped,detail) {
-      const dir = Math.sign(x2-x1)
-      const end=x2-(dropped ? Math.min(42,Math.abs(x2-x1)*.23) : 0)*dir
-      const d = detail && !pair
-        ? `M${x1} 178V183q0 17 ${17*dir} 17H${end-17*dir}q${17*dir} 0 ${17*dir} -17V178`
-        : `M${x1} ${y}H${end}`
-      const line=path(root,d,'currentColor',detail?2.8:2)
-      const head=group(root,end,detail&&!pair?178:y,'arrowhead')
-      if(dropped) {
-        path(head,'M-6 -6L6 6M-6 6L6 -6','currentColor',3)
-      } else {
-        const a=path(head,'M0 0L-13 -6L-10 0L-13 6Z','none',0,'currentColor')
-        a.setAttribute('transform','rotate('+(detail&&!pair?-90:dir<0?180:0)+')')
+    const tracks=group(board,0,0,'connections')
+    const links=new Set()
+    for(const {a,b} of frames){
+      const id=[a,b].sort().join('-')
+      if(links.has(id))continue
+      links.add(id)
+      path(tracks,track(connection(points,a,b)),pen('link'),3,'none',{'data-link':id})
+    }
+    const people=actors.map(([name],i)=>{
+      const [x,y]=points[i], g=group(board,x,y,'actor')
+      g.dataset.name=name
+      const glow=svg(g,'ellipse',{cx:0,cy:0,rx:112,ry:84,opacity:0})
+      const pulse=circle(g,0,0,50,'none',{opacity:0,'stroke-width':3})
+      const work=group(g,0,0,'processing')
+      circle(work,0,0,53,'none',{stroke:'currentColor','stroke-width':4,
+        'stroke-dasharray':'84 24 12 45','stroke-linecap':'round'})
+      const light=group(g,0,0,'device')
+      const casting=group(light)
+      if(name!=='User') attr(casting,{transform:'translate(0 -2) scale(1.09)'})
+      illustrate(casting,name,fill)
+      const title=label(g,0,72,name,pair?29:25,ink,710)
+      return {g,glow,pulse,work,light,title}
+    })
+    // An always visible legend records the difference between accumulated
+    // evidence and the last input actually delivered to the model.
+    const max=Math.max(...frames.map(f=>f.input.length))
+    const counts=group(board,0,0,'counts')
+    const counter=(x,y,title,color,width)=>{
+      const meter=group(counts,x,y)
+      const t=label(meter,0,8,'',23,ink,690,'start')
+      const pitch=width/max
+      const bars=Array.from({length:max},(_,i)=>rect(meter,252+i*pitch,-9,pitch-6,19,4,rule))
+      return total=>{
+        t.textContent=title+'  '+total
+        bars.forEach((s,i)=>attr(s,{fill:i<total?color:pen('meter')}))
       }
+    }
+    let logical,last,modelEvidence
+    if(investigation){
+      const x=414,y=429
+      const helper=group(board,key==='agent'?416:762,key==='agent'?244:221,'role-note')
+      label(helper,0,29,'LAST INFERENCE',19,green,810,'start','zone')
+      modelEvidence=[0,1,2].map(n=>label(helper,0,63+n*31,'',23,ink,610,'start'))
+      rect(counts,375,410,735,170,15,pen('rail'),{stroke:pen('divider'),'stroke-width':1.4})
+      logical=counter(x,y+30,'Logical context',purple,406)
+      last=counter(x,y+88,'Last model input',green,406)
+    }else if(loop){
+      logical=counter(40,412,'Logical context',purple,251)
+      last=counter(589,412,'Last model input',green,251)
+    }
+    const ribbon=group(board,0,mapEnd+12)
+    rect(ribbon,0,0,w,68,0,pen('rail'))
+    const phasePill=rect(ribbon,18,11,245,46,23,blue)
+    const phase=label(ribbon,140,42,'',20,pen('on'),780,'middle','phase')
+    const operation=label(ribbon,286,43,'',25,ink,680,'start','operation')
+    const stepNumber=label(ribbon,1095,43,'',21,quiet,670,'end','progress-count')
+    const kind=(f,i)=>f.kind==='lost'?'lost':f.kind==='reply'?'reply':
+      f.kind==='signal'||asynchronous.includes(i+1)?'async':'call'
+    const routeColor=f=>f.kind==='lost'||f.kind==='reject'?alert:f.kind==='reply'?green:
+      kind(f,frames.indexOf(f))==='async'?purple:blue
+    function arrow(parent,coords,type,detail=false){
+      const list=coords.map(p=>[...p])
+      const end=list.at(-1),prev=list.at(-2)
+      const dx=end[0]-prev[0],dy=end[1]-prev[1]
+      const angle=Math.atan2(dy,dx)
+      if(type==='lost'){
+        const offset=Math.min(detail?31:44,Math.hypot(dx,dy)*.44)
+        end[0]-=offset*Math.sign(dx)
+        end[1]-=offset*Math.sign(dy)
+      }
+      const line=path(parent,track(list),'currentColor',detail?4:2.6,'none',{'class':'message-line'})
+      if(type==='reply'||(type==='lost'&&key==='lost'))attr(line,{'stroke-dasharray':'9 6'})
+      const tip=group(parent,...end,'arrowhead')
+      tip.dataset.type=type
+      const g=group(tip)
+      attr(g,{transform:'rotate('+(angle*180/Math.PI)+')'})
+      if(type==='lost'){
+        path(g,'M-20 -7L-7 0 -20 7','currentColor',2.8)
+        circle(g,0,0,7,ink)
+      }
+      else path(g,'M-15 -7L0 0 -15 7'+(type==='call'?'Z':''),'currentColor',
+                type==='call'?1:3,type==='call'?'currentColor':'none',{'stroke-linejoin':'round'})
       return line
     }
-    const rows = frames.map((f,i)=>{
-      const y = first+i*step
-      const g=group(sequence,0,y,'event-row')
-      const frame=rect(g,6,-step/2+1,w-12,step-2,7,'transparent',{class:'band'})
-      const edge=rect(g,6,-step/2+3,4,step-6,2,routeColor(f))
-      const marker=circle(g,36,0,pair?17:13,'none')
-      const n=label(g,36,pair?6:5,pad(i+1),pair?17:14,faint,660)
-      const caption = label(g,pair?w/2:61,pair?-2:6,f.label,pair?21:17,white,560,pair?'middle':'start')
-      const x=lower(f.a), tip=lower(f.b), dy=pair?12:0
-      const line=route(g,x,tip,dy,f.kind==='lost',false)
-      if (f.kind==='reply') line.setAttribute('stroke-dasharray','7 4')
-      circle(g,x,dy,4.6,'currentColor')
-      const failure=f.kind==='lost'||f.kind==='reject'
-      const done=path(g,failure?`M${w-40} -6l12 12m0 -12l-12 12`:`M${w-41} 0l5 5 10 -11`,
-                      failure?amber:'currentColor',2.4)
-      // For adjacent lanes the last lifeline has at least 69 units of clearance.
-      const rail=rect(g,0,-step/2,w,step,0,'transparent',{class:'hit'})
-      rail.addEventListener('click',()=>container.dispatchEvent(new CustomEvent('choose',{detail:i})))
-      return {g,frame,edge,marker,n,caption,line,done,rail}
+
+    // UML lifelines have their own fixed column order. The network above can
+    // branch freely. The two views share the same sender and receiver keys.
+    const n=actors.length
+    const base=pair?86:n>=5?62:70
+    const lane=i=>pair?points[i][0]:61+(w-75)*(i+.5)/n
+    const top=129
+    const side=8
+    const outer=rect(sequence,6,6,w-12,0,0,paper,{stroke:rule,'stroke-width':1.5})
+    const frameName={context:'Model input',agent:'Local inspection',chain:'Combined tool loop',
+      rpc:'Concurrent requests',discover:'Tool discovery',stdio:'Standard streams',
+      cancel:'Cancellation',lost:'Retry after loss',listen:'Subscriptions',http:'HTTP transports',
+      tasks:'Task recovery',multiple:'Server selection',sandbox:'Process isolation'}[key]
+    path(sequence,'M6 6H365V29L347 47H6Z',rule,1.7,pen('rail'))
+    label(sequence,22,34,'sd',23,ink,840,'start')
+    label(sequence,62,34,frameName,22,ink,650,'start')
+    const keyline=group(sequence,406,26,'uml-key')
+    for(const [x,type,text,color] of [[0,'call','Call',blue],[144,'async','Async',purple],[320,'reply','Reply',green]]){
+      const example=group(keyline,x,0)
+      attr(example,{color})
+      arrow(example,[[0,0],[53,0]],type)
+      label(example,63,7,text,20,ink,630,'start')
+    }
+    rect(keyline,485,-12,13,26,0,pen('bar'),{stroke:blue,'stroke-width':2})
+    label(keyline,511,7,'Execution',20,ink,630,'start')
+    const highlights=group(sequence,0,0,'highlights')
+    const ladder=group(sequence,0,0,'lifelines')
+    const wrap=(value,maxChars)=>{
+      if(value.length<=maxChars)return [value]
+      const cuts=[...value.matchAll(/ /g)].map(m=>m.index)
+      const mid=cuts.sort((a,b)=>Math.abs(a-value.length/2)-Math.abs(b-value.length/2))[0]
+      return mid?[value.slice(0,mid),value.slice(mid+1)]:[value]
+    }
+    const metrics=[]
+    const fitted=(root,x,y,value,size,width,color,weight,cls)=>{
+      const el=label(root,x,y,value,size,color,weight,'middle',cls)
+      // No font measurement on detached or hidden chapters. Constrain only
+      // labels that actually overflow once their font metrics are available.
+      const fit=()=>{
+        el.removeAttribute('textLength')
+        if(el.getComputedTextLength()>width)
+          attr(el,{textLength:width,lengthAdjust:'spacingAndGlyphs'})
+      }
+      metrics.push(fit)
+      return el
+    }
+    const columns=actors.map(([name],i)=>{
+      const x=lane(i),width=pair?256:Math.min(272,(w-75)/n-12)
+      const head=rect(ladder,x-width/2,58,width,61,1,pen('rail'),{stroke:rule,'stroke-width':2,class:'participant'})
+      const lines=wrap(name,width/12)
+      lines.forEach((v,j)=>fitted(ladder,x,96+(j-(lines.length-1)/2)*23,v,pair?24:20,width-10,ink,720,'participant-name'))
+      const line=path(ladder,'',pen('lifeline'),1.8,'none',{'stroke-dasharray':'7 6',class:'lifeline'})
+      const spans=executions[i].map(([start,end])=>{
+        const bar=rect(ladder,x-side,0,side*2,0,0,pen('bar'),{stroke:pen('bar-edge'),'stroke-width':1.8,
+          class:'activation','data-start':start,'data-end':end,'data-lane':i})
+        return {start,end,bar}
+      })
+      return {head,line,spans}
     })
-    const link=group(board,0,0,'active-route')
-    const moving=group(board,0,0,'data-stream')
-    const particles = Array.from({length:2},(_,i)=>{
-      const p=group(i?sequence:moving,0,0,'data-pulse')
-      const trail=path(p,'',ice,i?3:5,'none',{'stroke-linecap':'round'})
-      const glow=circle(p,0,0,i?13:24,ink('flare'))
-      const core=circle(p,0,0,i?3.5:5,white)
-      const bits=Array.from({length:i?4:9},(_,j)=>rect(p,0,0,i?4:6,j%2?2:3,1,white))
-      return {p,trail,glow,core,bits}
+    const rows=frames.map((f,i)=>{
+      const g=group(sequence,0,0,'event-row')
+      const row=group(highlights,0,0)
+      const band=rect(row,8,0,w-16,0,0,'transparent',{class:'band'})
+      const edge=rect(row,8,0,6,0,0,routeColor(f))
+      const marker=circle(g,41,0,pair?21:17,'none')
+      const number=label(g,41,pair?8:7,pad(i+1),pair?22:18,quiet,720)
+      const dir=Math.sign(f.b-f.a),x=lane(f.a)+side*dir,dest=lane(f.b)-side*dir
+      const type=kind(f,i)
+      const line=arrow(g,[[x,0],[dest,0]],type)
+      const width=Math.abs(dest-x)-22
+      const size=pair?27:n>=5?18.5:22
+      const parts=wrap(f.label,width/(size*.56))
+      // Give a long, undivided identifier enough room over its own arrow.
+      const text=group(g,0,0,'message-label')
+      parts.forEach((v,j)=>{
+        const el=fitted(text,(x+dest)/2,-12-(parts.length-1-j)*(size+1),v,size,width,ink,610,'verb')
+        attr(el,{'paint-order':'stroke',stroke:paper,'stroke-width':2.8,'stroke-linejoin':'round'})
+      })
+      // A folded UML comment explains the selected action in the unused
+      // part of the row. Its dotted connector has no arrowhead.
+      const left=Math.min(x,dest),right=Math.max(x,dest)
+      const before=left-76>=330&&(dir<0||w-24-right<330)
+      const space=(before?left-76:w-24-right)-50
+      let note
+      if(space>=280){
+        const width=Math.min(space,364)
+        const nx=before?75:w-24-width
+        const occupied=executions.some((spans,j)=>lane(j)>nx-12&&lane(j)<nx+width+12&&
+          spans.some(([l,r])=>l<=i+1&&i+1<=r))
+        if(!occupied){
+          note=group(g,nx,-44,'action-note')
+          const lineStart=before?width:0, lineEnd=(before?left-9:right+9)-nx
+          path(note,'M'+lineStart+' 31L'+lineEnd+' 44',quiet,1.8,'none',{'stroke-dasharray':'3 5'})
+          path(note,'M0 0H'+(width-14)+'l14 14V50H0Z',routeColor(f),1.5,pen('paper'))
+          path(note,'M'+(width-14)+' 0v14h14',routeColor(f),1.5,pen('source'))
+          const who=f.kind==='lost'?'Interrupted':f.to
+          fitted(note,width/2,20,who,17,width-36,routeColor(f),780,'note-actor')
+          fitted(note,width/2,41,f.operation,18,width-14,ink,620,'note-action')
+        }
+      }
+      const hit=rect(g,0,0,w,0,0,'transparent',{class:'hit'})
+      hit.addEventListener('click',()=>container.dispatchEvent(new CustomEvent('choose',{detail:i})))
+      return {g,row,band,edge,marker,number,line,text,note,hit}
     })
-    // The packet contains the actual handle, method, or data for this step.
-    // It expands out of the source and dissolves before the destination tip.
-    const packet=group(moving,0,0,'carrier')
-    const plate=rect(packet,-60,-15,120,30,10,'#09223b',{stroke:ice,'stroke-width':1.6})
-    const content=label(packet,0,6,'',17,white,710)
-    let current, frame, selected, lines=[], previousPhase, span, travelY
-    function set(i, byId) {
-      frame=frames[i]
-      selected=i
-      previousPhase=''
-      const tone=routeColor(frame), broken=frame.kind==='lost'
-      people.forEach(({g,ambient,title,role,port,orbit},j)=>{
-        const source = j===frame.a, target=j===frame.b
-        const hue=source?ice:target?(broken||frame.kind==='reject'?amber:mint):faint
-        g.setAttribute('class','actor'+(source?' sending':target?' receiving':''))
-        attr(title,{fill:source||target?white:faint})
-        attr(ambient,{fill:ink(source?'pool':target?(hue===amber?'heat':'halo'):'indigo'),opacity:source||target?1:.6})
-        attr(port,{fill:hue,opacity:source?1:0})
-        attr(g,{color:hue})
-        attr(orbit,{color:hue,opacity:source||target?1:.46})
-        if(role) {
-          attr(role,{fill:hue})
-          role.textContent=source?'SOURCE':broken?'INTERRUPTED':'DESTINATION'
+    const logicalH=top+base*frames.length+18
+    container.style.setProperty('--diagram-size',(w/16)+'rem')
+    container.style.setProperty('--fit-width',(100*w/(header+logicalH))+'cqh')
+    // Extra height in a wide view is used to separate events vertically.
+    // The font, lifeline columns and activation endpoints stay aligned.
+    let spacing
+    function resize(){
+      const stage=container.closest('.sequence')
+      if(metrics.length&&sequence.isConnected&&sequence.clientWidth>0){
+        for(const fit of metrics)fit()
+        metrics.length=0
+      }
+      const split=!pair&&stage.classList.contains('fit')&&stage.dataset.layout==='split'
+      const available=split&&sequence.clientWidth?sequence.clientHeight*w/sequence.clientWidth:logicalH
+      const pitch=Math.max(base,Math.min(210,(available-top-18)/frames.length))
+      if(spacing===pitch)return
+      spacing=pitch
+      const height=top+frames.length*pitch+18
+      attr(sequence,{viewBox:'0 0 '+w+' '+height})
+      attr(outer,{height:height-12})
+      const gap=Math.min(42,12+(pitch-base)*.3)
+      const lineY=i=>top+(i+1)*pitch-gap
+      rows.forEach(({g,row,band,edge,hit,number,marker},i)=>{
+        const y=lineY(i)
+        attr(g,{transform:'translate(0 '+y+')'})
+        attr(row,{transform:'translate(0 '+y+')'})
+        for(const item of [hit,edge,band])attr(item,{y:gap+1-pitch,height:pitch-1})
+        attr(marker,{cy:gap-pitch/2})
+        attr(number,{y:gap+(pair?8:7)-pitch/2})
+      })
+      columns.forEach(({line,spans},i)=>{
+        attr(line,{d:'M'+lane(i)+' 119V'+(height-10)})
+        for(const {bar,start,end} of spans){
+          const y=lineY(start-1)-(frames[start-1].a===i?pitch*.56:0)
+          const bottom=lineY(end-1)+(start===end||frames[end-1].a!==i?Math.min(gap+8,pitch*.45):0)
+          attr(bar,{y,height:bottom-y})
         }
       })
-      rows.forEach(({g,frame:band,edge,n,caption,marker,done},j)=>{
-        const active=j===i, past=j<i
-        const accent=routeColor(frames[j])
-        g.dataset.status=active?'current':past?'past':'future'
-        attr(g,{color:active?accent:past?'#7babc6':'#607698'})
-        attr(band,{fill:active?ink('focus'):'transparent'})
-        attr(n,{fill:active?'#081626':past?ice:faint})
-        attr(marker,{fill:active?accent:'#182b47'})
-        attr(caption,{fill:active?white:past?'#cad9ed':'#adbfdc','font-weight':active?740:540})
-        attr(edge,{opacity:active?1:0})
-        attr(done,{opacity:past?1:0})
+    }
+    if(window.ResizeObserver&&!pair)new ResizeObserver(resize).observe(sequence)
+
+    const link=group(board,0,0,'active-route')
+    const moving=group(board,0,0,'data-stream')
+    const particles=[moving,sequence].map((where,i)=>{
+      const p=group(where,0,0,'data-pulse')
+      const trail=path(p,'','currentColor',i?4:6,'none',{'stroke-linecap':'round'})
+      const glow=circle(p,0,0,i?14:22,fill('shine'))
+      const core=circle(p,0,0,i?4.6:6,'currentColor',{stroke:paper,'stroke-width':2})
+      return {p,trail,glow,core}
+    })
+    const packet=group(moving,0,0,'carrier')
+    const plate=rect(packet,-60,-18,120,36,13,blue,{stroke:paper,'stroke-width':2})
+    const content=label(packet,0,7,'',21,pen('on'),720)
+    let selected,frame,previousPhase,lines,span,vertical
+    function set(i,byId){
+      selected=i
+      frame=frames[i]
+      previousPhase=''
+      const tone=routeColor(frame),broken=frame.kind==='lost'
+      stepNumber.textContent=pad(i+1)+' / '+pad(frames.length)
+      people.forEach(({g,glow,title},j)=>{
+        const source=j===frame.a, target=j===frame.b
+        const hue=source?blue:target?(broken||frame.kind==='reject'?alert:green):quiet
+        attr(g,{class:'actor'+(source?' sending':target?' receiving':''),color:hue})
+        attr(glow,{fill:fill(source?'shine':hue===alert?'heat':'receive'),opacity:source||target?1:0})
+        attr(title,{fill:source||target?hue:ink,'font-weight':source||target?800:650})
+        const column=columns[j]
+        attr(column.head,{stroke:source||target?hue:rule,fill:source?pen('source'):target?pen(broken?'warning':'target'):pen('rail'),
+          'stroke-width':source||target?3:1.75})
+        for(const {bar,start,end} of column.spans){
+          const here=start<=i+1&&i+1<=end
+          const color=here?(source||target?hue:blue):pen('bar-edge')
+          attr(bar,{fill:here&&(source||target)?hue:pen('bar'),stroke:color})
+        }
       })
-      token.textContent=byId?'Continue via R1':frame.label
+      rows.forEach(({g,band,edge,number,marker,text,note},j)=>{
+        const active=j===i, past=j<i, accent=routeColor(frames[j])
+        g.dataset.status=active?'current':past?'past':'future'
+        const field=active?pen('focus-row'):paper
+        attr(band,{fill:field})
+        attr(g,{color:accent})
+        attr(number,{fill:active?pen('on'):past?green:quiet})
+        attr(marker,{fill:active?accent:past?pen('target'):pen('rail')})
+        for(const word of text.children)attr(word,{fill:active?accent:ink,stroke:field,'font-weight':active?740:610})
+        attr(edge,{opacity:active?1:0})
+        if(note)attr(note,{visibility:active?'visible':'hidden'})
+      })
+      for(const path of tracks.children){
+        const selectedLink=[frame.a,frame.b].sort().join('-')
+        attr(path,{visibility:path.dataset.link===selectedLink?'hidden':'visible'})
+      }
+      const route=connection(points,frame.a,frame.b)
+      vertical=route.length===2&&route[0][0]===route[1][0]
       link.replaceChildren()
-      const a=upper(frame.a), b=upper(frame.b)
-      const gap=pair?72*Math.sign(b-a):0
-      link.setAttribute('color',tone)
-      const line=route(link,a+gap,b-gap,106,broken,true)
-      if(pair)circle(link,a+gap,106,5,tone)
-      if(frame.kind==='reply') line.setAttribute('stroke-dasharray','8 5')
-      // Parent the pulse to its own row. The line and pulse now share a
-      // coordinate system even when a paused diagram changes layout.
+      attr(link,{color:tone,'data-from':frame.a,'data-to':frame.b})
+      const active=arrow(link,route,kind(frame,i),true)
+      circle(link,...route[0],5.5,tone)
       rows[i].g.append(particles[1].p)
-      lines=[line,rows[i].line].map(p=>({p,length:p.getTotalLength()}))
-      const parts=frame.label.split(' · ')
-      const text=byId?'R1 + C7':parts.length===1 ? frame.label :
-        frame.label.includes('tools/call')?'tools/call':(key==='discover'?parts[1]:parts[0])
-      content.removeAttribute('textLength')
-      content.textContent=text
-      const available=Math.abs(b-a)-2*Math.abs(gap)-34
-      span=Math.min(available,Math.ceil(content.getComputedTextLength())+32)
-      attr(plate,{x:-span/2,width:span,stroke:tone})
-      if(content.getComputedTextLength()>span-16) attr(content,{textLength:Math.max(1,span-16),lengthAdjust:'spacingAndGlyphs'})
-      travelY=pair?106:200
-      current=people[frame.b]
+      lines=[active,rows[i].line].map(p=>({p,length:p.getTotalLength()}))
+      for(const {p} of particles)attr(p,{color:tone})
+      content.textContent=byId?'Result + reference':packets[i]
+      span=Math.ceil(content.getComputedTextLength())+32
+      attr(plate,{x:-span/2,width:span,fill:tone})
       board.dataset.step=i+1
     }
-    function flow(j,progress) {
-      const {p,length}=lines[j], {trail,glow,core,bits}=particles[j]
-      const head=progress*length
-      const point=distance=>p.getPointAtLength(Math.max(0,distance))
+    function flow(j,progress){
+      const {p,length}=lines[j], {trail,glow,core}=particles[j]
+      const head=length*progress
+      const point=d=>p.getPointAtLength(Math.max(0,d))
       const pos=point(head)
-      const size=Math.min(clamp(progress*11),clamp((1-progress)*10))
-      if(j===0) {
-        const src=upper(frame.a),dst=upper(frame.b)
-        const lead=pair?72:0
-        const safe=Math.min(Math.abs(src-pos.x)-lead, Math.abs(dst-pos.x)-lead-14)
-        const amp=Math.min(1,clamp(safe/(span*.56)),size)
-        const rise=clamp(amp*amp)
-        attr(packet,{opacity:amp,transform:`translate(${pos.x} ${pos.y*(1-rise)+travelY*rise}) scale(${amp})`})
+      const size=Math.min(clamp(progress*9),clamp((1-progress)*8))
+      if(j===0){
+        // Near a vertical branch the packet label travels alongside the edge.
+        // On a horizontal link it grows out of the sender and clears the tip.
+        const space=vertical?18:span*.5
+        const amp=vertical?Math.min(size,clamp(progress*3.4),clamp((1-progress)*3.4)):
+          Math.min(size,clamp(head/(space+4)),clamp((length-head-12)/(space+2)))
+        const dx=vertical?(pos.x>w*.7?-1:1)*(span/2+16):0
+        attr(packet,{opacity:amp,transform:'translate('+(pos.x+dx)+' '+pos.y+') scale('+amp+')'})
       }
-      const tail=Math.min(68,length*.38)*size
+      const tail=Math.min(68,length*.33)*size
       let d=''
-      for(let n=0;n<9;n++){
-        const pt=point(head-n*tail/8)
+      for(let n=0;n<10;n++){
+        const pt=point(head-n*tail/9)
         d+=(n?' L':'M')+pt.x+' '+pt.y
       }
       attr(trail,{d,opacity:size*.85})
       for(const dot of [glow,core])attr(dot,{cx:pos.x,cy:pos.y,opacity:size})
-      bits.forEach((bit,n)=>{
-        const pt=point(head-tail*(n+1)/bits.length)
-        attr(bit,{x:pt.x-3,y:pt.y+size*(n%2?1:-1)*(3+n*.95),opacity:size*(1-n*.09)})
-      })
     }
-    function draw(t) {
-      const broken=frame.kind==='lost', bad=broken||frame.kind==='reject'
-      const phaseIndex=t<.16?0:t<.54?1:t<.79?2:3
-      const phaseName=['source','transfer','process','settled'][phaseIndex]
+    function draw(t){
+      const broken=frame.kind==='lost',bad=broken||frame.kind==='reject'
+      const part=t<.16?0:t<.54?1:t<.79?2:3
+      const phaseName=['source','transfer','process','settled'][part]
       if(previousPhase!==phaseName){
         previousPhase=board.dataset.phase=phaseName
         phase.textContent=['PREPARING','IN TRANSIT',broken?'INTERRUPTED':'PROCESSING',
-          broken?(key==='tasks'?'ROLLED BACK':'UNDELIVERED'):frame.kind==='reject'?'REJECTED':'RESULT'][phaseIndex]
-        const hue=phaseIndex<2?ice:bad?amber:mint
-        attr(phase,{fill:hue})
-        attr(operation,{fill:phaseIndex<2?white:hue})
-        operation.textContent=[frame.from+' · '+frame.name,frame.from+' → '+frame.to,
-                               frame.operation,frame.state][phaseIndex]
+          broken?(key==='tasks'?'ROLLED BACK':'UNDELIVERED'):bad?'REJECTED':'RESULT'][part]
+        const hue=part<2?blue:bad?alert:green
+        attr(phasePill,{fill:hue})
+        operation.textContent=[frame.label,frame.from+' → '+frame.to,frame.operation,frame.state][part]
         operation.removeAttribute('textLength')
-        const lineWidth=pair?456:510
-        if(operation.getComputedTextLength()>lineWidth) attr(operation,{textLength:lineWidth,lengthAdjust:'spacingAndGlyphs'})
-        rows[selected].done.setAttribute('opacity',phaseIndex===3?1:0)
+        if(operation.getComputedTextLength()>685)attr(operation,{textLength:685,lengthAdjust:'spacingAndGlyphs'})
         if(loop){
-          const state=phaseIndex===3?frame:frames[selected-1]
-          logical(state?.input.length||0)
-          last(state?.seen||0)
+          const status=part===3?frame:frames[selected-1]
+          logical(status?.input.length||0)
+          last(status?.seen||0)
+          if(modelEvidence){
+            const seen=status?.seen||0
+            const hasDLL=status?.delivered.some(item=>item.startsWith('Result C7'))
+            const hasDocs=status?.delivered.some(item=>item.startsWith('Result D4'))
+            const evidence=hasDLL?['Both signatures','from Atlas are','in the model input.']:
+              hasDocs?['The model has the','reference, but no','DLL evidence yet.']:
+              seen?['The question and','tool descriptions','are in the input.']:
+                ['The model has yet','to receive its','first input.']
+            modelEvidence.forEach((row,i)=>row.textContent=evidence[i])
+          }
         }
         for(const actor of people){
           attr(actor.work,{opacity:0})
-          actor.light.setAttribute('transform','scale(1)')
-          actor.orbit.removeAttribute('transform')
+          attr(actor.light,{transform:'scale(1)'})
           attr(actor.pulse,{opacity:0})
         }
-        moving.setAttribute('visibility',phaseIndex===1?'visible':'hidden')
-        particles[1].p.setAttribute('visibility',phaseIndex===1?'visible':'hidden')
+        for(const el of [moving,particles[1].p])attr(el,{visibility:part===1?'visible':'hidden'})
       }
-      if(phaseIndex===0){
-        const t0=t/.16
-        const source=people[frame.a]
-        attr(source.pulse,{stroke:ice,r:36+t0*24,opacity:Math.sin(Math.PI*t0)})
-        attr(source.orbit,{transform:`rotate(${-78*t0})`})
-        attr(source.light,{transform:`scale(${1+.075*Math.sin(Math.PI*t0)})`})
-        attr(source.work,{opacity:1-t0,transform:`rotate(${-90*t0})`})
-      }else if(phaseIndex===1){
+      if(part===1){
         const p=(t-.16)/.38
         const travel=p*p*(3-2*p)
         flow(0,travel)
         flow(1,travel)
-      }else if(phaseIndex===2 && !broken){
-        const t1=(t-.54)/.25
-        attr(current.orbit,{transform:`rotate(${-165*t1})`})
-        attr(current.light,{transform:`scale(${1+.08*Math.sin(Math.PI*t1)})`})
-        attr(current.work,{opacity:Math.sin(t1*Math.PI)**.45,transform:`rotate(${300*t1})`})
-        attr(current.pulse,{stroke:bad?amber:mint,opacity:1-t1,r:37+31*t1})
+      }else if(part===0||part===2&&!broken){
+        const u=part===0?t/.16:(t-.54)/.25
+        const target=people[part===0?frame.a:frame.b]
+        attr(target.pulse,{stroke:'currentColor',r:39+u*30,opacity:Math.sin(u*Math.PI)})
+        attr(target.light,{transform:'scale('+(1+.08*Math.sin(u*Math.PI))+')'})
+        attr(target.work,{opacity:Math.sin(u*Math.PI)**.45,transform:'rotate('+(320*u)+')'})
       }
       return phaseName
     }
-    // Give each interaction its own share of the available vertical space.
-    // The positions depend only on the viewport, never on the active row.
-    const lifelines=[...ladder.querySelectorAll('path')].slice(1)
-    let spacing, labelSize
-    const resize=()=>{
-      if(pair) return
-      const outer=container.closest('.sequence')
-      const wide=outer.classList.contains('fit')&&outer.dataset.layout==='split'
-      const px=sequence.clientWidth
-      if(!px) return
-      const target=wide?sequence.clientHeight*w/px:height-header
-      const pitch=Math.max(step,Math.min(94,(target-55)/rows.length))
-      const size=px<860?20:17
-      if(size!==labelSize){
-        labelSize=size
-        for(const row of rows){
-          row.caption.removeAttribute('textLength')
-          attr(row.caption,{'font-size':size})
-        }
-        // Batch text measurements to avoid a document reflow for every row.
-        const long=rows.filter(row=>row.caption.getComputedTextLength()>251)
-        for(const row of long)attr(row.caption,{textLength:251,lengthAdjust:'spacingAndGlyphs'})
-      }
-      if(pitch===spacing)return
-      spacing=pitch
-      const h=55+pitch*rows.length
-      attr(sequence,{viewBox:`0 ${header} ${w} ${h}`})
-      attr(sequence.firstElementChild,{height:h})
-      lifelines.forEach((v,i)=>attr(v,{d:`M${lower(i)} ${header+41}V${header+h-12}`}))
-      rows.forEach((row,i)=>{
-        attr(row.g,{transform:`translate(0 ${header+45+(i+.5)*pitch})`})
-        attr(row.frame,{y:-pitch/2+1,height:pitch-2})
-        attr(row.edge,{y:-pitch/2+3,height:pitch-6})
-        attr(row.rail,{y:-pitch/2,height:pitch})
-      })
-    }
-    if(window.ResizeObserver && !pair) new ResizeObserver(resize).observe(sequence)
-    return {set,draw,resize,ratio:height/w,
+    return {set,draw,resize,ratio:(header+logicalH)/w,
       description:()=>phase.textContent+' · '+operation.textContent}
   }
 
   function story(rows) {
-    let input=[], seen=0
+    let input=[], seen=0, delivered=[]
     return rows.map(row=>{
       const {from:a,to:b,label,kind,operation,state}=row.dataset
       const [from,to]=row.querySelector('.route').textContent.split(' → ')
@@ -508,8 +672,11 @@
       if(name.startsWith('Compact')) input=[]
       const start=input.length
       input=input.concat(changes)
-      if(to==='Model') seen=input.length
-      return {from,to,a:Number(a),b:Number(b),label,kind,operation,state,name,start,input,seen,
+      if(to==='Model'){
+        delivered=input
+        seen=input.length
+      }
+      return {from,to,a:Number(a),b:Number(b),label,kind,operation,state,name,start,input,seen,delivered,
         message:row.querySelector('samp').textContent,consequence:row.querySelector('p').textContent}
     })
   }
@@ -532,6 +699,8 @@
   }
 
   const symbols={
+    Light:'M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5M12 7a5 5 0 1 1 0 10a5 5 0 1 1 0 -10',
+    Dark:'M20 15A9 9 0 0 1 9 3 9 9 0 1 0 20 15Z',
     Play:'M6 4L20 12 6 20Z', Pause:'M7 5V19M17 5V19',
     Back:'M5 5V19M19 5L8 12 19 19Z', Next:'M19 5V19M5 5L16 12 5 19Z',
     Restart:'M4 10A8.3 8.3 0 1 1 5 17M4 4V10H10',
@@ -547,10 +716,13 @@
     btn.replaceChildren(icon,dom('span','',text))
     attr(btn,{'aria-label':text,title:text})
   }
-  // One preference for the whole reader, independent of playback and zoom.
-  // Some browsers isolate file URLs by path. Carry only the layout enum across
+  // The reader shares appearance settings, never playback or message data.
+  // Some browsers isolate file URLs by path. Carry only the two enumerated choices across
   // same-folder chapter links in that case, never across download or web links.
   const layoutKey='assembly-inspector.diagram-layout.v1'
+  const themeKey='assembly-inspector.diagram-theme.v1'
+  const themes=['light','dark']
+  let theme='light'
   const layouts=new Map([['auto','Auto'],['stack','Stacked'],['split','Side by side']])
   const subscribers=[]
   const localFile=location.protocol==='file:'
@@ -561,17 +733,32 @@
     try { localStorage.setItem(layoutKey,value) } catch { canStore=false }
     subscribers.forEach(update=>update(value))
   }
+  function applyTheme(value,persist=false){
+    if(!themes.includes(value))return
+    theme=value
+    document.documentElement.dataset.diagramTheme=value
+    if(persist){
+      try { localStorage.setItem(themeKey,value) } catch { canStore=false }
+    }
+    subscribers.forEach(update=>update(preference))
+  }
   function restoreChoice(){
+    let appearance='light'
     try {
+      appearance=localStorage.getItem(themeKey)||'light'
       const value=localStorage.getItem(layoutKey)
       if(layouts.has(value)) preference=value
     } catch { canStore=false }
-    const linked=new URLSearchParams(location.search).get('diagramLayout')
+    const query=new URLSearchParams(location.search)
+    const linked=query.get('diagramLayout')
+    const carry=(localFile||!canStore)&&themes.includes(query.get('diagramTheme'))
+    applyTheme(carry?query.get('diagramTheme'):appearance,carry)
     if((localFile||!canStore)&&layouts.has(linked)) saveChoice(linked)
     else subscribers.forEach(update=>update(preference))
   }
   restoreChoice()
   window.addEventListener('storage',e=>{
+    if(e.key===themeKey)applyTheme(e.newValue||'light')
     if(e.key===layoutKey && layouts.has(e.newValue)){
       preference=e.newValue
       subscribers.forEach(update=>update(preference))
@@ -591,6 +778,7 @@
     if(!/^[a-z0-9-]+\.html(?:[?#]|$)/i.test(href))return
     const url=new URL(href,location.href)
     url.searchParams.set('diagramLayout',preference)
+    url.searchParams.set('diagramTheme',theme)
     a.setAttribute('href',url.pathname.split('/').pop()+url.search+url.hash)
   }
   document.addEventListener('click',carryChoice,true)
@@ -639,6 +827,16 @@
     layoutLabel.append(dom('span','','Layout'),layout)
     commands.append(layoutLabel)
     layout.onchange=()=>saveChoice(layout.value)
+    const themeButton=make('Dark',()=>applyTheme(theme==='light'?'dark':'light',true))
+    themeButton.className='ctrl-theme'
+    const syncTheme=()=>{
+      const next=theme==='light'?'Dark':'Light'
+      buttonTitle(themeButton,next)
+      attr(themeButton,{'aria-label':'Use '+next.toLowerCase()+' theme for all diagrams',
+        title:'Use '+next.toLowerCase()+' theme for all diagrams'})
+      stage.dataset.theme=theme
+    }
+    syncTheme()
     const zoom=make('Zoom in',()=>fit(!stage.classList.contains('fit')))
     const expand=make('Expand',toggle)
     const progress=dom('input','time')
@@ -649,7 +847,7 @@
     progress.setAttribute('aria-label','Seek through the message flow')
     const pane=dom('div','board-view')
     attr(pane,{role:'region','aria-label':title+' · scrollable diagram',tabindex:'0'})
-    const scene=diagram(pane,key,actors,frames)
+    const scene=diagram(pane,key,actors,frames,JSON.parse(root.dataset.notation))
     const caption=dom('div','readout')
     caption.tabIndex=0
     const status=dom('div','scene-status')
@@ -658,9 +856,10 @@
     const summary=dom('div','step-summary')
     const route=dom('div','scene-route')
     const message=dom('samp','message')
+    const activity=dom('p','receiver-action')
     const detail=dom('p','consequence')
     const liveCount=dom('p','last-seen')
-    status.append(heading,route,message,detail,liveCount)
+    status.append(heading,route,activity,message,detail,liveCount)
     caption.append(summary)
     const history=dom('div','context-list')
     const alt=dom('label','alternative')
@@ -693,10 +892,11 @@
       const h=dialog.open?dialog.clientHeight:window.innerHeight
       const unit=parseFloat(getComputedStyle(stage).fontSize)
       const roomy=w>=Math.max(620,unit*38)
-      const wide=roomy && w>h*1.1 && (dialog.open||w*scene.ratio+unit*10>h)
+      const wide=roomy && ((w>h*1.1 && (dialog.open||w*scene.ratio+unit*10>h)) ||
+        (actors.length>2 && w>=unit*60 && w>h*.87))
       const split=preference==='split'||(preference==='auto'&&wide)
       stage.dataset.layout=split?'split':'stack'
-      stage.style.setProperty('--reading-height',(frames.length>=13?46:frames.length>=8?36:31)+'cqw')
+      stage.style.setProperty('--reading-height',(frames.length>=13?65:frames.length>=8?49:42)+'cqw')
       stage.dataset.preference=preference
       layout.value=preference
       scene.resize()
@@ -705,6 +905,7 @@
     }
     for (const control of [layout,pick,speed,progress,swap]) control.setAttribute('autocomplete','off')
     subscribers.push(()=>{
+      if(stage.dataset.theme!==theme)syncTheme()
       if(stage.dataset.preference!==preference)fit(true)
       arrange()
     })
@@ -751,6 +952,8 @@
       scene.set(index,reference)
       heading.textContent=pad(index+1)+' · '+f.name
       route.textContent=f.kind==='lost'?f.from+' × '+f.to+' · Interrupted':f.from+' → '+f.to
+      const role=f.kind==='lost'?'Interruption':f.to
+      activity.replaceChildren(dom('b','',role+' · '),document.createTextNode(f.operation))
       message.textContent=reference?'Previous response R1 + result C7 + current instructions and tool settings':f.message
       detail.textContent=reference?'The provider uses R1 to recover earlier items. The app transmits only new input and required settings. Compare the next model input with the full-history route.':f.consequence
       if(dialog.open||stage.dataset.layout==='split')caption.scrollTop=0

@@ -2,6 +2,7 @@
 from lxml import etree as x
 from .assets import require
 from .storyboard import CUES, columns, cue
+from .interaction import notation
 
 # Each event identifies sender, recipient, operation, payload, outcome, and
 # optional additions to the conceptual model input. These are teaching traces.
@@ -48,7 +49,7 @@ def loop(hosted):
            event(API, MODEL, "Run inference 2", "Earlier input + request D4 + result D4",
                  "The model can use the documentation. It still needs evidence from the local binary.")] if hosted else []),
         event(MODEL, API, "Propose a local operation", CALL, "The service cannot inspect the user's file using the hosted search.", CALL),
-        event(API, APP, "Return the pending call", "Response R1 · " + ("visible D4 items and " if hosted else "") + "call C7",
+        event(API, APP, "Request local approval", "Response R1 · " + ("visible D4 items and " if hosted else "") + "call C7",
               "The service in this example returns public tool items. Providers differ in what they expose. The model input is not echoed in full."),
         event(APP, "MCP client", "Review the proposed arguments", "C7 · permission granted once for the practice file",
               "The harness checks the selected origin, schema and user decision. A refusal here would stop dispatch."),
@@ -170,6 +171,7 @@ def expand(body):
         title, events = TRACES[key]
         root = x.Element("section", {"class":"motion", "data-sequence":key, "aria-label":title})
         root.set("data-actors", columns(key))
+        root.set("data-notation", notation(key))
         require(len(CUES[key]) == len(events), "Missing operation cues")
         x.SubElement(root, "h3").text = title
         x.SubElement(root, "p", {"class":"motion-note"}).text = (

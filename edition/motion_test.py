@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 from .assets import ED, read, require
 from .motion import TRACES, expand
 from .storyboard import ACTORS, CUES, PORTS
+from .interaction import ASYNCHRONOUS, EXECUTIONS
 
 # Exercise rendered controls and geometry, not an exported animation API.
 # Each frame is selected with reduced motion enabled. Sample the full motion
@@ -24,16 +25,26 @@ WALK = """root => {
     const line=current.querySelector('path')
     const origin=line.getPointAtLength(0)
     const end=line.getPointAtLength(line.getTotalLength())
-    const xs=many('.lifelines circle').map(e=>e.cx.baseVal.value)
+    const xs=many('.lifeline').map(e=>e.getPointAtLength(0).x)
+    const tip=current.querySelector('.arrowhead')
+    const visibleNote=current.querySelector('.action-note')
+    const highlight=one('.active-route')
     const nearest=x=>xs.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b)
     return {
       stable:JSON.stringify(positions())===fixed,
       names:positions().map(p=>p[0]),
       a:one('.sending').dataset.name, b:one('.receiving').dataset.name,
       selected:rows.indexOf(current),
-      horizontal:origin.y===end.y && Math.abs(end.x-origin.x)>50,
+      horizontal:Math.abs(origin.y-end.y)<1e-4 && Math.abs(end.x-origin.x)>50,
       lanes:[xs.indexOf(nearest(origin.x)),xs.indexOf(nearest(end.x))],
-      lost:Math.abs(nearest(end.x)-end.x)>5,
+      lost:Math.abs(nearest(end.x)-end.x)>16,
+      action:[...current.querySelectorAll('.verb')].map(e=>e.textContent).join(' '),
+      head:tip.dataset.type, dashed:!!line.getAttribute('stroke-dasharray'),
+      fromBar:Math.abs(Math.abs(nearest(origin.x)-origin.x)-8)<1e-4,
+      onBar:Math.abs(Math.abs(nearest(end.x)-end.x)-8)<1e-4,
+      receiver:visibleNote?.querySelector('.note-action').textContent,
+      route:[Number(highlight.dataset.from),Number(highlight.dataset.to)],
+      activations:many('.activation').length, lanesShown:many('.participant-name').length,
       past:many('.event-row[data-status=past]').length,
       future:many('.event-row[data-status=future]').length,
       count:many('.context-list li').length,
@@ -66,6 +77,18 @@ def exercise(page, expected):
             require(row["horizontal"] and row["lanes"]==[actors.index(origin),actors.index(target)],
                     where+" · reversed or misplaced arrow")
             require(row["lost"]==(CUES[key][i][-1]=="lost"),where+" · interruption")
+            kind=CUES[key][i][3] if len(CUES[key][i])==4 else "send"
+            tip=kind if kind in ("lost","reply") else (
+                "async" if kind=="signal" or i+1 in ASYNCHRONOUS.get(key,[]) else "call")
+            require(row["head"]==tip and row["dashed"]==(kind=="reply" or kind=="lost" and key=="lost"),
+                    where+" · arrow notation")
+            require(row["fromBar"] and row["onBar"]==(kind!="lost"),where+" · execution edges")
+            require(row["activations"]==sum(map(len,EXECUTIONS[key])) and row["lanesShown"]>=len(actors),
+                    where+" · missing execution or header")
+            require(row["route"]==row["lanes"] and row["action"]==CUES[key][i][0],
+                    where+" · map or action disagreement")
+            if row.get("receiver") is not None:
+                require(row["receiver"]==CUES[key][i][1],where+" · wrong note")
             require(row["selected"]==row["past"]==i and row["future"]==len(rows)-i-1,
                     where+" · sequence position")
             require(row["fact"]==packet and row["result"]==CUES[key][i][2],where+" · wrong operation")
@@ -110,7 +133,7 @@ def flights(page):
           const seek=t=>{input.value=t;input.dispatchEvent(new Event('input'))}
           const expected=['source','transfer','transfer','transfer','process','settled']
           for(let j=0;j<input.max;j+=1000){
-            let x0,dir
+            let prior=-1
             for(const [k,t] of [85,280,350,420,650,905].entries()){
               seek(j+t)
               const carrier=one('.carrier'), current=one('.event-row[data-status=current]')
@@ -122,9 +145,18 @@ def flights(page):
                 const arrow=current.querySelector('path').getBoundingClientRect()
                 const dot=one('.order-chart .data-pulse circle').getBoundingClientRect()
                 if(Math.abs(dot.y+dot.height/2-arrow.y)>0.5)return [j,t,'pulse off its row']
-                const cx=carrier.transform.baseVal.getItem(0).matrix.e
-                if(t===280){x0=cx;dir=Math.sign(b-a)}
-                if(t>280 && (cx-x0)*dir<=0)return [j,t,'travel']
+                // A network link can be vertical or bend. Sample the
+                // actual path, then check the simultaneous UML arrow.
+                const route=one('.active-route path'),length=route.getTotalLength()
+                const p=(t/1000-.16)/.38, along=p*p*(3-2*p)
+                const expected=route.getPointAtLength(along*length)
+                const pulse=one('.data-stream .data-pulse circle')
+                const attrs=['cx','cy'].map(k=>Number(pulse.getAttribute(k)))
+                if(Math.hypot(expected.x-attrs[0],expected.y-attrs[1])>.1)return [j,t,'network path']
+                const seq=current.querySelector('.message-line'), at=seq.getPointAtLength(along*seq.getTotalLength())
+                const seqX=Number(one('.order-chart .data-pulse circle').getAttribute('cx'))
+                if(Math.abs(seqX-at.x)>.1 || along<=prior)return [j,t,'travel']
+                prior=along
                 if(t===350 && Number(carrier.getAttribute('opacity'))<.85)return [j,t,'midpoint']
               } else if(getComputedStyle(carrier).visibility!=='hidden')return [j,t,'lingering payload']
               if(t===650){
@@ -186,6 +218,101 @@ def run():
             require(p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),str(w))
         require(not errors,str(errors))
         browser.close()
+
+
+def appearance(page, origin):
+    """Use public controls, measured paths and computed colors in both themes."""
+    page.goto(origin+'single-file.html')
+    first=page.locator('.ctrl-theme').first
+    require(page.locator('.sequence[data-theme=light]').count()==13, "Light default")
+    page.locator('[data-sequence=chain] .jump').select_option('11')
+    for mode in ('light','dark'):
+        if mode=='dark':
+            first.click()
+        require(page.locator(f'.sequence[data-theme={mode}]').count()==13, "Shared theme")
+        require(page.locator('[data-sequence=chain] .jump').input_value()=='11', "Theme reset step")
+        result=page.evaluate("""()=>{
+          const rgb=c=>c.match(/[0-9.]+/g).slice(0,3).map(Number)
+          const light=c=>rgb(c).reduce((s,v,i)=>{
+            v/=255
+            return s+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+          },0)
+          const contrast=(a,b)=>{
+            const x=light(a)+.05,y=light(b)+.05
+            return Math.max(x/y,y/x)
+          }
+          let edges=0,ratios=[],notes=0
+          for(const node of document.querySelectorAll('section.motion')){
+            const key=node.dataset.sequence
+            const actors=[...node.querySelectorAll('.actor')].map(e=>{
+              const m=e.transform.baseVal.getItem(0).matrix
+              return [m.e,m.f]
+            })
+            const connections=[...node.querySelectorAll('.connections [data-link]')]
+            const rows=[...node.querySelectorAll('details li')]
+            const declared=new Set(rows.map(r=>[r.dataset.from,r.dataset.to].sort().join('-')))
+            if(connections.length!==declared.size)return [key,'edge count']
+            for(const path of connections){
+              const id=path.dataset.link
+              if(!declared.delete(id))return [key,'invented edge',id]
+              const len=path.getTotalLength(), endpoints=id.split('-').map(Number)
+              for(let i=0;i<41;i++){
+                const pt=path.getPointAtLength(len*i/40)
+                for(const [j,[x,y]] of actors.entries()){
+                  if(endpoints.includes(j))continue
+                  if(Math.abs(x-pt.x)<55&&Math.abs(pt.y-y)<48)return [key,'crosses actor',id,j]
+                }
+              }
+              edges++
+            }
+            if(key==='chain'){
+              const [dll,client,host,service,model,search]=actors
+              if(!(dll[0]===host[0]&&client[0]===host[0]&&dll[1]>client[1]&&client[1]>host[1]&&
+                   service[0]===search[0]&&search[1]>service[1]&&service[0]>host[0]&&
+                   model[0]>service[0]&&model[1]===service[1]))return [key,'wrong topology']
+            }
+            const color=(selector,prop)=>getComputedStyle(node.querySelector(selector))[prop]
+            for(const selector of ['.ctrl-theme','.ctrl-play','.jump','.rate','.arrangement','.message','.readout']){
+              ratios.push(contrast(color(selector,'color'),color(selector,'backgroundColor')))
+            }
+            const face=color('.order-chart>rect','fill')
+            for(const row of node.querySelectorAll('.event-row')){
+              const index=Array.from(node.querySelectorAll('.event-row')).indexOf(row)
+              const background=getComputedStyle(node.querySelectorAll('.band')[index]).fill
+              for(const word of row.querySelectorAll('.verb')){
+                ratios.push(contrast(getComputedStyle(word).fill,background))
+                const bar=row.querySelector('.message-line'), width=bar.getTotalLength()
+                if(!row.querySelector('.arrowhead[data-type=lost]')&&
+                   word.getComputedTextLength()>width-5)return [key,index,'label outside activation',word.textContent]
+              }
+              if(contrast(getComputedStyle(row.querySelector('.message-line')).stroke,background)<3)
+                return [key,'arrow contrast',index]
+              if(row.querySelector('.action-note'))notes++
+            }
+            if(contrast(color('.lifeline','stroke'),face)<3)return [key,'lifeline contrast']
+          }
+          return [true,edges,Math.min(...ratios),notes]
+        }""")
+        require(result[0] is True and result[2]>=4.5,mode+" · "+str(result))
+        print(f"PASS · {mode} · {result[1]} graph connections · {result[3]} action notes · "
+              f"lowest sampled text contrast {result[2]:.2f} to 1")
+    page.reload()
+    require(page.locator('.sequence[data-theme=dark]').count()==13,"Theme lost on reload")
+    page.goto(origin+'introduction.html')
+    require(page.locator('.sequence[data-theme=dark]').count()==3,"Dark preference lost")
+    page.locator('[data-sequence=chain] .ctrl-expand').click()
+    expanded=page.locator('dialog[open] .sequence')
+    require(expanded.get_attribute('data-theme')=='dark',"Expanded theme")
+    expanded.locator('.ctrl-theme').click()
+    require(page.locator('.sequence[data-theme=light]').count()==3,"Light theme in dialog")
+    page.keyboard.press('Escape')
+    for key,first_dll in [('chain',18),('agent',14)]:
+        scene=page.locator('[data-sequence='+key+']')
+        for step in (first_dll-1,first_dll,first_dll+2,first_dll-2):
+            scene.locator('.jump').select_option(str(step-1))
+            require(('Both signatures' in scene.locator('.role-note').text_content())==(step>=first_dll),
+                    'Evidence changed before or after actual inference')
+    print("PASS · appearance across chapters, reload and dialog · evidence at model delivery")
 
 
 def layouts(page, origin):
@@ -330,6 +457,7 @@ def integrated(candidate):
                 page.evaluate('window.dispatchEvent(new Event("afterprint"))')
                 require(not page.locator("section.motion>details[open]").count(),"Print state was lost")
             if enabled:
+                appearance(page,origin)
                 layouts(page,origin)
             ctx.close()
         # A cookie/storage policy must leave playback and navigation usable.
@@ -340,12 +468,15 @@ def integrated(candidate):
         page.on("pageerror",lambda e:problems.append(str(e)))
         page.goto(origin+'introduction.html')
         page.locator('.arrangement').first.select_option('stack')
+        page.locator('.ctrl-theme').first.tap()
         page.locator('.ctrl-next').first.tap()
         require(page.locator('.jump').first.input_value()=='1',"Touch step failed")
         page.locator('a[href^="json-rpc.html"]').first.tap()
         page.wait_for_url('**/json-rpc.html*')
         require(page.locator('.arrangement').first.input_value()=='stack',"Offline choice lost")
         require('diagramLayout=stack' in page.url,"Missing storage fallback")
+        require('diagramTheme=dark' in page.url and page.locator('.sequence[data-theme=dark]').count()==1,
+                "Missing theme fallback")
         ctx.close()
         browser.close()
         require(not problems,str(problems[:5]))

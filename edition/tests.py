@@ -71,12 +71,45 @@ class Contracts(unittest.TestCase):
             for i,(sender,recipient,*_) in enumerate(steps):
                 event=cue(key,i,sender,recipient)
                 self.assertNotEqual(event["data-from"],event["data-to"])
-                self.assertIn(event["data-kind"],("send","reply","lost","reject"))
+                self.assertIn(event["data-kind"],("send","reply","lost","reject","signal"))
         self.assertEqual(ACTORS["discover"],["Client","Server"])
         self.assertEqual([cue("discover",i,*e[:2])["data-from"]
                           for i,e in enumerate(TRACES["discover"][1])],["0","1"]*3)
         self.assertEqual(CUES["lost"][2][-1],"lost")
         self.assertEqual(CUES["sandbox"][-1][-1],"reject")
+
+    def test_interaction_notation(self):
+        from .motion import TRACES
+        from .interaction import notation
+        from .storyboard import ACTORS, CUES, cue
+        for key, (_, steps) in TRACES.items():
+            overlay=json.loads(notation(key))
+            spans=overlay["executions"]
+            self.assertEqual(len(spans),len(ACTORS[key]))
+            self.assertEqual(len(overlay["packets"]),len(steps))
+            for lane in spans:
+                previous=0
+                for a,b in lane:
+                    self.assertTrue(previous<a<=b<=len(steps),(key,lane))
+                    previous=b
+            for i,(sender,recipient,*_) in enumerate(steps,1):
+                event=cue(key,i-1,sender,recipient)
+                for port in ("data-from","data-to"):
+                    if port=="data-to" and event["data-kind"]=="lost":
+                        continue
+                    self.assertTrue(any(l<=i<=r for l,r in spans[int(event[port])]),(key,i,port))
+                self.assertNotIn(" · ",event["data-label"])
+                self.assertTrue(event["data-operation"] and event["data-state"])
+            for i in overlay["asynchronous"]:
+                self.assertTrue(1<=i<=len(steps))
+        worker=ACTORS["tasks"].index("Worker")
+        self.assertEqual(json.loads(notation("tasks"))["executions"][worker],[[4,4],[7,7]])
+        self.assertIn("approval",CUES["chain"][11][0])
+        self.assertEqual(CUES["context"][4][-1],"signal")
+        self.assertEqual(CUES["cancel"][2][-1],"signal")
+        self.assertEqual(CUES["cancel"][1][-1],"signal")
+        self.assertEqual(CUES["http"][3][-1],"signal")
+        self.assertEqual(CUES["rpc"][-1][-1],"signal")
 
     def test_group_scope(self):
         self.m["chapters"][7]["status"] = "planned"

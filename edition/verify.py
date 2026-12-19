@@ -72,6 +72,7 @@ def verify(out, archive=None):
             require(not doc.xpath('//figure[@data-action!="read"]'), "Misplaced replay step")
     from .motion import TRACES
     from .storyboard import columns, cue
+    from .interaction import notation
     placed = [sc for d in docs.values() for sc in d.xpath('//section[@class="motion"]')]
     require(sorted(sc.get("data-sequence","") for sc in placed)==sorted(TRACES),
             "Each illustrated sequence must occur once")
@@ -81,6 +82,7 @@ def verify(out, archive=None):
                 "Name the diagram in both reading modes")
         key=sc.get('data-sequence')
         require(sc.get("data-actors")==columns(key),"Fixed participants changed in "+title)
+        require(sc.get("data-notation")==notation(key),"Interaction notation changed in "+title)
         rows=sc.xpath("./details[@open]/ol/li")
         require(len(rows)==len(events), "Missing transcript steps in "+title)
         for i,(row,(a,b,operation,message,outcome,additions)) in enumerate(zip(rows,events,strict=True)):
