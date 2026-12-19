@@ -7,9 +7,9 @@ import json
 PORTS = {"Server stdin":"Server", "Server stdout":"Server", "Server stderr":"Server",
          "Client parser":"Client"}
 ACTORS = {
-    "context": ["User", "App harness", "Input builder", "LLM"],
-    "agent": ["App harness", "MCP client", "Assembly Inspector", "Inference service", "LLM"],
-    "chain": ["App harness", "MCP client", "Assembly Inspector", "Inference service", "Hosted search", "LLM"],
+    "context": ["User", "Agent harness", "Input builder", "LLM"],
+    "agent": ["Agent harness", "MCP client", "Assembly Inspector", "Inference service", "LLM"],
+    "chain": ["Agent harness", "MCP client", "Assembly Inspector", "Inference service", "Hosted search", "LLM"],
     "rpc": ["Caller", "Service"],
     "discover": ["Client", "Server"],
     "stdio": ["Client", "Server", "Diagnostic reader"],
@@ -167,7 +167,7 @@ def cue(key, index, sender, receiver):
                   "data-operation": operation, "data-state": state,
                   "data-kind": kind[0] if kind else "send"}
     # Playback must survive editing a title or translating the message.
-    if key in ("agent", "chain") and (sender, receiver) == ("App harness", "Inference service"):
+    if key in ("agent", "chain") and (sender, receiver) == ("Agent harness", "Inference service"):
         attributes["data-context-action"] = "initial" if index == 4 else "continue"
     if key == "context" and index == len(CUES[key]) - 1:
         attributes["data-context-action"] = "compact"

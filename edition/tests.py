@@ -67,11 +67,11 @@ class Contracts(unittest.TestCase):
         from .motion import TRACES
         from .storyboard import ACTORS, CUES, heading
         self.assertEqual(list(map(heading,ACTORS["chain"])),
-                         ["App Harness","MCP Client","Assembly Inspector","Inference Service","Hosted Search","LLM"])
+                         ["Agent Harness","MCP Client","Assembly Inspector","Inference Service","Hosted Search","LLM"])
         for key,(title,steps) in TRACES.items():
             if "LLM" in ACTORS[key]:
                 self.assertEqual(ACTORS[key][-1],"LLM")
-            self.assertIn(ACTORS[key][0],("User","App harness","Host","Client","Caller","Legacy client"))
+            self.assertIn(ACTORS[key][0],("User","Agent harness","Host","Client","Caller","Legacy client"))
             for i,(_,_,name,packet,consequence,items) in enumerate(steps):
                 copy=" ".join([title,name,packet,consequence,*items,*CUES[key][i],PACKETS[key][i]])
                 self.assertNotRegex(copy,r"\b(?:R1|D4|C7|S1|S2)\b",(key,i))

@@ -20,7 +20,7 @@ RESULT = ("The inspection found two Atlas.Reader.ReadAsync overloads. One takes 
 DOC = "The model proposes looking up CancellationToken in the .NET reference."
 FACT = "The documentation says a CancellationToken carries a request to stop an operation."
 ANSWER = "This DLL declares an overload with a CancellationToken as the second parameter."
-APP, API, MODEL, MCP = "App harness", "Inference service", "LLM", "Assembly Inspector"
+APP, API, MODEL, MCP = "Agent harness", "Inference service", "LLM", "Assembly Inspector"
 
 
 def loop(hosted):

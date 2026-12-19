@@ -145,7 +145,7 @@
       shape('M-52 -24L-10 -38 4 25 -37 36Z',panel)
       page(-13,-3,'DLL')
       glass(19,10)
-    }else if(name==='App harness'||name==='Host'){
+    }else if(name==='Agent harness'||name==='Host'){
       laptop()
       stroke('M-36 -16H36',snow,1.4)
       for(const x of [-29,-22,-15])dot(x,-22,1.7,snow,'none')
