@@ -1,0 +1,1066 @@
+{
+  "inventory_sha256": "c6adb925be0293d54d0e6686df66291c28ffbaaca5a2e155f2fb8f7ef04ff1f2",
+  "author": "Primary textbook author and coordinating revision agent",
+  "reviewer": "Independent instructional reviewer, separate AI agent",
+  "decision": "recommend review",
+  "limits": [
+    "This is an instructional assessment for human editorial review. No human learner or publication decision is represented.",
+    "I read the supplied HTML and used Linux Chromium with a locally fulfilled origin. Small and large browser viewports do not establish physical-device behavior or local-file permissions.",
+    "I traced the Windows desktop, three shell routes and both debuggers from the printed procedures. I did not perform native installations, sign-ins, IDE sessions, Windows filesystem trials, external host comparisons or live model requests.",
+    "The questions concern what the lessons enable a reader to explain or verify. Expected application outputs come from the reader material. Build, protocol and execution evidence belong to the separate technical review.",
+    "The small-screen fit view is an overview. Use the outcome line, zoom or numbered transcript for the dense six-participant trace. Back and Forward restored the book-wide layout consistently in the tested Chromium views."
+  ],
+  "unresolved_blockers": [],
+  "observations": [
+    {
+      "page": "preface",
+      "goal": "scope",
+      "section": "build",
+      "passage": "We will make the request ourselves before asking a coding assistant to do it.",
+      "question_or_action": "What does the second program let a reader check independently?",
+      "answer_and_evidence": "Compare the argument at the sending client and at the receiving server. A difference locates a change during the exchange. A shared spelling points further back toward the input.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "audience",
+      "goal": "starting-point",
+      "section": "starting-point",
+      "passage": "Predicting the single match, WriteFile, is the kind of reasoning we will use throughout the book.",
+      "question_or_action": "Does the opening require a reader to know a debugger or JSON already?",
+      "answer_and_evidence": "No. Replacing Read with Write in the three-name prefix example leaves one match. A concrete prediction provides an entry point before the terminal, C# or debugging work.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "reading-guide",
+      "goal": "three-workspaces",
+      "section": "repetition",
+      "passage": "Run each command-line exercise in all three tabs.",
+      "question_or_action": "What should be fresh for a repeat, and what must stay open?",
+      "answer_and_evidence": "Use separate Windows Terminal workspaces for Command Prompt, PowerShell 7 and Git Bash. Repeat the same cases in fresh processes, retaining one child for a connected exchange. Keep the per-shell logs and immediate exit statuses separate.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "companions",
+      "goal": "recovery",
+      "section": "recover",
+      "passage": "If the archive covers an earlier stage, compare only the parts that should still agree.",
+      "question_or_action": "How should I investigate a new client that returns zero after my edit?",
+      "answer_and_evidence": "Use a completed stage as a comparison in new folders. Repeat the same term and build there. If both copies fail, check the selected SDK, package access, workspace and sample before changing more code.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "find-active-tool",
+      "section": "paths",
+      "passage": "The first match normally wins.",
+      "question_or_action": "Why might an installed launcher work in only two tabs?",
+      "answer_and_evidence": "Compare where.exe, Get-Command with -All and type -a from the three Tool Check folders. Matching the first resolved path with the reported version narrows the search to a stale PATH, alias or profile before changing installations.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "update-or-install",
+      "section": "terminal",
+      "passage": "For an update, save your work, close the product and use the channel that supplied it.",
+      "question_or_action": "The Store is blocked. Should I replace an existing stable Terminal?",
+      "answer_and_evidence": "Keep the working copy after checking About and the profiles. If servicing is needed, use its approved channel or IT. The signed bundle procedure covers authorized direct installation, publisher checks and a second About check.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "corporate-sign-in",
+      "section": "accounts",
+      "passage": "A signed-in profile beside a locked feature may indicate a missing seat, unapproved organization access or a policy restriction.",
+      "question_or_action": "Where does the reader check which account the browser returned?",
+      "answer_and_evidence": "Reopen the initiating application and check its profile, organization and feature selector. A wrong identity calls for a new sign-in. A correctly signed-in but locked feature warrants checking the seat and policy with the administrator.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "readiness",
+      "section": "recap",
+      "passage": "A first package restore and a real browser connection still lie ahead.",
+      "question_or_action": "What is still unproved after the three SDK inventories and Inspector version checks?",
+      "answer_and_evidence": "They show the advertised tools are available to the profiles. A real package restore, browser connection and search await a project. The recap also asks for the editor components and allows the assistant sign-ins to wait.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "terminal-and-three-verified-profiles",
+      "section": "terminal",
+      "passage": "Changing a profile name changes its label. The command line determines which program starts.",
+      "question_or_action": "How can I identify a tab labelled PowerShell 7 which reports Desktop and 5.1?",
+      "answer_and_evidence": "The version and edition reveal Windows PowerShell. Select the profile that starts pwsh.exe and check again for Core and 7.x. The other rows distinguish cmd.exe and the Bash, Git for Windows and platform outputs.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prerequisites",
+      "goal": "managed-deployment",
+      "section": "sdk",
+      "passage": "A catalog entry for “.NET 10” alone could supply a runtime or a different SDK.",
+      "question_or_action": "What should a reader request if only the runtime appears in the corporate catalog?",
+      "answer_and_evidence": "Ask IT for SDK 10.0.405 for the processor and an ordinary-account launcher in all three profiles. Keep unrelated versions. Check lists and architecture after deployment and reserve selection in the workspace for the later project.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "managed-install",
+      "goal": "denial-and-resume",
+      "section": "resume",
+      "passage": "Then resume at the action that failed, checking for a partial change before repeating it.",
+      "question_or_action": "What should I do after an approved installer is denied permission?",
+      "answer_and_evidence": "Stop, give support the sanitized stage, publisher, build and error, and retain the existing configuration. After IT acts, reopen as the usual user, repeat the capability checks in each folder and resume from the failed action.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "purpose-and-roles",
+      "section": "two-loops",
+      "passage": "The MCP client assigns its own ID 3 to tools/call.",
+      "question_or_action": "Who turns proposed C7 into evidence about the local file?",
+      "answer_and_evidence": "The harness checks the proposal and approval. The client sends request 3. SearchApi obtains the admitted sample and calls AssemblyMetadata.Search. Reply 3 can be attached to C7. The file receives no request and neither overload executes.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "context-before-inference",
+      "section": "intro-model",
+      "passage": "At which step can the model first use the declarations?",
+      "question_or_action": "Pause after the result is added and compare the next input with the later summary.",
+      "answer_and_evidence": "The readout starts with one item. At step 6 the application has added the evidence and the last input still has four items. At step 7 the model receives six. Compaction leaves the rule and a summary without the signatures.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "harness-and-provider",
+      "section": "two-loops",
+      "passage": "A reference can save sending the same bytes.",
+      "question_or_action": "Compare the two continuations after the documentation lookup and local tool result.",
+      "answer_and_evidence": "After D4, the service returns R1 with C7 pending. I paused at the client’s receipt of reply 3, then followed the result to the harness. Step 17 distinguishes the four items recovered via R1. At step 18 both continuations supply the same eight items to inference 3.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "retrieval-and-memory",
+      "section": "retrieval",
+      "passage": "A highly relevant passage from the wrong year can still lead to an incorrect answer.",
+      "question_or_action": "Can I reuse an earlier finding that Atlas accepts a token?",
+      "answer_and_evidence": "Check the stored note against its source file, version, date and current permission. As with the warranty example, relevance alone cannot establish that retrieved text applies. Obtain the current evidence again if necessary.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "isolation-and-cost",
+      "section": "isolation",
+      "passage": "Without the association we cannot safely attribute a delay to that search.",
+      "question_or_action": "Does a slow answer prove that a shell-confined inspection was slow?",
+      "answer_and_evidence": "Check how the MCP process was launched and which restrictions apply. Pair request 3 with C7, then separate time spent on discovery, approval, provider processing, inspection and continuation. A local trace covers only part of the turn.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "limits-of-evidence",
+      "section": "evidence",
+      "passage": "Scanning declarations in one library does not reproduce that decision.",
+      "question_or_action": "Two rows exist, but the second belongs to Atlas.ArchiveReader. Can the proposed call be justified?",
+      "answer_and_evidence": "No. The second row must describe the intended declaring type and parameters. Even the correct sample requires a check of the selected reference and receiver type for binding and a separate behavioral test for cancellation.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "introduction",
+      "goal": "route-through-book",
+      "section": "map",
+      "passage": "The next two chapters separate the general problem of matching questions to replies from the particular vocabulary used by MCP.",
+      "question_or_action": "Where does the reader first create a project, and why wait?",
+      "answer_and_evidence": "The map links correlation, then discovery and invocation, to Chapter 4’s empty-folder build and direct search. I navigated between those theory chapters, changing layouts and checking that the current preference remained consistent when returning to the earlier diagrams.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "correlate-replies",
+      "section": "matching",
+      "passage": "The string \"2\" and the number 2 are different IDs.",
+      "question_or_action": "When the first return arrow carries 42 and 5, which sum remains open?",
+      "answer_and_evidence": "Request 41 for 20 plus 2 still awaits 22. The caller can assign 5 to 42 from the ID alone. The transfer exercise also keeps integer 8 distinct from string 8.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "result-or-error",
+      "section": "failure",
+      "passage": "A response contains either result or error.",
+      "question_or_action": "Why does request D succeed when its returned value is zero?",
+      "answer_and_evidence": "D has a present numeric result for equal operands. C instead has a matching error with code -32601 for the misspelt operation. Both close an outstanding request.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "json-rpc",
+      "goal": "notification",
+      "section": "notification",
+      "passage": "The receiver must not reply, even if it cannot carry out the operation.",
+      "question_or_action": "Does the worksheet need a third reply to acknowledge the units change?",
+      "answer_and_evidence": "The units message omits id, so only the two row requests have reply slots. Silence says nothing about whether the display changed.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "schema-and-call",
+      "section": "catalog",
+      "passage": "The separate required array makes both fields mandatory.",
+      "question_or_action": "Stop after reply 2. Can the client draw a form, and can it answer the overload question?",
+      "answer_and_evidence": "The returned schema supplies required text fields path and nameContains. The diagram still reports zero handler calls. Request 3 supplies the two arguments to search_api under tools/call. Only its reply carries the declarations.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "capabilities",
+      "section": "discovery",
+      "passage": "The server must implement discovery. The client may use it.",
+      "question_or_action": "May a compatible client start with a list request?",
+      "answer_and_evidence": "Yes. Each request carries its revision and client capabilities. Discovery can establish tools support without naming a tool, and the historical initialization sequence belongs to an earlier revision.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "stdio-and-lifetime",
+      "section": "streams",
+      "passage": "This continuity does not create an MCP protocol session.",
+      "question_or_action": "Can the child infer an earlier input capability after the next request advertises none?",
+      "answer_and_evidence": "It can retain the trusted bytes but must honor the new request’s metadata. Messages use one UTF-8 line on standard input and output. A diagnostic sent to the reply parser instead of standard error can disrupt the next response.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "mcp",
+      "goal": "other-primitives",
+      "section": "purpose",
+      "passage": "Obtaining the message leaves the host with a decision about whether to submit it to a model.",
+      "question_or_action": "Which request retrieves an old observation and which performs a new search?",
+      "answer_and_evidence": "A resource URI identifies the saved report if retained. A tool call can inspect the selected file again. A prompt yields proposed messages and provides no independent evidence about either file.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "project-creation",
+      "section": "project",
+      "passage": "A successful command should place Inspector.slnx beside global.json.",
+      "question_or_action": "How can the learner tell the console template exists and is part of the solution?",
+      "answer_and_evidence": "After selecting 10.0.405, check the root solution and the generated Program.cs and Server.csproj under Server. Adding the project makes its relative path appear in the solution. A file on disk alone gives no such assurance.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "metadata-call",
+      "section": "call",
+      "passage": "Search is a static method, so you call it on the type without constructing an object.",
+      "question_or_action": "Which program runs and what do the two uses of using accomplish?",
+      "answer_and_evidence": "Server.dll executes. The import shortens the helper’s name. The using declaration owns the open sample stream and disposes it on leaving scope. The static helper searches declarations for the fragment, leaving both ReadAsync overloads unexecuted.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "allowed-data",
+      "section": "access",
+      "passage": "At startup, before accepting requests, the server will read Atlas.dll from that directory into memory.",
+      "question_or_action": "Can a client switch to another file with the same base name?",
+      "answer_and_evidence": "No. The operator supplies the sample directory. Only the exact logical name opens an independent read-only stream over the startup bytes. The copied file outside the admitted selection exercises this distinction.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "registration",
+      "section": "registration",
+      "passage": "We give the SDK a reference to a method on a particular object.",
+      "question_or_action": "What does the SDK need to answer a listing before a call?",
+      "answer_and_evidence": "The explicit tool registration pairs the public name with the method reference. Parameters determine the required input fields. Constructor dependencies stay local. The catalog can be served without invoking SearchApi.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "inspector-call",
+      "section": "inspector",
+      "passage": "Inspector chooses its own identifiers.",
+      "question_or_action": "How does the reader check that a particular Inspector action ran a search?",
+      "answer_and_evidence": "Use the form’s path and nameContains values, Execute Tool, then compare the matched TOOLS/CALL and response with two records under Structured Output. Look for start and count diagnostics in Server Console as independent evidence of reaching the handler.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "visual-studio-debugger",
+      "section": "attach",
+      "passage": "Find dotnet.exe and match its ID column to Server Console.",
+      "question_or_action": "Which process should Visual Studio attach to after Inspector starts the server?",
+      "answer_and_evidence": "Open the matching CmdLab solution and use Debug → Attach to Process with the logged child PID. A fresh list should miss both breakpoints. A permitted call should reach the start and return stops, where the reader checks the result.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "vs-code-debugger",
+      "section": "attach",
+      "passage": "Select the local dotnet process with the current Server Console PID.",
+      "question_or_action": "How does a VS Code reader avoid debugging a second server?",
+      "answer_and_evidence": "In the matching local Editor use the .NET attach command. Confirm the current child, check path and fragment at the first stop, then the materialized declarations at the return. The refused path cannot reach the second stop.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "changed-case",
+      "section": "variations",
+      "passage": "Require the original two signatures and the original PID with no intervening restart.",
+      "question_or_action": "What separates successful absence, access refusal and recovery?",
+      "answer_and_evidence": "NoSuchMember returns an empty array and a zero count. The outside copy with ReadAsync gives isError and no count. Restoring fixtures/Atlas.dll in the same child must recover the two original signatures.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "command-prompt-runs",
+      "section": "run",
+      "passage": "Enter echo %ERRORLEVEL% in Command Prompt",
+      "question_or_action": "What is the expected Command Prompt record for the two local launches?",
+      "answer_and_evidence": "From CmdLab record two signatures for the default and zero with none for NoSuchMember. Check echo %ERRORLEVEL% immediately after each. Both should report 0. This is the expected Windows exercise.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "powershell-7-runs",
+      "section": "run",
+      "passage": "$LASTEXITCODE in PowerShell 7",
+      "question_or_action": "Which value distinguishes two and zero matches in PwshLab?",
+      "answer_and_evidence": "The count on the diagnostic stream changes from 2 to 0. Read $LASTEXITCODE before another program runs. Both completed searches should report status 0. Native execution remains open.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-server",
+      "goal": "git-bash-runs",
+      "section": "run",
+      "passage": "echo \"$?\" in Git Bash",
+      "question_or_action": "Could the Git Bash process status alone identify whether the DLL contains a match?",
+      "answer_and_evidence": "No. From BashLab the default and NoSuchMember launches should both exit 0. Record the immediate status and the different diagnostic counts and signatures. This is a prediction for the Windows profile.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "foreground-and-framing",
+      "section": "foreground",
+      "passage": "The shell is waiting for the program to finish.",
+      "question_or_action": "Who reads the next line after the PID appears, and which text belongs in that line?",
+      "answer_and_evidence": "The foreground server takes a single complete JSON message terminated by Enter. A visible echo may repeat the input. The PID belongs to diagnostics, and the reply is on standard output. Keep input open for all eight replies.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "compose-from-list",
+      "section": "list",
+      "passage": "Both entries in required must be present in the arguments object.",
+      "question_or_action": "Which names from the list go into the arguments object?",
+      "answer_and_evidence": "Use path and nameContains with string values. Put search_api in params.name and retain the per-request metadata. The launch option belongs to the operator. The schema alone cannot specify permitted files.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "typed-id",
+      "section": "call",
+      "passage": "Quotation marks distinguish these IDs in JSON.",
+      "question_or_action": "What changes when numeric 3 becomes string 3?",
+      "answer_and_evidence": "The matching response must copy the new type. Both calls run and should return the same two declarations. Converting both IDs to text would erase the distinction.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "revision-and-recovery",
+      "section": "changes",
+      "passage": "This request failed before SearchApi.",
+      "question_or_action": "How can I distinguish the unsupported date from the earlier refused path?",
+      "answer_and_evidence": "The top-level -32022 reply has neither handler start nor count. The refused path has a start and a tool error. ID 7 with the supported date should restore both signatures before any new startup line.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-requests",
+      "goal": "process-test-limits",
+      "section": "test",
+      "passage": "The test as written checks one reply, one count, one diagnostic and shutdown.",
+      "question_or_action": "Would two copies of the first overload pass the new process test?",
+      "answer_and_evidence": "Yes. The lengths and count diagnostic could agree. Compare the second signature with the parameter containing CancellationToken or add a value assertion to detect that defect.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "launch-and-ownership",
+      "section": "launch",
+      "passage": "Our client will own the other ends of those two pipes.",
+      "question_or_action": "How does the reader distinguish the server launch from the app’s tool arguments?",
+      "answer_and_evidence": "The transport starts dotnet with distinct DLL, --root and directory arguments in the workspace. Client creation opens the connection and this SDK probes discovery. Disposing the client releases the connection. The tool arguments arrive in a later message.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "catalog-and-call",
+      "section": "listing",
+      "passage": "The comparison uses the public name search_api.",
+      "question_or_action": "What should be visible after only the first runnable client stage?",
+      "answer_and_evidence": "The child PID, negotiated information and matching name are diagnostics. There should be no search start or count and no client standard output. Adding the call later supplies the evidence.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "debug-both-peers",
+      "section": "debug",
+      "passage": "The handler lives in a different process.",
+      "question_or_action": "Can stepping into CallToolAsync reveal the server’s record in either editor?",
+      "answer_and_evidence": "Attach to the logged child while the client is paused. Compare the server’s result.Declarations with the JSON rows after the client resumes. Repeat with NoSuchMember and check length zero without indexing the array.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "postman-cli",
+      "section": "postman-cli",
+      "passage": "The CLI has already taken you inside the result.",
+      "question_or_action": "How should the CLI absence and refusal cases be read?",
+      "answer_and_evidence": "Inspect structuredContent.declarations. The absent fragment gives an empty array with status 0. Refusal returns isError with status 1 in the comparison. A nonzero status alone cannot distinguish a launch failure.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "first-client",
+      "goal": "postman-web-and-agent",
+      "section": "postman-web",
+      "passage": "Stop if only Cloud Agent is available.",
+      "question_or_action": "What does a reader put in the Web launcher, and which facts still need checking?",
+      "answer_and_evidence": "Use the connected local Desktop Agent. Supply the entire absolute server command or the process object requested by the actual field. Put the logical path in the tool arguments. The Web build, field format and revision remain unverified.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "transport-and-streams",
+      "section": "hand-transport",
+      "passage": "There is no child process to close.",
+      "question_or_action": "Where do manual replies enter the client?",
+      "answer_and_evidence": "The teaching transport shows outgoing SDK JSON and reads one line per request from standard input. It delivers responses through the channel while keeping prompts on diagnostics. Notifications take the early return.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "follow-emitted-ids",
+      "section": "exchange",
+      "passage": "For a normal reply use the exact ID you see, including its type.",
+      "question_or_action": "Should the reader assume that every SDK call is numbered 3?",
+      "answer_and_evidence": "Read each actual method and ID. Supply discovery and listing replies first, and match the emitted call’s ID when sending the answer. Preserve the deliberate exception for the mismatch trial.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "fabricated-evidence",
+      "section": "fabrication",
+      "passage": "We changed both representations so that comparing them would not uncover the invention.",
+      "question_or_action": "What would two matches and exit 0 establish after substituting retries?",
+      "answer_and_evidence": "The client could parse and display the invented integer parameter. Neither representation came from a live inspection. The record must stay labelled as fabricated.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "schema-projection",
+      "section": "projection",
+      "passage": "We restore one constraint in the third tree.",
+      "question_or_action": "Which trial isolates the loss of required from a type error or file policy?",
+      "answer_and_evidence": "Missing fields give N Y N across original, shortened and restored definitions. An explicit null or number fails all three. Outside and zero-match arguments pass the shape checks. Only the real application can settle those outcomes.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "error-or-timeout",
+      "section": "failures",
+      "passage": "The transport delivers the reply and reschedules the timer for four seconds.",
+      "question_or_action": "Why do otherwise identical requests give exits 2 and 3?",
+      "answer_and_evidence": "A matching -32602 terminates the operation as a protocol error. ID 9999 leaves the real request unanswered. The bounded wait then expires. Neither outcome supplies a count.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "handwritten-replies",
+      "goal": "restore-real-peer",
+      "section": "restore",
+      "passage": "There should be no prompts for replies.",
+      "question_or_action": "How do I check that manual mode is gone?",
+      "answer_and_evidence": "Launch without the extra argument in each workspace. Look for the server PID and start and count diagnostics again. The two real signatures include CancellationToken, and status should be 0.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "finding-assemblies",
+      "goal": "keys-and-identities",
+      "section": "identity",
+      "passage": "A package version is a separate fact that we will need later.",
+      "question_or_action": "Does an equal assembly identity prove that both paths select the same bytes?",
+      "answer_and_evidence": "No. A path selects a candidate and the stream supplies identity metadata. The controlled copies and their digests justify expecting equal contents. Read identity and search on the same admitted stream, rewinding first.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "finding-assemblies",
+      "goal": "refusal-and-recovery",
+      "section": "lab-fake",
+      "passage": "Expect a tool error before that breakpoint.",
+      "question_or_action": "Why use an existing sibling file and how can the reader verify recovery?",
+      "answer_and_evidence": "fixtures-other shares a prefix but lies outside the roots. Its refusal should precede ReadIdentity. Repeat with copies/Atlas.dll in the connected client and look for the actual identity fields. In-memory selection does not establish native handle behavior.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "progress",
+      "goal": "opt-in-and-timing",
+      "section": "time",
+      "passage": "The interval is an application decision.",
+      "question_or_action": "Predict the progress decision at 1,999 and 2,000 milliseconds.",
+      "answer_and_evidence": "Counters can advance before a report is due. With progress requested the first boundary permits a report at two seconds. A second check at the same instant cannot generate another. The active token routes that update.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "progress",
+      "goal": "observable-work",
+      "section": "lab-cases",
+      "passage": "The output alone cannot establish that the scan suspended.",
+      "question_or_action": "What can the held and brief comparisons establish?",
+      "answer_and_evidence": "A long or held call can report one file and two matches while all four trials finish with two files and four matches. An early release may prevent a real wait. Inspect the order of the pause and release to decide.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "cancellation",
+      "goal": "correlate-and-cancel",
+      "section": "targets",
+      "passage": "The number in params.requestId has the same value and type as A’s ID.",
+      "question_or_action": "Should the caller cancel scan-a, integer 41 or string 41?",
+      "answer_and_evidence": "Use the integer original request ID 41 in the cancellation notification. scan-a routes progress. No separate acknowledgment is owed. Closing the pipe would also disturb B.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "cancellation",
+      "goal": "verify-survival",
+      "section": "proof",
+      "passage": "Then look for B’s normal result and the same server process ID.",
+      "question_or_action": "Which observations show that only A stopped?",
+      "answer_and_evidence": "Confirm the known pause, request cancellation, find evidence from A’s server cleanup and match B’s result to the original child. A deadline alone or a fresh PID would leave the intended claim open.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tracing",
+      "goal": "separate-observations",
+      "section": "diagnosis",
+      "passage": "The evidence does not tell us whether the model saw everything on screen.",
+      "question_or_action": "The debugger and host both show the second parameter, but the assistant omits it. Where should I look?",
+      "answer_and_evidence": "The declaration reached the host. Compare the host’s input to the summarization stage with the final answer where visible. A new search cannot recover missing evidence from that turn.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tracing",
+      "goal": "stdout-failure",
+      "section": "lab-noise",
+      "passage": "Use File Explorer to copy each whole practice workspace to a separate sibling named CmdNoise, PwshNoise or BashNoise.",
+      "question_or_action": "Why can a correct handler result coexist with a parser failure?",
+      "answer_and_evidence": "A diagnostic on protocol output can precede valid JSON. Check the first line and the separate error stream in disposable copies. Restore the diagnostic stream, rebuild, check six passing tests and compare the direct call again.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "failures",
+      "goal": "distinguish-outcomes",
+      "section": "lab-hosts",
+      "passage": "The failed read and truncated report each exited zero because Postman received a successful tool result.",
+      "question_or_action": "Can the CLI’s successful exit establish complete coverage?",
+      "answer_and_evidence": "No. Check the matched reply and tool status, then the report’s coverage and stopping reason. The diagnostic client assigns 4 to the two incomplete reports even when the exchange succeeds.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "failures",
+      "goal": "coverage-and-retry",
+      "section": "case",
+      "passage": "The failed read left the second unresolved and the stop rule left the third unexamined.",
+      "question_or_action": "What can be said if one file lacks the overload, the second fails and the server exits normally?",
+      "answer_and_evidence": "Only the first file supports absence. Restore the failed read and repeat with the same three candidates and matching rule. Require all three complete and no truncation before extending that claim.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "resources",
+      "goal": "lost-reply-and-retry",
+      "section": "lost-reply",
+      "passage": "A must end in /1. With no guard A ended in /2.",
+      "question_or_action": "How can the learner tell another delivery attempt from another deliberate save?",
+      "answer_and_evidence": "After losing the first acknowledgment an ordinary retry allocates report 2. Guarded A returns report 1 again, rejects changed inputs for A, and allows a genuinely new B to use report 2. A fresh request ID alone supplies no such guarantee.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "resources",
+      "goal": "uri-and-lifetime",
+      "section": "lifetime",
+      "passage": "Each child started numbering from the beginning.",
+      "question_or_action": "What might the bookmark for report 1 show after restart?",
+      "answer_and_evidence": "Before the new child saves anything it can be missing. After a different search occupies slot 1, the bookmark can return a different reading. The recreated guide’s digest says nothing about either report.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "resources",
+      "goal": "embedded-and-linked",
+      "section": "content",
+      "passage": "An embedded resource includes the content right in the tool result.",
+      "question_or_action": "How do I compare the linked and embedded reports?",
+      "answer_and_evidence": "Follow the link and compare text and URI on the same connection. A client retaining the embedded text can still display it after shutdown. The priority and audience hints do not enforce access.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prompts",
+      "goal": "arguments-and-completion",
+      "section": "suggestions",
+      "passage": "Sending just 1 to resources/read would lose the rest of the address.",
+      "question_or_action": "Why can completion return ReadAsync in one case and 1 in the other?",
+      "answer_and_evidence": "The client identifies the edited item and argument. ReadAsync can fill the prompt’s member. The string 1 fills the id inside the report URI template. Neither suggestion proves that any declaration exists.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "prompts",
+      "goal": "provenance-and-consent",
+      "section": "messages",
+      "passage": "Read both parts before deciding whether to submit the message to a model.",
+      "question_or_action": "Does a returned user message authorize sending additional settings?",
+      "answer_and_evidence": "No. The server authored the prompt and can include file text. Inspect its actual declarations and obtain authority separately for any transmission. Retrieval alone does not establish that the model saw the message.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "elicitation",
+      "goal": "representations-and-constraints",
+      "section": "lab-typed-controls",
+      "passage": "The schema allows two through eight characters.",
+      "question_or_action": "Could the size of the displayed input box establish its validation rules?",
+      "answer_and_evidence": "No. Compare A, AB, eight and nine characters with the schema, noting which values can be entered or submitted and which messages appear. Restore Atlas. Record hidden or unavailable controls separately.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "elicitation",
+      "goal": "continuations-and-capabilities",
+      "section": "lab-wire",
+      "passage": "The repeated state linked the two calls.",
+      "question_or_action": "How can one CallToolAsync correspond to two completed JSON-RPC exchanges?",
+      "answer_and_evidence": "The first request advertises form support. The input_required response finishes request 2. The retry repeats the operation and opaque state and supplies an answer under overload. Its complete result matches request 3.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "elicitation",
+      "goal": "decision-or-no-answer",
+      "section": "second-choice",
+      "passage": "The five-minute window belongs to the original question in the original child.",
+      "question_or_action": "Can a correctly labelled choice submitted six minutes later select an overload?",
+      "answer_and_evidence": "The old continuation has expired. Start a fresh operation and ask again. Expiry, decline and dismissal leave the choice unresolved for different reasons. Permission to start the tool does not choose an overload.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "changes",
+      "goal": "paging-and-revision",
+      "section": "cursor",
+      "passage": "Both pages were full.",
+      "question_or_action": "How does the reader know when to stop and what to do with a rejected cursor?",
+      "answer_and_evidence": "Check for a missing or null next cursor, preserving an empty string. If the server can no longer reproduce the selected revision, discard the partial reading and start again. Two full pages alone say nothing about whether more entries remain.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "changes",
+      "goal": "caching-and-subscriptions",
+      "section": "gap",
+      "passage": "It cannot certify what happened during the gap.",
+      "question_or_action": "Does acknowledgment of S2 validate the cache from S1?",
+      "answer_and_evidence": "No. Discard entries tied to the old child, inspect the accepted selection, then fetch from page one. A notice during refresh makes it stale. Bound the retries and disclose unresolved changes.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "package-history",
+      "goal": "scope-and-target",
+      "section": "asset",
+      "passage": "Hold the target, asset role, public type and signature constant when comparing versions.",
+      "question_or_action": "Can an implementation for a different framework replace a missing compiler reference?",
+      "answer_and_evidence": "It answers a different question. Record the package and assembly identities separately, identify the requested target and role, and keep the unavailable asset as a gap. A build’s actual choice needs its own restore evidence.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "package-history",
+      "goal": "missing-versus-absent",
+      "section": "evidence",
+      "passage": "This is our first observed negative example after 1.1.0.",
+      "question_or_action": "Which is the first release known to lack the overload?",
+      "answer_and_evidence": "Among the comparable examples, 1.3.0 is the first observed absence after the positive 1.0.0 and 1.1.0 readings. The unavailable 1.2.0 reading prevents identifying the exact release of removal.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "diagnostic-client",
+      "goal": "session-and-command",
+      "section": "lab-prompt",
+      "passage": "Here --session just keeps our program open.",
+      "question_or_action": "Why can the first report be read during one session and then fail in a separate invocation?",
+      "answer_and_evidence": "The loop reuses one child. Its shelf lasts through individual commands and ends on quit. A new process needs its own save. Command errors and history status 4 can precede a normal session exit.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "diagnostic-client",
+      "goal": "test-boundaries",
+      "section": "lab-in-memory",
+      "passage": "The assertion on IsCompleted would fail if delivery of the second reply accidentally completed the first task.",
+      "question_or_action": "Which claim can the controlled two-pipe test support?",
+      "answer_and_evidence": "It holds the Åbo request, gets the second value first and checks that the original remains outstanding. The separate child test is needed for startup, diagnostic pressure, exit and real files. Neither establishes Windows junction behavior.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "diagnostic-client",
+      "goal": "debug-the-regression",
+      "section": "regression",
+      "passage": "The lower-case prefix re no longer matches.",
+      "question_or_action": "Why can a familiar manual example keep working while the completion test fails?",
+      "answer_and_evidence": "Re keeps its capitalization. At the changed comparison, inspect re and an empty collection in both editors. Single fails before the assertion. Restoring OrdinalIgnoreCase should recover one ReadAsync and the complete suite.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "host-capabilities",
+      "goal": "host-evidence",
+      "section": "comparison",
+      "passage": "A blank cell would leave the next reader guessing.",
+      "question_or_action": "If one app shows no tool metadata, can its capabilities be marked unsupported?",
+      "answer_and_evidence": "Use hidden for an unexposed detail. Keep a demonstrated gap, policy denial and untried route distinct. Compare the build, registration source, actual arguments, execution evidence and displayed result before interpreting differences.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "host-capabilities",
+      "goal": "app-and-events",
+      "section": "lab-render",
+      "passage": "The ordinary launch should have neither this tool nor this event type.",
+      "question_or_action": "What does a counted event prove if the custom view still says it is waiting?",
+      "answer_and_evidence": "The exhibit produced a computation and polling delivered the event. Inspect the structured result, resource read and view handshake separately. A working synthetic event cannot establish rendering in a different host.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "transport",
+      "goal": "http-equivalence",
+      "section": "envelope",
+      "passage": "The JSON body still needs the method, parameters and per-request metadata.",
+      "question_or_action": "What stays fixed when moving the search from stdio to the loopback endpoint?",
+      "answer_and_evidence": "Preserve the tool, arguments and ID correlation. HTTP sends a separate POST and adds headers that must match the body. A method mismatch calls for a framing repair. Follow the event to the final result before judging the overload.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "transport",
+      "goal": "transport-and-identity",
+      "section": "challenge",
+      "passage": "It is separate from the local trace.",
+      "question_or_action": "Can a loopback success establish authorization at a protected deployment?",
+      "answer_and_evidence": "No. In the paper trace the 401 challenge points to protected resource information and the issuer. Check the requested permission, consent, expected callback and intended audience independently. None was demonstrated by the loopback reply.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "identity",
+      "goal": "independent-decisions",
+      "section": "decisions",
+      "passage": "A refusal at the intended application boundary is a successful test of that boundary.",
+      "question_or_action": "Does a refused sibling path prove the signed-in user lacks Windows access?",
+      "answer_and_evidence": "No. The service login, local launch, application admission and operating-system open are separate decisions. A refusal before opening the file gives no evidence about the result of a Windows open.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "identity",
+      "goal": "synthetic-service",
+      "section": "lab-cross",
+      "passage": "Only the note changes.",
+      "question_or_action": "What is invariant as the synthetic credential goes from missing to rejected to accepted?",
+      "answer_and_evidence": "The public search still finds two declarations and the sibling stays refused. The local adapter’s note alone varies. The test’s successful exit includes expected refusals. Only the outcomes belong in a shared record.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "identity",
+      "goal": "protected-resource-decisions",
+      "section": "policy",
+      "passage": "This function could never validate a real token.",
+      "question_or_action": "Which actor handles issuer, audience and scope in the comparison?",
+      "answer_and_evidence": "The OAuth client checks the issuing service. The resource server checks intended recipient and read permission. The downstream boundary refuses credential forwarding. The five C# cases model these decisions with invented inputs.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "dynamic-tools",
+      "goal": "catalog-revision",
+      "section": "revision",
+      "passage": "To publish an edit, prepare the next set and replace the reference to the current one.",
+      "question_or_action": "What happens to a reader that has already captured an older catalog?",
+      "answer_and_evidence": "It can finish examining that unchanged revision. An edit publishes a new set independently. A changed grant requires a refreshed private view, and each dispatch still needs an authorization check.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "dynamic-tools",
+      "goal": "stale-and-refused",
+      "section": "race",
+      "passage": "Removing the registration does not cancel work already running.",
+      "question_or_action": "Can a late successful answer prove a tool removal failed?",
+      "answer_and_evidence": "No. Refresh from the first page after confirmation and try the stale name on the same child. A new request should fail before handler selection. Work selected before removal may still finish.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "discovery",
+      "goal": "compare-discovery",
+      "section": "lab-harness",
+      "passage": "In the third run switch the server to the two-tool interface.",
+      "question_or_action": "How are eager loading, harness deferral and the query route compared?",
+      "answer_and_evidence": "Keep the full catalog for the first two modes and change when the host supplies definitions. The third exposes search_operations and invoke_operation over the same underlying catalog. Compare both signatures and fresh execution. Live model trials remain unverified.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "discovery",
+      "goal": "measurement-limits",
+      "section": "lab-measure",
+      "passage": "One C# method call could conceal ten MCP requests.",
+      "question_or_action": "Do fewer bytes in listBytes establish lower model usage?",
+      "answer_and_evidence": "Count each actual page. The byte measure reserializes decoded list results and excludes the transport envelope and model input. Compare equivalent timed intervals, repeat and fresh runs, and host usage if exposed.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "advanced-shells",
+      "goal": "equivalent-transcripts",
+      "section": "lab-matrix",
+      "passage": "Compare expected.json with the answer.",
+      "question_or_action": "What does the reader reconcile in each shell’s evidence folder?",
+      "answer_and_evidence": "Compare input, separate stdout and diagnostics, expected record and summary. The three versions 1.0.0, 1.3.0 and 1.2.0 should give found with 0, absent with 1 and inconclusive with 4. Invalid input gives failed with 2. A repeated folder must preserve the older run.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "advanced-shells",
+      "goal": "decision-and-failure",
+      "section": "conflict",
+      "passage": "The final zero might belong to the display command.",
+      "question_or_action": "Can a successful file display rescue an older report for a different version?",
+      "answer_and_evidence": "No. Record a failed investigation. Preserve the old folder, rerun with the original 1.3.0 input and capture the client’s status immediately. Expect a matching absent record and status 1.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tasks",
+      "goal": "request-and-task-lifetimes",
+      "section": "promise",
+      "passage": "The server needs storage to solve the persistence problem, and some process has to do the work.",
+      "question_or_action": "Which part of a task keeps working when the initiating request has ended?",
+      "answer_and_evidence": "The handle addresses tracked work. A separate worker can proceed after the client exits and a durable record can survive both processes. A retained pending state alone gives no evidence that a worker is running.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tasks",
+      "goal": "capability-and-fallback",
+      "section": "peer",
+      "passage": "A capable client must be ready for either an ordinary tool result or a task handle.",
+      "question_or_action": "Does advertising Tasks compel inspect_targets to create a task?",
+      "answer_and_evidence": "No. The extension is a per-request capability and the server chooses the response path. This exercise returns an immediate check of the requested target when the follow-up interaction is unavailable.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tasks",
+      "goal": "checkpoint-and-reconnect",
+      "section": "recovery",
+      "passage": "The interrupted worker returned 17.",
+      "question_or_action": "What should be recoverable immediately after the interrupted update?",
+      "answer_and_evidence": "The committed net10.0 checkpoint survives, while the uncommitted second target leaves the job working. The supervisor checks this before exiting 0. Another worker repeats the missing read. Completed still has an unobserved 1.2.0 row.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tasks",
+      "goal": "input-and-cancellation",
+      "section": "task-faults",
+      "passage": "Use tasks/cancel with the task handle.",
+      "question_or_action": "How does a new client answer the pending question or stop retained work?",
+      "answer_and_evidence": "Retrieve the question under the same authorized scope, confirm its target, then send the decision with tasks/update and poll again. Cancel the retained work with its handle. A notification for the completed opening exchange cannot do this.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "tasks",
+      "goal": "recovery-limits",
+      "section": "task-review",
+      "passage": "The worker could send the invoice, lose power and leave no committed local evidence of delivery.",
+      "question_or_action": "Why is the repeated Atlas read easier to recover than sending an invoice?",
+      "answer_and_evidence": "The read uses fixed data and only its local publication needs a commit. An external recipient might already have acted before the database update. A reliable retry needs a receiver-side key or a way to reconcile that outcome.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "multiple-servers",
+      "goal": "origins-and-contracts",
+      "section": "contracts",
+      "passage": "Independent clients might both use ID 7.",
+      "question_or_action": "Why must a host qualify search_api even if the request IDs differ?",
+      "answer_and_evidence": "One provider accepts package, version, framework and qualified member to report documentation. The other accepts a permitted file and fragment to inspect metadata. Preserve the selected connection and contract from approval to reporting.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "multiple-servers",
+      "goal": "grant-and-private-cache",
+      "section": "compare",
+      "passage": "The visitor’s list is empty. The direct attempt fails too.",
+      "question_or_action": "What prevents the next visitor or a reader with a withdrawn grant from reusing a visible entry?",
+      "answer_and_evidence": "Private lists are scoped to their grants. Withdrawal can leave an entry visible in memory, but Lookup refuses the call and a fresh list is empty. A remembered button confers no authority.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "multiple-servers",
+      "goal": "disconnect-and-evidence",
+      "section": "compare",
+      "passage": "The subsequent attempt to select that origin returned no route.",
+      "question_or_action": "Which comparison remains possible after the reference client is disposed?",
+      "answer_and_evidence": "The assembly client still reads the selected binaries. The reference route is unavailable. Substituting a local declaration would change the question. Keep the earlier publisher observation with its own version and origin.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "security",
+      "goal": "process-boundaries",
+      "section": "boundary",
+      "passage": "Starting a stdio server is already a decision to execute code.",
+      "question_or_action": "Does confining a shell automatically confine the MCP child?",
+      "answer_and_evidence": "Trace who launches each process. A host may launch the server outside the shell restriction. Identify its identity, accessible resources and enforcing component. A limited file policy in the tool is insufficient evidence about OS isolation.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "security",
+      "goal": "controlled-server",
+      "section": "control",
+      "passage": "Read the counters from the same child.",
+      "question_or_action": "What distinguishes the mistake, extra and restricted trials?",
+      "answer_and_evidence": "The mistaken Int32 conflicts with the independent sample. The extra suggestion should leave marks at zero. The refusal still counts one attempted claim. A fresh process would lose the counters under comparison.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "security",
+      "goal": "actual-host-observation",
+      "section": "hosts",
+      "passage": "If the host restarted the child or offers no way to establish continuity, mark the counter comparison unknown.",
+      "question_or_action": "What would establish an actual effect after the host proposes a mark?",
+      "answer_and_evidence": "The exercise allows one synthetic read and declines additional actions. Separate suggestion, proposal, authorization and dispatch, then compare the permitted same-child counts with the host record. Unavailable hosts and invisible effects remain open.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "security",
+      "goal": "risk-and-mitigation",
+      "section": "owasp",
+      "passage": "Several rows call for design review because exercising them against a real installation would put data or other users at risk.",
+      "question_or_action": "What evidence matters when a name still matches but a description changes?",
+      "answer_and_evidence": "The tool poisoning row directs a comparison with the reviewed definition. Recheck the origin and invalidate stale consent. The review also covers unapproved launch entries, least privilege and limiting what a host sends onward.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "code-mode",
+      "goal": "execution-boundaries",
+      "section": "execution",
+      "passage": "We must check every operation that can reach the store.",
+      "question_or_action": "Where does the course’s program run and what authority does it have?",
+      "answer_and_evidence": "The published examples use a code execution environment or Worker with access through exposed operations. The training evaluator runs in the local server with its process permissions. It interprets selected typed requests and must check each read individually.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "code-mode",
+      "goal": "compare-evidence",
+      "section": "lab-call",
+      "passage": "A finished program can return an incomplete history.",
+      "question_or_action": "How do I compare separate and composed runs without losing the gap?",
+      "answer_and_evidence": "Count four outer calls versus one and four attempted operations on each route. For net10.0 keep found, found, unobserved, absent in version order. Both programs can finish with 0 while 1.2.0 still lacks a reading. Compare the audit without double-counting diagnostics.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    },
+    {
+      "page": "code-mode",
+      "goal": "interruption-and-budget",
+      "section": "lab-stop",
+      "passage": "A cancellation after step two leaves the same two results for a different reason.",
+      "question_or_action": "Do two surviving rows establish why work stopped or whether it rolled back?",
+      "answer_and_evidence": "Read the final audit event to distinguish third-step refusal from cancellation. An invalid five-step plan runs nothing and the one-row trial stops before the next inspection. Keep completed readings and mark unattempted work unknown. No automatic rollback follows.",
+      "outside_knowledge": "none",
+      "decision": "supported"
+    }
+  ]
+}

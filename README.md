@@ -1,6 +1,8 @@
 # Revised textbook edition
 
-The [four-part review edition](review/four-parts-01/README.md) contains 27 chapters, an optional Code Mode capstone and 13 animated diagrams. Download the [unpublished reading ZIP](review/four-parts-01/reading-copy.zip), extract the whole folder and open `index.html`. The [review report](review/four-parts-01/report.md) records the checks and remaining platform limits.
+The [current review copy](review/sequence-01/README.md) contains 27 chapters, an optional Code Mode capstone and 13 interactive sequence diagrams. Download the [unpublished reading ZIP](review/sequence-01/reading-copy.zip), extract the whole folder and open `index.html`. The [review report](review/sequence-01/report.md) records the checks and remaining platform limits.
+
+The [earlier four-part review](review/four-parts-01/README.md) and its evidence remain available.
 
 Use the [current plan](edition/PLAN.md) and [authoring workflow](edition/WORK.md). The text below records the previous pilot. Its chapter order, starter and publisher are historical.
 
